@@ -1,0 +1,79 @@
+{
+  "schema_version": "V.0.0.02",
+  "spec_ref": "SPEC-LEAD-001",
+  "request_id": "REQ-TEMPLATE-0001",
+  "feature_name": "[범용 템플릿] 신규 기능 및 강의 4문서 기획 분해",
+  "tasks": [
+    {
+      "id": "T-01",
+      "title": "코어 루프 가설, KPI, 우선순위 의사결정 메모 작성",
+      "owner": "pd",
+      "depends_on": [],
+      "deliverable_path": "02_4대기준문서_패키지/01_PRD_제품및출시요구사항.md",
+      "review_status": "PASS"
+    },
+    {
+      "id": "T-02",
+      "title": "시스템 규칙(RULE-n), 예외 3종, 밸런스 이관 변수 스텁(TBD) 정의",
+      "owner": "system",
+      "depends_on": [
+        "T-01"
+      ],
+      "deliverable_path": "02_4대기준문서_패키지/02_GDD_연출및공간설계규칙서.md",
+      "review_status": "PASS"
+    },
+    {
+      "id": "T-03",
+      "title": "컨텐츠 퀘스트 단계(daily<=3) 및 보상 예산 상한 명세",
+      "owner": "content",
+      "depends_on": [
+        "T-02"
+      ],
+      "deliverable_path": "02_4대기준문서_패키지/02_GDD_연출및공간설계규칙서.md",
+      "review_status": "PASS"
+    },
+    {
+      "id": "T-04",
+      "title": "스테이지 레벨링 난이도 곡선(1~10, 휴식·보스 불변식) 설계",
+      "owner": "leveling",
+      "depends_on": [
+        "T-02"
+      ],
+      "deliverable_path": "02_4대기준문서_패키지/02_GDD_연출및공간설계규칙서.md",
+      "review_status": "PASS"
+    },
+    {
+      "id": "T-05",
+      "title": "상용 79종 DB 바인딩 및 시드 고정(seed=42) 전투 밸런스 시뮬레이션",
+      "owner": "balance",
+      "depends_on": [
+        "T-02",
+        "T-04"
+      ],
+      "deliverable_path": "02_4대기준문서_패키지/04_DB_데이터원장및정의서.md",
+      "review_status": "PASS"
+    },
+    {
+      "id": "T-06",
+      "title": "리소스 외래키 매핑 및 AI 3단계 탈슬롭 파이프라인 정의",
+      "owner": "asset",
+      "depends_on": [
+        "T-05"
+      ],
+      "deliverable_path": "02_4대기준문서_패키지/03_ASSET_원화및후처리파이프라인.md",
+      "review_status": "PASS"
+    },
+    {
+      "id": "T-07",
+      "title": "비순환 DAG, 변수 스텁 일치, 산출물 누락 교차 검수 리포트",
+      "owner": "lead",
+      "depends_on": [
+        "T-03",
+        "T-05",
+        "T-06"
+      ],
+      "deliverable_path": "02_4대기준문서_패키지/task_manifest.json",
+      "review_status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,3620 @@
+{
+  "schema_version": "V.0.0.01",
+  "source_note": "99_개발 참고사례 내 상용 장기운영 게임데이터 셋(78종) 및 기획 학원 실무 커리큘럼(616건) 정량 추출본 (OS 계정 경로 무노출 정화 완료)",
+  "summary_metrics": {
+    "commercial_tables_count": 79,
+    "extracted_sample_columns_total": 926,
+    "inferred_foreign_key_edges": 51,
+    "tables_by_foundation_layer": {
+      "2": 41,
+      "4": 9,
+      "3": 12,
+      "1": 5,
+      "5": 12
+    },
+    "academy_curated_excels": 109,
+    "academy_formulas_count": 13,
+    "academy_ai_patterns_count": 17,
+    "academy_log_types_count": 27
+  },
+  "commercial_tables": [
+    {
+      "table_id": "AFFECT_DATA",
+      "file_name": "AFFECT_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 110,
+      "columns_count": 8,
+      "sample_columns": [
+        "INDEX",
+        "NOT_01",
+        "NOT_02",
+        "SYSTEM_AFFECT_NAME",
+        "NOT_03",
+        "NOT_04",
+        "UI_TEXT",
+        "UI_VALUE"
+      ],
+      "sample_types": [
+        "SC",
+        "AFFECT_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": [
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "ANIMATION_LIST",
+      "file_name": "ANIMATION_LIST.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 142,
+      "columns_count": 4,
+      "sample_columns": [
+        "U2",
+        "STR",
+        "U1",
+        "STR"
+      ],
+      "sample_types": [
+        "EFFECT_ID",
+        "ANIMATION_NAME",
+        "LOOP_TYPE",
+        "Not_Memo"
+      ],
+      "sample_descriptions": [
+        "//int",
+        "String",
+        "int"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ATTACK_COMBO_SET",
+      "file_name": "ATTACK_COMBO_SET.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 69,
+      "columns_count": 5,
+      "sample_columns": [
+        "START_ATTACK",
+        "NORMAL",
+        "GOOD",
+        "PERFECT",
+        "NOT_TYPE"
+      ],
+      "sample_types": [
+        "SC",
+        "ATTACK_COMBO_SET"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ATTEND_REWARD",
+      "file_name": "ATTEND_REWARD.xlsm",
+      "layer": 1,
+      "pillar": "PRD",
+      "domain": "코어루프 · 해금 · 미션 순환",
+      "estimated_rows": 84,
+      "columns_count": 11,
+      "sample_columns": [
+        "U2",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U4",
+        "U4",
+        "STR",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "sample_types": [],
+      "sample_descriptions": [
+        "INDEX",
+        "USER_TYPE",
+        "ATTEND_TYPE",
+        "ACCRUE_DAY",
+        "REWARD_TYPE",
+        "REWARD_INDEX",
+        "REWARD_QUANTITY",
+        "REWARD_NAME",
+        "ITEM_ICON",
+        "DESCRIPTION"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "CHARACTER_DATA",
+      "file_name": "CHARACTER_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 46,
+      "columns_count": 28,
+      "sample_columns": [
+        "CLASS_ID",
+        "CLASS_NAME",
+        "PHY_GAP",
+        "MAG_GAP",
+        "ATTACK_SPEED",
+        "MOVE_SPEED",
+        "CASTING_SPEED",
+        "AGG_RATIO",
+        "REQUIRE_TYPE",
+        "REQUIR_VALUE",
+        "DEAD_ZONE",
+        "SEMI_TARGET_AREA",
+        "SEMI_TARGET_ANGLE",
+        "MAX_TARGET_AREA",
+        "AUTO_TARGET_AREA",
+        "START_ATTACK_ID",
+        "DASH_ATTACK_ID",
+        "MAX_DASH_ATTACK_ID"
+      ],
+      "sample_types": [
+        "SC",
+        "CHARACTER_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "STR",
+        "F4",
+        "F4",
+        "F4",
+        "U1",
+        "F4",
+        "F4",
+        "U1",
+        "U2"
+      ],
+      "foreign_keys": [
+        "SKILL_DATA"
+      ]
+    },
+    {
+      "table_id": "CHARACTER_FACTOR_DATA",
+      "file_name": "CHARACTER_FACTOR_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 23,
+      "columns_count": 12,
+      "sample_columns": [
+        "CLASS_GROUP",
+        "ATTACK_START",
+        "ATTACK_QUOT",
+        "ATTACK_NORM",
+        "DEFENSE_START",
+        "DEFENSE_QUOT",
+        "DEFENSE_NORM",
+        "HP_START",
+        "HP_QUOT",
+        "HP_NORM",
+        "LV_INCREASE_CYCLE",
+        "LV_INCREASE_COEFFICENT"
+      ],
+      "sample_types": [
+        "SC",
+        "CHARACTER_FACTOR_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "DIFFICULTY_DATA",
+      "file_name": "DIFFICULTY_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 51,
+      "columns_count": 7,
+      "sample_columns": [
+        "CHAPTER_INDEX",
+        "NOT_DIFFICULTY",
+        "NCP_EXP",
+        "NPC_ATT_MIN",
+        "NPC_ATT_MAX",
+        "NPC_DEFENSE",
+        "NPC_MAX_HP"
+      ],
+      "sample_types": [
+        "SC",
+        "DIFFICULTY_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "STR",
+        "U2",
+        "U4",
+        "U4",
+        "U4",
+        "U4"
+      ],
+      "foreign_keys": [
+        "NPC_DATA"
+      ]
+    },
+    {
+      "table_id": "DROP_DATA",
+      "file_name": "DROP_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 59,
+      "columns_count": 5,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "DROP_RATE",
+        "DROP_TYPE",
+        "DROP_REWARD_GROUP_ID",
+        "VALUE_COUNT"
+      ],
+      "sample_types": [
+        "SC",
+        "DROP_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U2",
+        "U1",
+        "U2",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "EFFECT_LIST",
+      "file_name": "EFFECT_LIST.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 678,
+      "columns_count": 8,
+      "sample_columns": [
+        "EFFECT_ID",
+        "EFFECT_NAME",
+        "EFFECT_KEY_ID",
+        "REUSABLE",
+        "EFFECT_ORPHAN",
+        "EFFECT_TARGET_POSITION",
+        "NOT_MEMO",
+        "NOT_SKILLCODE"
+      ],
+      "sample_types": [
+        "SC",
+        "EFFECT_LIST"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "STR",
+        "U1",
+        "U1",
+        "U1",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "EFFECT_SIZE",
+      "file_name": "EFFECT_SIZE.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 34,
+      "columns_count": 7,
+      "sample_columns": [
+        "EFFECT_ID",
+        "SIZE_1",
+        "SIZE_2",
+        "SIZE_3",
+        "SIZE_4",
+        "SIZE_5",
+        "SIZE_6"
+      ],
+      "sample_types": [
+        "SC",
+        "EFFECT_SIZE"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4"
+      ],
+      "foreign_keys": [
+        "AFFECT_DATA"
+      ]
+    },
+    {
+      "table_id": "EVENT_MAP_DATA",
+      "file_name": "EVENT_MAP_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 113,
+      "columns_count": 12,
+      "sample_columns": [
+        "WEEK_TYPE",
+        "STAGE_NAME",
+        "DIFFICULTY",
+        "FREE_TRY_COUNT",
+        "REENTRY_PRICE",
+        "DIFFERENT_REENTRY_PRICE",
+        "START_STAGE_INDEX",
+        "REWARD_GROUP",
+        "REWARD_COUNT",
+        "OPTIMAL_ATT",
+        "OPTIMAL_HP",
+        "DESCRIPTION"
+      ],
+      "sample_types": [
+        "SC",
+        "EVENT_MAP_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "STR",
+        "U1",
+        "U1",
+        "U2",
+        "U2",
+        "U2",
+        "STR",
+        "U2",
+        "U4"
+      ],
+      "foreign_keys": [
+        "MAP_DATA"
+      ]
+    },
+    {
+      "table_id": "EVENT_TRIGGER",
+      "file_name": "EVENT_TRIGGER.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 2023,
+      "columns_count": 15,
+      "sample_columns": [
+        "STAGE_INDEX",
+        "TRIGGER_IDNEX",
+        "CONDITION_STATUS",
+        "NOT_NOTE",
+        "CONDITION_TYPE",
+        "CONDITION_KIND",
+        "CONDITION_TARGET",
+        "CONDITION_AREA",
+        "CONDITION_VALUE",
+        "ACTION_TYPE",
+        "ACTION_KIND",
+        "ACTION_TARGET",
+        "ACTION_VALUE",
+        "TRIGGER_ON",
+        "TRIGGER_OFF"
+      ],
+      "sample_types": [
+        "SC",
+        "EVENT_TRIGGER"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U1",
+        "STR",
+        "STR",
+        "STR",
+        "U1",
+        "STR",
+        "STR",
+        "U2",
+        "STR"
+      ],
+      "foreign_keys": [
+        "MAP_DATA"
+      ]
+    },
+    {
+      "table_id": "ICON_LIST",
+      "file_name": "ICON_LIST.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 799,
+      "columns_count": 6,
+      "sample_columns": [
+        "INDEX",
+        "ATLAS_NAME",
+        "SPRITE_NAME",
+        "NOT_DOCUMENT",
+        "NOT_DOCUMENT1",
+        "NOT_MEMO1"
+      ],
+      "sample_types": [
+        "SC",
+        "ICON_LIST"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_COMPOUND_DATA",
+      "file_name": "ITEM_COMPOUND_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 38,
+      "columns_count": 3,
+      "sample_columns": [
+        "GRADE_GROUP",
+        "COMPOUND_GROUP",
+        "COMPOUND_RATE"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_COMPOUND_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U1",
+        "U2"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_DATA",
+      "file_name": "ITEM_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 1549,
+      "columns_count": 28,
+      "sample_columns": [
+        "ITEM_CODE",
+        "ITEM_NAME_ID",
+        "ITEM_HISTORY_ID",
+        "NOT_ITEM_N",
+        "ITEM_TIER",
+        "ITEM_KIND",
+        "CLASS_KIND",
+        "ITEM_SUBKIND",
+        "GRADE",
+        "NOT_GROUP_NO",
+        "MODEL_TYPE",
+        "CHANGE_GRADE",
+        "SET_GROUP_ID",
+        "MAX_LEVEL",
+        "DISMANTLE_ID",
+        "DIS_COUNT",
+        "DIS_PRICE",
+        "ITEM_EXP"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "STR",
+        "STR",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": [
+        "ITEM_MODEL_LIST",
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "ITEM_DISMANTLE_DATA",
+      "file_name": "ITEM_DISMANTLE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 62,
+      "columns_count": 6,
+      "sample_columns": [
+        "INDEX",
+        "PERCENTAGE",
+        "NOT_SET_TYPE",
+        "NOT_TIER",
+        "DIS_ITEM",
+        "MATERIAL_COUNT"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_DISMANTL_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "F4",
+        "U1",
+        "U1",
+        "U4",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_DROP_DATA",
+      "file_name": "ITEM_DROP_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 53,
+      "columns_count": 9,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "DROP_RATE",
+        "DROP_TYPE",
+        "DROP_REWARD_GROUP_ID",
+        "VALUE_COUNT",
+        "NOT_NOTE_2",
+        "NOT_NPC_LV",
+        "NOT_REWARD_GROUP",
+        "NOT_NPC_TYPE"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_DROP_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U2",
+        "U1",
+        "U2",
+        "STR",
+        "STR",
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": [
+        "DROP_DATA"
+      ]
+    },
+    {
+      "table_id": "ITEM_ENCHANT_DATA",
+      "file_name": "ITEM_ENCHANT_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 296,
+      "columns_count": 6,
+      "sample_columns": [
+        "ENCHANT_GRADE_INDEX",
+        "ENCHANT_LEVEL",
+        "LOW_ENCHANT_RATE",
+        "MIDDLE_ENCHANT_RATE",
+        "HIGH_ENCHANT_RATE",
+        "HIGHEST_ENCHANT_RATE"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_ENCHANT_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U2",
+        "F4",
+        "F4",
+        "F4",
+        "F4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_LV_PRICE_DATA",
+      "file_name": "ITEM_LV_PRICE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 1100,
+      "columns_count": 11,
+      "sample_columns": [
+        "TGL",
+        "NOT_TYPE",
+        "NOT_TIER",
+        "NOT_GRADE",
+        "NOT_LV",
+        "NOT_EXP",
+        "EXP",
+        "NOT_PRICE",
+        "NOT_ENCHANT_PRICE",
+        "ENCHANT_PRICE",
+        "MATERIAL_COUNT"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_LV_PRICE_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U4",
+        "U4",
+        "F4",
+        "U4",
+        "U4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_LV_UP_FACTOR_DATA",
+      "file_name": "ITEM_LV_UP_FACTOR_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 10,
+      "columns_count": 28,
+      "sample_columns": [
+        "ATTACK_QUOT",
+        "DEFENSE_QUOT",
+        "HP_QUOT",
+        "ATTACK_NORM_GENERAL",
+        "ATTACK_NORM_PREMIUM",
+        "ATTACK_NORM_RARE",
+        "ATTACK_NORM_HERO",
+        "ATTACK_NORM_ANCIENT",
+        "ATTACK_NORM_LEGEND",
+        "ATTACK_NORM_MYTH",
+        "ATTACK_NORM_IMMORTAL",
+        "DEFENSE_NORM_GENERAL",
+        "DEFENSE_NORM_PREMIUM",
+        "DEFENSE_NORM_RARE",
+        "DEFENSE_NORM_HERO",
+        "DEFENSE_NORM_ANCIENT",
+        "DEFENSE_NORM_LEGEND",
+        "DEFENSE_NORM_MYTH"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_LV_UP_FACTOR_DATA"
+      ],
+      "sample_descriptions": [
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_LV_UPGRADE_DATA",
+      "file_name": "ITEM_LV_UPGRADE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 794,
+      "columns_count": 7,
+      "sample_columns": [
+        "CTSG",
+        "NOT_CLASS",
+        "NOT_KIND",
+        "NOT_TIER",
+        "NOT_GRADE",
+        "NOT_BASE_ABILITY",
+        "MAX_VALUE"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_LV_UPGRADE_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "U1",
+        "U1",
+        "U1",
+        "F4",
+        "F4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_LVUP_DATA",
+      "file_name": "ITEM_LVUP_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 14539,
+      "columns_count": 6,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "NOT_ITEM_TYPE",
+        "ITEM_LV",
+        "NEXT_EXP",
+        "ENCHANT_PRICE",
+        "OPTION_ADD"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_LVUP_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "U1",
+        "U4",
+        "U4",
+        "U4"
+      ],
+      "foreign_keys": [
+        "ITEM_DATA"
+      ]
+    },
+    {
+      "table_id": "ITEM_MAKE_DATA",
+      "file_name": "ITEM_MAKE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 49,
+      "columns_count": 16,
+      "sample_columns": [
+        "INDEX",
+        "MAKE_ITEM",
+        "MAKE_ITEM_2",
+        "NOT_NAME",
+        "NOT_TIER",
+        "ITEM_SUBKIND",
+        "MAKE_PRICE",
+        "NOT_MATERIAL_1",
+        "NOT_MATERIAL_1_COUNT",
+        "MATERIAL_ITME_1",
+        "NOT_MATERIAL_2",
+        "NOT_MATERIAL_2_COUNT",
+        "MATERIAL_ITME_2",
+        "NOT_MATERIAL_3",
+        "NOT_MATERIAL_3_COUNT",
+        "MATERIAL_ITME_3"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_MAKE_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "U4",
+        "STR",
+        "STR",
+        "U1",
+        "U4",
+        "U4",
+        "U4",
+        "STR"
+      ],
+      "foreign_keys": [
+        "ITEM_DATA"
+      ]
+    },
+    {
+      "table_id": "ITEM_MODEL_LIST",
+      "file_name": "ITEM_MODEL_LIST.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 275,
+      "columns_count": 7,
+      "sample_columns": [
+        "INDEX",
+        "NOT_DOC_1",
+        "NOT_DOC_2",
+        "NOT_DOC_3",
+        "MODEL_DATA_ROUTE",
+        "NOT_DOCUMENT",
+        "NOT_DOCUMENT_1"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_MODEL_LIST"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "ITEM_OPTION_DATA",
+      "file_name": "ITEM_OPTION_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 1504,
+      "columns_count": 12,
+      "sample_columns": [
+        "GROUP_INDEX",
+        "OPTION_RATE",
+        "NOT_OPTION_ABILITY",
+        "OPTION_ABILITY",
+        "NOT_GRADE",
+        "NOT_CLASS",
+        "NOT_PART",
+        "NOT_BASE_ABILITY",
+        "NOT_DOC_1",
+        "NOT_DOC_3",
+        "ABILITY_VALUE_MIN",
+        "ABILITY_VALUE_MAX"
+      ],
+      "sample_types": [
+        "SC",
+        "ITEM_OPTION_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "F4",
+        "STR",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "F4",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "JEWEL_SOCKET_CHANGE_DATA",
+      "file_name": "JEWEL_SOCKET_CHANGE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 745,
+      "columns_count": 5,
+      "sample_columns": [
+        "GRADE",
+        "CHANGE_COUNT_MAX",
+        "CHANGE_CASH_PRICE",
+        "CHANGE_INIT_STONE_INDEX",
+        "CHANGE_INIT_PRICE"
+      ],
+      "sample_types": [
+        "SC",
+        "JEWEL_SOCKET_CHANGE_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U1",
+        "U2",
+        "U2",
+        "U2"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "LEVELUP_DATA",
+      "file_name": "LEVELUP_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 191,
+      "columns_count": 15,
+      "sample_columns": [
+        "CLASS_GROUP",
+        "LEVEL_INDEX",
+        "NEXT_EXP",
+        "SKILL_POINT",
+        "LV_ATTACK",
+        "LV_DEFENSE",
+        "LV_MAX_HP",
+        "LV_CRITICAL_RATE",
+        "LV_CRITICAL_POWER",
+        "LV_ACCURACY",
+        "LV_DODGE",
+        "LV_DEBUFF_RESIST",
+        "LV_HP_DRAIN",
+        "LV_AP",
+        "GET_SKILL"
+      ],
+      "sample_types": [
+        "SC",
+        "LEVELUP_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U2",
+        "U4",
+        "U2",
+        "U2",
+        "F4",
+        "U2",
+        "F4",
+        "F4",
+        "F4"
+      ],
+      "foreign_keys": [
+        "SKILL_DATA"
+      ]
+    },
+    {
+      "table_id": "LEVELUP_REBORN_DATA",
+      "file_name": "LEVELUP_REBORN_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 188,
+      "columns_count": 22,
+      "sample_columns": [
+        "LEVEL_INDEX",
+        "NEXT_EXP",
+        "CHARACTER_MAX_LV",
+        "ADD_CHARACTER_MAX_LV",
+        "SERVER_ADD_CHARACTER_MAX_LV",
+        "SUMMON_MAX_LV",
+        "ADD_SUMMON_MAX_LV",
+        "SERVER_ADD_SUMMON_MAX_LV",
+        "ADD_ENCHANT_MAX_LV",
+        "OPEN_MODE",
+        "MEDALSHOP_STAT_MAX_LV",
+        "MEDALSHOP_GOLD_MAX_LV",
+        "MEDALSHOP_COIN_MAX_LV",
+        "ATTRIBUTE",
+        "VALUE",
+        "LV_COIN_GAIN_RATIO",
+        "LV_GOLD_GAIN_RATIO",
+        "LV_ATTACK_UP_ALL_RATIO"
+      ],
+      "sample_types": [
+        "SC",
+        "LEVELUP_REBORN_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U4",
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "U2"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "MAP_BOSS_INFO",
+      "file_name": "MAP_BOSS_INFO.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 46,
+      "columns_count": 7,
+      "sample_columns": [
+        "STAGE_INDEX",
+        "BOSS_LV",
+        "ENTER_TICKET_NUM",
+        "DIFFICULTY",
+        "REWARD_1",
+        "REWARD_2",
+        "REWARD_3"
+      ],
+      "sample_types": [
+        "SC",
+        "MAP_BOSS_INFO"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U2",
+        "U2",
+        "U4",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": [
+        "MAP_DATA",
+        "NPC_DATA"
+      ]
+    },
+    {
+      "table_id": "MAP_DATA",
+      "file_name": "MAP_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 180,
+      "columns_count": 28,
+      "sample_columns": [
+        "U4",
+        "U1",
+        "U1",
+        "STR",
+        "STR",
+        "STR",
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U2",
+        "STR",
+        "STR",
+        "U4",
+        "U4",
+        "U4",
+        "U1",
+        "U1"
+      ],
+      "sample_types": [
+        "STAGE_INDEX",
+        "MODE_TYPE",
+        "THEME_INDEX",
+        "STAGE_NAME",
+        "STAGE_HISTORY",
+        "STAGE_FILE_NAME",
+        "NORMAL_DROP_ID",
+        "BOSS_ID",
+        "REWARD_GOLD",
+        "REWARD_EXP"
+      ],
+      "sample_descriptions": [
+        "//int",
+        "int",
+        "int",
+        "string",
+        "string",
+        "string",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "MAP_FACTOR_DATA",
+      "file_name": "MAP_FACTOR_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 13,
+      "columns_count": 20,
+      "sample_columns": [
+        "GOLD_QUOT",
+        "GOLD_NORM",
+        "BASE_GOLD_VALUE",
+        "MEDAL_QUOT",
+        "MEDAL_NORM",
+        "BASE_MEDAL_VALUE",
+        "MONSTER_QUOT",
+        "MONSTER_NORM",
+        "BASE_MONSTER_VALUE",
+        "MAX_MONSTER_LEVEL",
+        "MAX_STAGE",
+        "HP_NORM",
+        "HP_QUOT",
+        "HP_START",
+        "MAX_FLOOR",
+        "STAGE_REBORN_EXP_QUOT",
+        "STAGE_REBORN_EXP_COEF",
+        "AD_START"
+      ],
+      "sample_types": [
+        "SC",
+        "MAP_FACTOR_DATA"
+      ],
+      "sample_descriptions": [
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "U1"
+      ],
+      "foreign_keys": [
+        "MAP_DATA",
+        "NPC_DATA"
+      ]
+    },
+    {
+      "table_id": "MAP_REWARD_INFO",
+      "file_name": "MAP_REWARD_INFO.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 32,
+      "columns_count": 4,
+      "sample_columns": [
+        "STAGE_INDEX",
+        "REWARD_TYPE",
+        "WAVE_CLEAR",
+        "DESCRIPTION"
+      ],
+      "sample_types": [
+        "SC",
+        "MAP_REWARD_INFO"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "U1",
+        "STR"
+      ],
+      "foreign_keys": [
+        "MAP_DATA"
+      ]
+    },
+    {
+      "table_id": "MISSION_DATA",
+      "file_name": "MISSION_DATA.xlsm",
+      "layer": 1,
+      "pillar": "PRD",
+      "domain": "코어루프 · 해금 · 미션 순환",
+      "estimated_rows": 311,
+      "columns_count": 13,
+      "sample_columns": [
+        "INDEX",
+        "INDEX_DATA",
+        "MISSION_VALUE",
+        "MISSION_REPEAT",
+        "MISSION_INIT_TYPE",
+        "MISSION_NAME",
+        "MISSION_DESC",
+        "REWARD_TYPE",
+        "REWARD_INDEX",
+        "REWARD_INDEX2",
+        "REWARD_VALUE",
+        "NOT_REWARD_CONCEPT",
+        "MISSION_COUNT"
+      ],
+      "sample_types": [
+        "SC",
+        "MISSION_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "F4",
+        "U1",
+        "U1",
+        "STR",
+        "STR",
+        "U1",
+        "U4",
+        "U4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "MODE_OPEN_CONDITION",
+      "file_name": "MODE_OPEN_CONDITION.xlsm",
+      "layer": 1,
+      "pillar": "PRD",
+      "domain": "코어루프 · 해금 · 미션 순환",
+      "estimated_rows": 33,
+      "columns_count": 3,
+      "sample_columns": [
+        "CONTENTS_TYPE",
+        "OPEN_TYPE",
+        "OPEN_CONDITION"
+      ],
+      "sample_types": [
+        "SC",
+        "MODE_OPEN_CONDITION"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "MODE_OPEN_LEVEL",
+      "file_name": "MODE_OPEN_LEVEL.xlsm",
+      "layer": 1,
+      "pillar": "PRD",
+      "domain": "코어루프 · 해금 · 미션 순환",
+      "estimated_rows": 26,
+      "columns_count": 2,
+      "sample_columns": [
+        "SC",
+        "MODE_OPEN_CONDITION"
+      ],
+      "sample_types": [],
+      "sample_descriptions": [
+        "MODE_TYPE",
+        "OPEN_LEVEL"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "NPC_DATA",
+      "file_name": "NPC_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 410,
+      "columns_count": 28,
+      "sample_columns": [
+        "NPC_CODE",
+        "NPC_NAME_ID",
+        "NOT_FILE_NAME",
+        "NOT_STAGE",
+        "NOT_SMOB_INDEX",
+        "NOT_CHAPTER",
+        "NPC_SCALE",
+        "NPC_ARCHETYPE",
+        "BATTLE_TYPE",
+        "NPC_TYPE",
+        "NPC_SIZE",
+        "NPC_CLASS",
+        "NOT_CLASS_BALANCE",
+        "ATT_CANCEL",
+        "HIT_ANI",
+        "TARGET_RULING",
+        "NPC_LEVEL",
+        "NPC_STAGE_ROTATE"
+      ],
+      "sample_types": [
+        "SC",
+        "NPC_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "STR",
+        "STR",
+        "U1",
+        "U2",
+        "F4",
+        "U4",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": [
+        "DROP_DATA",
+        "MAP_DATA",
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "NPC_DROP_DATA",
+      "file_name": "NPC_DROP_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 81,
+      "columns_count": 9,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "DROP_RATE",
+        "DROP_TYPE",
+        "DROP_REWARD_GROUP_ID",
+        "VALUE_COUNT",
+        "NOT_NOTE_2",
+        "NOT_NPC_LV",
+        "NOT_REWARD_GROUP",
+        "NOT_NPC_TYPE"
+      ],
+      "sample_types": [
+        "SC",
+        "NPC_DROP_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U2",
+        "U1",
+        "U2",
+        "STR",
+        "STR",
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": [
+        "DROP_DATA"
+      ]
+    },
+    {
+      "table_id": "NPC_FACTOR_DATA",
+      "file_name": "NPC_FACTOR_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 19,
+      "columns_count": 28,
+      "sample_columns": [
+        "ATTACK_START",
+        "ATTACK_NORM",
+        "ATTACK_ELITE",
+        "ATTACK_BOSS",
+        "ATTACK_RAID",
+        "ATTACK_QUOT",
+        "DEFENSE_START",
+        "DEFENSE_NORM",
+        "DEFENSE_ELITE",
+        "DEFENSE_BOSS",
+        "DEFENSE_RAID",
+        "DEFENSE_QUOT",
+        "HP_START",
+        "HP_NORM",
+        "HP_ELITE",
+        "HP_BOSS",
+        "HP_RAID",
+        "HP_QUOT"
+      ],
+      "sample_types": [
+        "SC",
+        "NPC_FACTOR_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "F4",
+        "U4",
+        "F4",
+        "F4",
+        "F4"
+      ],
+      "foreign_keys": [
+        "MAP_DATA",
+        "NPC_DATA"
+      ]
+    },
+    {
+      "table_id": "NPC_MODEL_LIST",
+      "file_name": "NPC_MODEL_LIST.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 195,
+      "columns_count": 5,
+      "sample_columns": [
+        "INDEX",
+        "THEME",
+        "MODEL_DATA_ROUTE",
+        "PREFABS_NAME",
+        "NOT_DOCUMENT"
+      ],
+      "sample_types": [
+        "SC",
+        "NPC_MODEL_LIST",
+        "NPC_MODEL_LIST"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U1",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PATTERN_DATA",
+      "file_name": "PATTERN_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 942,
+      "columns_count": 17,
+      "sample_columns": [
+        "INDEX",
+        "PAGE_INDEX",
+        "END_CONDITION",
+        "CONDITION_VALUE",
+        "PATTERN_TYPE",
+        "ACTION_INDEX",
+        "ACTION_RATE",
+        "COOL_TIME",
+        "REPEAT_TYPE",
+        "REPEAT_TIME",
+        "ACTION_TYPE",
+        "ACTION_INFO",
+        "TARGET_TYPE",
+        "TARGET_INFO",
+        "WARNING_ID",
+        "PATTERN_SKIP",
+        "PATTERN_CANCEL"
+      ],
+      "sample_types": [
+        "SC",
+        "PATTERN_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "U4",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "F4",
+        "U1",
+        "F4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PATTERN_NEWSUMMON_DATA",
+      "file_name": "PATTERN_NEWSUMMON_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 71,
+      "columns_count": 20,
+      "sample_columns": [
+        "INDEX",
+        "PAGE_INDEX",
+        "PAGESTART_CONDITION",
+        "PAGESTART_CONDITIONVALUE",
+        "ACTION_INDEX",
+        "ACTIONSTART_CONDITION",
+        "ACTIONCONDITION_VALUE",
+        "ACTIONCONDITION_STANDARDS",
+        "ACTIONCONDITION_TYPE",
+        "ACTIONCONDITION_RATE",
+        "ACTIONCOOL_TIME",
+        "ACTIONREPEAT_TYPE",
+        "ACTIONCOUNT",
+        "ACTION_TYPE",
+        "ACTION_INFO",
+        "SEARCHTARGET_TYPE",
+        "TARGET_INFO",
+        "WARNING_ID"
+      ],
+      "sample_types": [
+        "SC",
+        "PATTERN_NEWSUMMON_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U1",
+        "U4",
+        "U1",
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PATTERN_SUMMON_DATA",
+      "file_name": "PATTERN_SUMMON_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 945,
+      "columns_count": 17,
+      "sample_columns": [
+        "INDEX",
+        "PAGE_INDEX",
+        "END_CONDITION",
+        "CONDITION_VALUE",
+        "PATTERN_TYPE",
+        "ACTION_INDEX",
+        "ACTION_RATE",
+        "COOL_TIME",
+        "REPEAT_TYPE",
+        "REPEAT_TIME",
+        "ACTION_TYPE",
+        "ACTION_INFO",
+        "TARGET_TYPE",
+        "TARGET_INFO",
+        "WARNING_ID",
+        "PATTERN_SKIP",
+        "PATTERN_CANCEL"
+      ],
+      "sample_types": [
+        "SC",
+        "PATTERN_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "U4",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "F4",
+        "U1",
+        "F4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PET_OPEN_LEVELPERPRICE",
+      "file_name": "PET_OPEN_LEVELPERPRICE.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 26,
+      "columns_count": 6,
+      "sample_columns": [
+        "SLOT_GROUP_TYPE",
+        "SLOT_LEVEL",
+        "LEVELPERPRICE_1_SLOT",
+        "LEVELPERPRICE_2_SLOT",
+        "LEVELPERPRICE_3_SLOT",
+        "LEVEL_PER_EXPRATIO"
+      ],
+      "sample_types": [
+        "SC",
+        "PET_OPEN_LEVELPERPRICE"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U1",
+        "U2",
+        "U2",
+        "U2",
+        "F4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "POPUP_SHOP_DATA",
+      "file_name": "POPUP_SHOP_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 2296,
+      "columns_count": 9,
+      "sample_columns": [
+        "INDEX",
+        "SHOP_DATA_INDEX",
+        "VIEW_FLOOR",
+        "TITLE",
+        "NAME",
+        "DESC1",
+        "DESC2",
+        "ICON",
+        "ATLAS"
+      ],
+      "sample_types": [
+        "SC",
+        "POPUP_SHOP_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U4",
+        "U4",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": [
+        "ICON_LIST"
+      ]
+    },
+    {
+      "table_id": "POTION_DATA",
+      "file_name": "POTION_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 34,
+      "columns_count": 8,
+      "sample_columns": [
+        "POTION_CODE",
+        "POTION_NAME_ID",
+        "POTION_HISTORY_ID",
+        "POTION_KIND",
+        "EFFECT_RATIO",
+        "ABILITY_LINK_ID",
+        "COOL_TIME",
+        "POTION_ICON"
+      ],
+      "sample_types": [
+        "SC",
+        "POTION_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "STR",
+        "U1",
+        "U2",
+        "U4",
+        "F4",
+        "STR"
+      ],
+      "foreign_keys": [
+        "AFFECT_DATA",
+        "ICON_LIST",
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "PRICE_DATA",
+      "file_name": "PRICE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 20,
+      "columns_count": 3,
+      "sample_columns": [
+        "U4",
+        "STR",
+        "STR"
+      ],
+      "sample_types": [
+        "//INDEX",
+        "PRICE_TYPE",
+        "SPEND_ITEM"
+      ],
+      "sample_descriptions": [
+        "//"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PROJECTILE_LIST",
+      "file_name": "PROJECTILE_LIST.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 595,
+      "columns_count": 14,
+      "sample_columns": [
+        "U2",
+        "STR",
+        "STR",
+        "STR",
+        "U1",
+        "STR",
+        "F4",
+        "STR",
+        "F4",
+        "U1",
+        "STR",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "sample_types": [
+        "PROJECTILE_ID",
+        "PROJECTILE_INFO",
+        "PROJECTILE_LOOP",
+        "PROJECTILE_END",
+        "EFFECT_ORPHAN",
+        "EFFECT_TARGET_POSITION",
+        "PROJECTILE_SCALE",
+        "EFFECT_SCRIPT",
+        "PROJECTILE_DESTROY_TIME",
+        "PROJECTILE_TYPE"
+      ],
+      "sample_descriptions": [
+        "//int",
+        "String",
+        "String",
+        "String",
+        "int",
+        "`string,string,string….",
+        "Float",
+        "String",
+        "Float",
+        "int"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PVP_COLOSSEUM_DATA",
+      "file_name": "PVP_COLOSSEUM_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 8,
+      "columns_count": 13,
+      "sample_columns": [
+        "CODE",
+        "NAME",
+        "GROUP_LV_MIN",
+        "GROUP_LV_MAX",
+        "KILL_POINT",
+        "ITEM_RESPAWN_TIME",
+        "ITEM_HOLD_TIME",
+        "ITEM_GET_POINT",
+        "ITEM_TYPE",
+        "ITEM_CODE",
+        "ITEM_AMOUNT",
+        "USER_RESPAWN_TIME",
+        "BATTLE_TIME"
+      ],
+      "sample_types": [
+        "SC",
+        "PVP_COLOSSEUM_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "STR",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": [
+        "ITEM_DATA"
+      ]
+    },
+    {
+      "table_id": "PVP_COLOSSEUM_MATCH_REWARD_DATA",
+      "file_name": "PVP_COLOSSEUM_MATCH_REWARD_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 8,
+      "columns_count": 6,
+      "sample_columns": [
+        "CODE",
+        "REWARD_POINT_MIN",
+        "REWARD_POINT_MAX",
+        "REWARD_TYPE",
+        "REWARD_ID",
+        "REWARD_AMOUNT"
+      ],
+      "sample_types": [
+        "SC",
+        "PVP_COLOSSEUM_MATCH_REWARD_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U2",
+        "U2",
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PVP_COLOSSEUM_WEEKLY_REWARD_DATA",
+      "file_name": "PVP_COLOSSEUM_WEEKLY_REWARD_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 20,
+      "columns_count": 8,
+      "sample_columns": [
+        "CODE",
+        "REWARD_RANK_MIN",
+        "REWARD_RANK_MAX",
+        "REWARD_RANK_TYPE",
+        "REWARD_TYPE",
+        "REWARD_COUNT",
+        "REWARD_AMOUNT",
+        "REWARD_IMG"
+      ],
+      "sample_types": [
+        "SC",
+        "PVP_COLOSSEUM_WEEKLY_REWARD_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U2",
+        "U2",
+        "U1",
+        "STR",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PVP_DATA",
+      "file_name": "PVP_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 11,
+      "columns_count": 11,
+      "sample_columns": [
+        "PVP_CODE",
+        "WIN_POINT",
+        "DRAW_POINT",
+        "LOSE_POINT",
+        "CHAR_SURVIVAL_POINT",
+        "SUMMON_SURVIVAL_POINT",
+        "PVP_BATTLETIME",
+        "PVP_RECOVERY_SEC",
+        "PVP_TICKET_MAX",
+        "PVP_TICKET_ADD",
+        "REFRESH_TIME"
+      ],
+      "sample_types": [
+        "SC",
+        "PVP_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "U4",
+        "U2",
+        "U2",
+        "U2"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PVP_LEAGUE_DATA",
+      "file_name": "PVP_LEAGUE_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 14,
+      "columns_count": 28,
+      "sample_columns": [
+        "CODE",
+        "NAME",
+        "USE_LP",
+        "WIN_POINT",
+        "LOSE_POINT",
+        "WIN_REWARD_TYPE",
+        "WIN_REWARD_ID",
+        "WIN_REWARD_AMOUNT",
+        "LOSE_REWARD_TYPE",
+        "LOSE_REWARD_ID",
+        "LOSE_REWARD_AMOUNT",
+        "STREAK_NUM_1",
+        "STREAK_REWARD_TYPE_1",
+        "STREAK_REWARD_ID_1",
+        "STREAK_REWARD_AMOUNT_1",
+        "STREAK_NUM_2",
+        "STREAK_REWARD_TYPE_2",
+        "STREAK_REWARD_ID_2"
+      ],
+      "sample_types": [
+        "SC",
+        "PVP_LEAGUE_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "STR",
+        "U2",
+        "U1",
+        "I1",
+        "U1",
+        "U2",
+        "U4",
+        "U1",
+        "U2"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "PVP_LEAGUE_WEEKLY_REWARD_DATA",
+      "file_name": "PVP_LEAGUE_WEEKLY_REWARD_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 16,
+      "columns_count": 7,
+      "sample_columns": [
+        "CODE",
+        "REWARD_RANK_MIN",
+        "REWARD_RANK_MAX",
+        "REWARD_RANK_TYPE",
+        "REWARD_TYPE",
+        "REWARD_AMOUNT",
+        "REWARD_IMG"
+      ],
+      "sample_types": [
+        "SC",
+        "PVP_LEAGUE_WEEKLY_REWARD_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U2",
+        "U2",
+        "U1",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "RAID_REWARD_DATA",
+      "file_name": "RAID_REWARD_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 28,
+      "columns_count": 8,
+      "sample_columns": [
+        "GROUP_INDEX",
+        "REWARD_RANK",
+        "NOT_REWARD_GOLD_REVISION",
+        "NOT_REWARD_MATERIAL",
+        "NOT_REWARD_GOLD",
+        "REWARD_RANDOM_BOX",
+        "REWARD_MATERIAL",
+        "REWARD_GOLD"
+      ],
+      "sample_types": [
+        "SC",
+        "RAID_REWARD_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U1",
+        "U1",
+        "STR",
+        "U2",
+        "U4",
+        "STR",
+        "U4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "RAID_STATE_DATA",
+      "file_name": "RAID_STATE_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 11,
+      "columns_count": 8,
+      "sample_columns": [
+        "INDEX",
+        "GROGGY_SKILL",
+        "FURY_SKILL",
+        "CONDITION_MAX",
+        "GROOGY_TIME",
+        "CONDITION_CUT",
+        "FURY_FIRST_BUFF",
+        "FURY_SECOND_BUFF"
+      ],
+      "sample_types": [
+        "SC",
+        "RAID_STATE_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U2",
+        "U2",
+        "U2",
+        "U1",
+        "U1",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "RANDOMBOX_DATA",
+      "file_name": "RANDOMBOX_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 878,
+      "columns_count": 8,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "SLOT_RATE",
+        "ITEM_TYPE",
+        "LIMIT_STAGE",
+        "ITEM_TIER",
+        "ITEM_GRADE",
+        "BOX_NAME",
+        "BOX_IMG"
+      ],
+      "sample_types": [
+        "SC",
+        "RANDOMBOX_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U2",
+        "U4",
+        "U2",
+        "U4",
+        "U4",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": [
+        "ITEM_DATA",
+        "MAP_DATA"
+      ]
+    },
+    {
+      "table_id": "RESTRICTION_DATA",
+      "file_name": "RESTRICTION_DATA.xlsm",
+      "layer": 1,
+      "pillar": "PRD",
+      "domain": "코어루프 · 해금 · 미션 순환",
+      "estimated_rows": 34,
+      "columns_count": 28,
+      "sample_columns": [
+        "INDEX",
+        "START_GOLD",
+        "START_CASH",
+        "START_COIN",
+        "START_AP",
+        "START_FP",
+        "START_PP",
+        "START_GP",
+        "CHAR_MAX_LV",
+        "START_CREATE_SLOT",
+        "ADD_CREATE_SLOT",
+        "ADD_CREATE_COUNT",
+        "START_INVEN_SLOT",
+        "ADD_INVEN_SLOT",
+        "ADD_INVEN_COUNT",
+        "ADD_INVEN_COUNT_LIMIT",
+        "ADD_INVEN_CASH",
+        "MAX_GOLD"
+      ],
+      "sample_types": [
+        "SC",
+        "RESTRICTION_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "REWARD_CHAPTER_DATA",
+      "file_name": "REWARD_CHAPTER_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 51,
+      "columns_count": 3,
+      "sample_columns": [
+        "CHAPTER_INDEX",
+        "NOT_DESCRIPTION",
+        "REWARD_VALUE"
+      ],
+      "sample_types": [
+        "SC",
+        "REWARD_CHAPTER_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "STR",
+        "U4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "REWARD_STAGE_DATA",
+      "file_name": "REWARD_STAGE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 1265,
+      "columns_count": 8,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "SLOT_RATE",
+        "ITEM_TIER",
+        "ITEM_GRADE",
+        "PARTS_GROUP",
+        "NOT_NOTE1",
+        "NOT_ROTATE_STAGE",
+        "NOT_REWARD_LV"
+      ],
+      "sample_types": [
+        "SC",
+        "REWARD_STAGE_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U2",
+        "U1",
+        "U1",
+        "U1",
+        "STR",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": [
+        "ITEM_DATA",
+        "MAP_DATA"
+      ]
+    },
+    {
+      "table_id": "REWARD_STAGE_INFO",
+      "file_name": "REWARD_STAGE_INFO.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 171,
+      "columns_count": 3,
+      "sample_columns": [
+        "INDEX",
+        "REWARD_CLASS_1",
+        "REWARD_CLASS_2"
+      ],
+      "sample_types": [
+        "SC",
+        "REWARD_STAGE_INFO"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "SCENARIO_DATA",
+      "file_name": "SCENARIO_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 38,
+      "columns_count": 22,
+      "sample_columns": [
+        "SCENARIO_INDEX",
+        "CHAPTER_INDEX",
+        "SCENARIO_STAGE",
+        "CONDITION_TYPE",
+        "CONDITION_TYPE_VALUE",
+        "CREATED_LEVEL",
+        "PRE_CLEAR_SCENARIO",
+        "START_SCENARIO_NPC",
+        "START_TALK_EVENT",
+        "START_SCENE_EVENT",
+        "END_SCENARIO_NPC",
+        "END_TALK_EVENT",
+        "END_SCENE_EVENT",
+        "SCENARIO_NAME",
+        "SCENARIO_IMG",
+        "NON_STAGE_NUM",
+        "NON_GOLD_BASE",
+        "REWARD_GOLD"
+      ],
+      "sample_types": [
+        "SC",
+        "SCENARIO_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U1",
+        "U2",
+        "U1",
+        "STR",
+        "U1",
+        "U2",
+        "U4",
+        "U2",
+        "U2"
+      ],
+      "foreign_keys": [
+        "ICON_LIST",
+        "MAP_DATA"
+      ]
+    },
+    {
+      "table_id": "SCENE_EVENT",
+      "file_name": "SCENE_EVENT.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 143,
+      "columns_count": 9,
+      "sample_columns": [
+        "SCENE_INDEX",
+        "STAGE_INDEX",
+        "SCENE_TYPE",
+        "TARGET_NPC",
+        "SCENE_CAMERA",
+        "EFFECT_IDX",
+        "PLAY_TIME",
+        "NOT_FRAME",
+        "NOT_NOTE"
+      ],
+      "sample_types": [
+        "SC",
+        "SCENE_EVENT"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U2",
+        "U1",
+        "U4",
+        "STR",
+        "STR",
+        "F4",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": [
+        "AFFECT_DATA",
+        "MAP_DATA"
+      ]
+    },
+    {
+      "table_id": "SET_ITEM_DATA",
+      "file_name": "SET_ITEM_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 82,
+      "columns_count": 7,
+      "sample_columns": [
+        "SET_INDEX",
+        "SET_NAME_ID",
+        "SET_COUNT",
+        "NOT_AFFECT_NAME",
+        "NOT_AFFECT_CODE",
+        "AFFECT_VALUE",
+        "SET_AFFECT"
+      ],
+      "sample_types": [
+        "SC",
+        "SET_ITEM_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "STR",
+        "U1",
+        "STR",
+        "U1",
+        "U2",
+        "STR"
+      ],
+      "foreign_keys": [
+        "AFFECT_DATA",
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "SHOP_DATA",
+      "file_name": "SHOP_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 2427,
+      "columns_count": 23,
+      "sample_columns": [
+        "INDEX",
+        "SHOP_TYPE",
+        "ADD_ITEM",
+        "GET_ITEM",
+        "ITEM_ORDER",
+        "ITEM_SHOW",
+        "LEVEL_LIMIT",
+        "COST_TYPE",
+        "COST_VALUE",
+        "ITEM_TYPE",
+        "ITEM_VALUE",
+        "GIVE_COUNT",
+        "EFFECT_RATIO",
+        "ITEM_NAME",
+        "ITEM_DESC",
+        "ITEM_ICON",
+        "ITEM_LIMIT",
+        "ITEM_LIMIT_MAX"
+      ],
+      "sample_types": [
+        "SC",
+        "SHOP_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "U1",
+        "F4",
+        "U1"
+      ],
+      "foreign_keys": [
+        "AFFECT_DATA",
+        "ICON_LIST",
+        "ITEM_DATA"
+      ]
+    },
+    {
+      "table_id": "SHOPITEM_LV_UP_FACTOR_DATA",
+      "file_name": "SHOPITEM_LV_UP_FACTOR_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 10,
+      "columns_count": 28,
+      "sample_columns": [
+        "INDEX",
+        "ATT_QUOT",
+        "ATT_NORM",
+        "BASE_ATT_VALUE",
+        "DEF_QUOT",
+        "DEF_NORM",
+        "BASE_DEF_VALUE",
+        "HP_QUOT",
+        "HP_NORM",
+        "BASE_HP_VALUE",
+        "GOLD_QUOT",
+        "GOLD_NORM",
+        "BASE_GOLD_VALUE",
+        "MEDAL_QUOT",
+        "MEDAL_NORM",
+        "BASE_MEDAL_VALUE",
+        "ATT_COST_QUOT",
+        "ATT_COST_NORM"
+      ],
+      "sample_types": [
+        "SC",
+        "SHOPITEM_LV_UP_FACTOR_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "F4",
+        "F4",
+        "U4",
+        "F4",
+        "F4",
+        "U4",
+        "F4",
+        "F4",
+        "U4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "SKILL_ATTRIBUTE_DATA",
+      "file_name": "SKILL_ATTRIBUTE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 650,
+      "columns_count": 11,
+      "sample_columns": [
+        "SKILL_CODE",
+        "ATTRIBUTE_LEVEL",
+        "ATTRIBUTE_POINT",
+        "ATTRIBUTE_POS",
+        "NOT_AFFECT_NAME",
+        "ADD_AFFECT_ID",
+        "AFFECT_VALUE",
+        "AFFECT_ICON",
+        "ATTRIBUTE_NAME",
+        "ATTRIBUTE_TEXT",
+        "NOT_LINK_SKILL_NAME"
+      ],
+      "sample_types": [
+        "SC",
+        "STANCE_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U1",
+        "U1",
+        "U1",
+        "STR",
+        "U2",
+        "F4",
+        "U4",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": [
+        "AFFECT_DATA",
+        "ICON_LIST",
+        "SKILL_DATA",
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "SKILL_DATA",
+      "file_name": "SKILL_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 1066,
+      "columns_count": 28,
+      "sample_columns": [
+        "SKILL_CODE",
+        "NEXT_SKILL",
+        "NOT_TYPE",
+        "NOT_2",
+        "SKILL_NAME",
+        "SKILL_HISTORY",
+        "NOT_SKILL_HISTORY",
+        "SKILL_AFFECT",
+        "CLASS_TYPE",
+        "SKILL_LV",
+        "REQUIRE_USE_STATE",
+        "SKILL_TYPE",
+        "CASTING_TYPE",
+        "TARGET_STATE",
+        "TARGET_TYPE",
+        "TARGET_CONDITION_VALUE",
+        "ACTION_TYPE",
+        "CASTING_TIME"
+      ],
+      "sample_types": [
+        "SC",
+        "SKILL_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U2",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "U1",
+        "U1"
+      ],
+      "foreign_keys": [
+        "AFFECT_DATA"
+      ]
+    },
+    {
+      "table_id": "SKILL_ENCHANT_DATA",
+      "file_name": "SKILL_ENCHANT_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 194,
+      "columns_count": 9,
+      "sample_columns": [
+        "CLASS_CODE",
+        "SKILL_TYPE",
+        "SKILL_GROUP",
+        "NOT_SKILL_NAME",
+        "PRESENT_SKILL",
+        "NEXT_LV_SKILL",
+        "REQUIRED_LEVEL",
+        "REQUIRED_GOLD",
+        "REQUIRED_ITEM"
+      ],
+      "sample_types": [
+        "SC",
+        "SKILL_ENCHANT_DATA"
+      ],
+      "sample_descriptions": [
+        "U1",
+        "U1",
+        "U2",
+        "STR",
+        "U4",
+        "U4",
+        "U2",
+        "U4",
+        "STR"
+      ],
+      "foreign_keys": [
+        "SKILL_DATA"
+      ]
+    },
+    {
+      "table_id": "SOUL_STONE_CHARGE_DATA",
+      "file_name": "SOUL_STONE_CHARGE_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 32,
+      "columns_count": 4,
+      "sample_columns": [
+        "STONE_GRADE",
+        "CHARGE_GOLD",
+        "CHARGE_CASH",
+        "CHARGE_ITEM"
+      ],
+      "sample_types": [
+        "SC",
+        "SOUL_STONE_CHARGE_DATA"
+      ],
+      "sample_descriptions": [
+        "U2",
+        "U2",
+        "U2",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "SOUND_LIST",
+      "file_name": "SOUND_LIST.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 137,
+      "columns_count": 4,
+      "sample_columns": [
+        "U2",
+        "STR",
+        "U1",
+        "STR"
+      ],
+      "sample_types": [
+        "SOUND_ID",
+        "SOUND_NAME",
+        "LOOP",
+        "Not_Memo"
+      ],
+      "sample_descriptions": [
+        "//int",
+        "String",
+        "int"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "STANCE_DATA",
+      "file_name": "STANCE_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 57,
+      "columns_count": 22,
+      "sample_columns": [
+        "U1",
+        "U1",
+        "STR",
+        "STR",
+        "STR",
+        "U2",
+        "U2",
+        "F4",
+        "U2",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "STR",
+        "U2",
+        "U2",
+        "U2"
+      ],
+      "sample_types": [
+        "STANCE_ID",
+        "STANCE_TYPE",
+        "STANCE_NAME",
+        "STANCE_HISTORY",
+        "STANCE_AFFECT",
+        "STANCE_OPEN_LV",
+        "STANCE_SKILL",
+        "STANCE_COOL_TIME",
+        "DASH_ATTACK_ID",
+        "NORMAL_ATTACK_ID"
+      ],
+      "sample_descriptions": [
+        "//int",
+        "int",
+        "string",
+        "string",
+        "string",
+        "int",
+        "int",
+        "float",
+        "int",
+        "`int,int,int,int…"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "SUMMON_ACTIONGUIDE_DATA",
+      "file_name": "SUMMON_ACTIONGUIDE_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 62,
+      "columns_count": 6,
+      "sample_columns": [
+        "INDEX",
+        "ACTION_TYPE",
+        "TARGET_STATE",
+        "CONDITION_TYPE",
+        "CONDITION_VALUE",
+        "CONDITION_STANDARDS"
+      ],
+      "sample_types": [
+        "SC",
+        "ACTIONGUIDE_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "U4"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "SUMMON_DATA",
+      "file_name": "SUMMON_DATA.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 429,
+      "columns_count": 28,
+      "sample_columns": [
+        "SUMMON_INDEX",
+        "NPC_CODE",
+        "NPC_NAME_ID",
+        "SUMMON_ICON",
+        "SUMMON_SCALE",
+        "ATTACK_START",
+        "ATTACK_NORM",
+        "ATTACK_QUOT",
+        "DEFENSE_START",
+        "DEFENSE_NORM",
+        "DEFENSE_QUOT",
+        "HP_START",
+        "HP_NORM",
+        "HP_QUOT",
+        "SUMMON_TYPE",
+        "SUMMON_SIZE",
+        "SUMMON_CLASS",
+        "GRADE"
+      ],
+      "sample_types": [
+        "SC",
+        "SUMMON_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "STR",
+        "STR",
+        "F4",
+        "U4",
+        "F4",
+        "F4",
+        "U4",
+        "F4"
+      ],
+      "foreign_keys": [
+        "ICON_LIST",
+        "NPC_DATA",
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "TALK_EVENT",
+      "file_name": "TALK_EVENT.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 1169,
+      "columns_count": 9,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "TALK_INDEX",
+        "CHARACTER_TYPE",
+        "LEFT_IMG",
+        "RIGHT_IMG",
+        "ACTIVE_TALK",
+        "TALK_ACTIV_TIME",
+        "TALK_NAME",
+        "TALK_TEXT"
+      ],
+      "sample_types": [
+        "SC",
+        "TALK_EVENT"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U1",
+        "U1",
+        "STR",
+        "STR",
+        "U1",
+        "U1",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": [
+        "TEXT_LOCALIZING"
+      ]
+    },
+    {
+      "table_id": "TEXT_DATA",
+      "file_name": "TEXT_DATA.xlsx",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 98,
+      "columns_count": 4,
+      "sample_columns": [
+        "INDEX",
+        "TALK_DATA",
+        "TALK_NAME",
+        "CHARACTER_IMAGE"
+      ],
+      "sample_types": [],
+      "sample_descriptions": [
+        "10001",
+        "키킥! 포탈을 파괴하자!!",
+        "고블린",
+        "`REAL_TIME_CHARACTER_A,scenario_talk_goblin"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "TEXT_LOCALIZING",
+      "file_name": "TEXT_LOCALIZING.xlsm",
+      "layer": 2,
+      "pillar": "DB",
+      "domain": "코어 엔티티 · 스탯 · 아이템 · 경제 테이블",
+      "estimated_rows": 2574,
+      "columns_count": 2,
+      "sample_columns": [
+        "SC",
+        "TEXT_LOCALIZING"
+      ],
+      "sample_types": [],
+      "sample_descriptions": [
+        "KEY",
+        "TEXT"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "TIME_TRIGER_DATA",
+      "file_name": "TIME_TRIGER_DATA.xlsm",
+      "layer": 3,
+      "pillar": "GDD",
+      "domain": "전투 상태머신 · 적 AI 패턴 · 이벤트 연출",
+      "estimated_rows": 66,
+      "columns_count": 12,
+      "sample_columns": [
+        "INDEX",
+        "GROUP_INDEX",
+        "TRIGER_CONDITION",
+        "CONDITION_VALUE",
+        "EVETN_TIME",
+        "SKIP_TIME",
+        "ACTION_INDEX",
+        "ACTION_TYPE",
+        "ACTION_INFO",
+        "TARGET_TYPE",
+        "TARGET_INFO",
+        "WARNING_ID"
+      ],
+      "sample_types": [
+        "SC",
+        "TIME_TRIGER_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U4",
+        "U4",
+        "U4",
+        "F4",
+        "F4",
+        "U1",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "TIP_LOADING",
+      "file_name": "TIP_LOADING.xlsm",
+      "layer": 4,
+      "pillar": "ASSET",
+      "domain": "리소스 · 이펙트 · 사운드 · UI 에셋 연결",
+      "estimated_rows": 2331,
+      "columns_count": 2,
+      "sample_columns": [
+        "SC",
+        "TIP_LOADING"
+      ],
+      "sample_types": [],
+      "sample_descriptions": [
+        "ID",
+        "KR"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_id": "TOTAL_RANDOMBOX_DATA",
+      "file_name": "TOTAL_RANDOMBOX_DATA.xlsm",
+      "layer": 5,
+      "pillar": "PRD",
+      "domain": "엔드콘텐츠 · 밸런스 · 라이브 운영",
+      "estimated_rows": 658,
+      "columns_count": 7,
+      "sample_columns": [
+        "INDEX_GROUP",
+        "SLOT_RATE",
+        "REWARD_TYPE",
+        "REWARD_COUNT",
+        "CLASS_KIND1",
+        "CLASS_KIND2",
+        "NOT_NOTE1"
+      ],
+      "sample_types": [
+        "SC",
+        "TOTAL_RANDOMBOX_DATA"
+      ],
+      "sample_descriptions": [
+        "U4",
+        "U2",
+        "U1",
+        "U4",
+        "STR",
+        "STR",
+        "STR"
+      ],
+      "foreign_keys": []
+    }
+  ],
+  "academy_extracted": {
+    "formulas": [
+      [
+        "표의 꼴",
+        "3.테이블&밸런스실습/TableExport실습 · 몬스터데이터입력실습/*.xlsx (Define · SubGroup · ServiceInfo 시트)",
+        "머리 세 줄(자료형 / 한글 이름 / 영문 이름) · Define 시트에 칸 정의(branchID | field | default | alias | description) · SubGroup 시트에 고르는 값 · 「//Name」 칸은 사람이 보는 색인용이라 내보내지 않음 · 표 → JSON 내보내기",
+        "고쳐 씀",
+        "기술 PRD TC-07(엑셀 표 → 자료 파일 변환기)의 표 꼴로 씁니다. 나라별 갈래(branch)는 우리에게 필요 없어 뺍니다. 자료 파일은 지금처럼 RON으로 내보냅니다."
+      ],
+      [
+        "능력치 합산식",
+        "2.참고자료/12.AI/AI_판정_및_공식.xlsx 「스텟 계산 공식」",
+        "Const = ( ( base + equip_val ) * ( ( 10000 + equip_percent ) / 10000 ) + buff_val ) * ( ( 10000 + buff_percent ) / 10000 )",
+        "씀",
+        "%를 만분율 정수로 계산하므로 같은 시드 같은 결과(TC-10)에 맞습니다. 장비 · 버프의 더하기와 곱하기 순서를 이 꼴로 고정하자는 제안입니다."
+      ],
+      [
+        "대미지 계산 순서",
+        "3.테이블&밸런스실습/MMO프로젝트공식모음.xlsm 「연산 순서」",
+        "1 아이템 스탯 → 2 스테이터스 합산 → 3 스킬 데미지 → 4 방어/관통력 → 5 치명타 → 6 속성 → 7 PvE 레벨차 페널티 → 8 PvP 상성 계수",
+        "고쳐 씀",
+        "DarkFantasy_Sample_Project은 탄의 관통 · 저지력 · 피해 세 값과 감염 단계별 관통 문턱(작가님 기존 결정)이 있으므로 4번을 「관통 대 방어 판정」으로, 6번을 「감염 단계 문턱」으로 바꿔 씁니다. 8번은 온라인 겨루기에서만 씁니다."
+      ],
+      [
+        "레벨 씨앗값",
+        "AI_판정_및_공식.xlsx 「스텟 계산 공식」",
+        "",
+        "참고만",
+        "DarkFantasy_Sample_Project 레벨 1~20을 AI 단계 1~6에 잇는 곡선을 짤 때의 견본입니다."
+      ],
+      [
+        "위협 수치(어그로)",
+        "2.참고자료/1.시스템디자인/시스템_전투.xlsm 「어그로시스템」",
+        "발견하면 1 · 피격 시 어그로 = (데미지 * 어그로가중치)/100 + 스킬어그로 · 가중치 기본 100 · 현재 대상보다 20% 이상 높으면 돌아봄 · 도발 = 최고 어그로 * 121/100 · 보스는 10초마다 10%씩 줄어듦",
+        "고쳐 씀",
+        "적이 분대원 가운데 누구를 노릴지 정하는 데 씁니다. 분대원 AI의 「누가 나를 노리는가」 정보(작가님 기존 결정)와 짝을 이룹니다. 적에게만 쓰고 분대원 행동은 묶지 않습니다."
+      ],
+      [
+        "발사체",
+        "시스템_전투.xlsm 「발사체」",
+        "속도 600~1500unit(초속 12~30m) · 최대 추적 사거리 = 최대 사거리의 두 배 · 명중 판정은 발사하는 순간 · 데미지는 맞는 순간 계산",
+        "안 씀",
+        "「발사하는 순간 주사위로 명중을 정한다」는 DarkFantasy_Sample_Project의 원칙(실제로 비켜서 피한다)과 어긋납니다. 「데미지는 맞는 순간 계산」만 같습니다."
+      ],
+      [
+        "경험치 곡선",
+        "3.테이블&밸런스실습/과제_성장그래프.xlsx 「경험치그래프」 · 경험치테이블.xlsx",
+        "",
+        "고쳐 씀",
+        "「한 레벨에 몇 분」을 먼저 정하고 경험치를 거꾸로 셈하는 방식이 DarkFantasy_Sample_Project의 출격 한 판 길이와 맞습니다."
+      ],
+      [
+        "골드 드랍",
+        "2.참고자료/1.시스템디자인/시스템_아이템드랍&획득정책.docx",
+        "확률로 드랍 여부 → 최소~최대 난수로 금액 · 한 번에 최대 3개 · 럭키 확률이면 5배 · 아이템은 한 번에 최대 6개 · 습득 권한 2분",
+        "고쳐 씀",
+        "DarkFantasy_Sample_Project은 돈보다 물자(물 · 식량 · 탄)를 줍는 게임이라 「럭키 5배」만 물자 상자에 씁니다."
+      ],
+      [
+        "장비 드랍",
+        "3.테이블&밸런스실습/장비밸런스.xlsm 「장비드랍」 · 「드랍시뮬레이터」",
+        "지역 · 몬스터 등급 · 착용 레벨 · 아이템 등급별로 드랍표 · 아이템 가치값으로 드랍율을 계산 · 등급 보정 · 몬스터를 몇 마리 잡으면 무엇이 나오는지 보는 시뮬레이터",
+        "씀",
+        "구역(서울 36칸) · 적 등급 · 감염 단계별 드랍표와, 드랍율을 눈으로 확인하는 시뮬레이터를 같은 꼴로 만듭니다."
+      ],
+      [
+        "보스 부위 드랍",
+        "3.테이블&밸런스실습/과제_던전정보드랍부위.xlsx",
+        "보스마다 나오는 부위(무기 · 방어구 칸에 o) + 보스 컨셉에 맞춘 고유 아이템 이름",
+        "고쳐 씀",
+        "감염체 단계(백각체 · 백각귀 · 누더기 · 하얀귀신 · 백화군주)마다 고유 부위 재료를 정하는 표로 씁니다."
+      ],
+      [
+        "몬스터 도움 · 도망",
+        "몬스터데이터입력실습/4.MonsterTable.xlsx 「SubGroup」",
+        "도움 요청: 같은 종족만 / 모두 · 조건: HP 비율 / HP 틱마다 / 시야 안 · 도망 조건: HP · 도망 방향: 위협 1위의 반대쪽 / 가까운 몬스터 쪽 / 같은 종족 쪽",
+        "씀",
+        "사람 적(북한군 · PMC)과 감염체의 무리 행동에 씁니다. 3_분류값 시트에 값 목록이 있습니다."
+      ],
+      [
+        "스킬 AI 표",
+        "몬스터데이터입력실습/7.MonsterAISkillTable.xlsx",
+        "공격 주기(쿨타임) + 스킬 칸 8개(스킬 · 사용 조건 · 조건 값 · 대상 · 대상 고르기 · 확률) · 조건: 시간 / HP 비율 / 다음 스킬 / 디버프 반격 / 연속기 / 주기 · 대상 고르기 14가지(위협 1위 · 가장 가까운 · 가장 먼 · 체력 가장 낮은 등)",
+        "씀",
+        "기믹 보스(PRD FR-08)의 「체력 구간마다 행동」 표와 백화군주의 하위 개체 생성 표의 꼴로 씁니다."
+      ],
+      [
+        "말풍선 조건",
+        "몬스터데이터입력실습/3.BalloonTable.xlsx",
+        "말풍선이 뜨는 때: 무리가 더 붙을 때 / HP가 깎였을 때 / 죽는 순간 / 스킬을 쓰는 순간",
+        "씀",
+        "사람 적의 외침과 분대원의 짧은 대사(한국어 · 영어 두 판)에 같은 조건을 씁니다."
+      ]
+    ],
+    "ai_patterns": [
+      [
+        "공격 성향",
+        "근접 딜러형",
+        "랜덤하게",
+        "강한 근접공격 스킬 사용",
+        "마법 방어력이 약함"
+      ],
+      [
+        "공격 성향",
+        "원거리 딜러 A형",
+        "통상 원거리 공격을 하다, 가까이 접근해 오면",
+        "강한 근접공격 스킬 사용",
+        "선공. 물리 혹은 마법 방어력이 약함"
+      ],
+      [
+        "공격 성향",
+        "원거리 딜러 B형",
+        "통상 원거리 공격을 하다, HP가 일정 이하로 떨어지도록 계속 멀리 있다면",
+        "강한 원거리공격 스킬 사용",
+        "선공. 물리 혹은 마법 방어력이 약함"
+      ],
+      [
+        "공격 성향",
+        "마법 딜러형",
+        "HP가 일정 이하가 되면",
+        "강한 마법스킬 사용",
+        "선공. 물리 방어력은 약함"
+      ],
+      [
+        "공격 성향",
+        "근접 범위 딜러형",
+        "주변에 복수의 PC가 있으면",
+        "강한 물리 범위 스킬 사용",
+        "마법 방어력 혹은 공격속도 약함"
+      ],
+      [
+        "공격 성향",
+        "마법 범위 딜러형",
+        "공격 대상의 주변에 복수의 PC가 있으면",
+        "강한 마법 범위 스킬 사용",
+        "물리 방어력 혹은 공격속도 약함"
+      ],
+      [
+        "기타 효과형",
+        "회복형",
+        "HP가 일정 이하로 떨어진 채 일정 시간이 흐르면",
+        "회복 스킬 사용",
+        "방어력은 약함"
+      ],
+      [
+        "기타 효과형",
+        "지속 회복형",
+        "HP가 일정 이하로 떨어지면",
+        "지속적 회복 버프 스킬 사용",
+        "최대 HP는 적음"
+      ],
+      [
+        "기타 효과형",
+        "지속 공격강화형",
+        "전투 시작과 동시에",
+        "지속적 공격력 강화 버프 사용",
+        "방어력은 약함"
+      ],
+      [
+        "기타 효과형",
+        "지속 방어약화형",
+        "전투 시작과 동시에",
+        "지속적 방어력 약화 버프 사용",
+        "공격력은 강함"
+      ],
+      [
+        "기타 효과형",
+        "거점 지향형",
+        "스폰점에서 일정 거리 이상 떨어지면",
+        "공격 혹은 방어 약화 버프 사용",
+        "기본 능력치는 높음"
+      ],
+      [
+        "기타 효과형",
+        "자폭형",
+        "HP가 일정 이하로 떨어진 채 일정 시간이 흐르면",
+        "강한 범위 물리/마법 스킬 사용하며 사망",
+        "원거리 공격 성향"
+      ],
+      [
+        "링크 성향",
+        "리더 동조형",
+        "링크 중인 특정 동료의 공격대상을",
+        "자신의 공격대상으로 삼아 함께 공격",
+        "동레벨의 링크 안하는 몬스터 보다 조금 약함"
+      ],
+      [
+        "링크 성향",
+        "리더 보조형",
+        "링크 중인 특정 동료의 HP가 일정 이하가 되면",
+        "그 동료에게 회복이나 버프 스킬을 사용"
+      ],
+      [
+        "링크 성향",
+        "동료 버프형",
+        "일정 거리 내에 동료가 있으면 일정 확률로",
+        "버프 스킬 사용"
+      ],
+      [
+        "링크 성향",
+        "동료 회복형",
+        "일정 거리 내에 HP가 일정 이하인 동료가 있으면",
+        "회복 스킬 사용",
+        ""
+      ],
+      [
+        "링크 성향",
+        "동료 호출형",
+        "HP가 일정 이하로 떨어진 채 일정 시간이 흐르면",
+        "일정 범위내의 비전투 상태인 동료들에게 공격 대상 전파",
+        ""
+      ]
+    ],
+    "enums": [
+      [
+        "NPCTable",
+        "NPCType",
+        "0",
+        "NONE",
+        "관계 없음"
+      ],
+      [
+        "NPCTable",
+        "NPCType",
+        "1",
+        "NPC",
+        "NPC"
+      ],
+      [
+        "NPCTable",
+        "NPCType",
+        "2",
+        "Monster",
+        "몬스터"
+      ],
+      [
+        "NPCTable",
+        "NPCType",
+        "3",
+        "Object",
+        "오브젝트"
+      ],
+      [
+        "NPCTable",
+        "NPCType",
+        "4",
+        "Collection",
+        "채집물"
+      ],
+      [
+        "NPCTable",
+        "NPCType",
+        "5",
+        "Display",
+        "DP용 NPC"
+      ],
+      [
+        "NPCTable",
+        "NPCType",
+        "6",
+        "Portal",
+        "포탈"
+      ],
+      [
+        "NPCTable",
+        "PointScale",
+        "0",
+        "NONE",
+        "관계 없음"
+      ],
+      [
+        "NPCTable",
+        "PointScale",
+        "1",
+        "VerySmall",
+        "초소형"
+      ],
+      [
+        "NPCTable",
+        "PointScale",
+        "2",
+        "Small",
+        "소형"
+      ],
+      [
+        "NPCTable",
+        "PointScale",
+        "3",
+        "Normal",
+        "중형"
+      ],
+      [
+        "NPCTable",
+        "PointScale",
+        "4",
+        "Big",
+        "대형"
+      ],
+      [
+        "NPCTable",
+        "PointScale",
+        "5",
+        "VeryBig",
+        "초대형"
+      ],
+      [
+        "NPCTable",
+        "RegenStringType",
+        "0",
+        "NONE",
+        "관계 없음"
+      ],
+      [
+        "NPCTable",
+        "RegenStringType",
+        "1",
+        "Sever",
+        "서버전체 출력"
+      ],
+      [
+        "NPCTable",
+        "RegenStringType",
+        "2",
+        "EncourageCh",
+        "몬스터의 권장채널, 모든맵에 출력"
+      ],
+      [
+        "NPCTable",
+        "RegenStringType",
+        "3",
+        "RegenCh",
+        "몬스터가 리젠된 채널, 모든맵에 출력"
+      ],
+      [
+        "NPCTable",
+        "RegenStringType",
+        "4",
+        "RegenZone",
+        "몬스터가 리젠된 맵, 모든 채널에 출력"
+      ],
+      [
+        "BalloonTable",
+        "BalloonCondition",
+        "0",
+        "NONE",
+        "관계 없음"
+      ],
+      [
+        "BalloonTable",
+        "BalloonCondition",
+        "1",
+        "Add",
+        "애드가 났을 때"
+      ],
+      [
+        "BalloonTable",
+        "BalloonCondition",
+        "2",
+        "HpProb",
+        "HP가 일정 이하 깎였을 때."
+      ],
+      [
+        "BalloonTable",
+        "BalloonCondition",
+        "3",
+        "Death",
+        "몬스터가 죽는 순간"
+      ],
+      [
+        "BalloonTable",
+        "BalloonCondition",
+        "4",
+        "Skill",
+        "몬스터가 스킬을 사용하는 순간"
+      ],
+      [
+        "MonsterTable",
+        "AttackType",
+        "0",
+        "NONE",
+        "해당 사항 없음"
+      ],
+      [
+        "MonsterTable",
+        "AttackType",
+        "1",
+        "Fool",
+        "비 선공 (반격 자체를 안 하는 타입)"
+      ],
+      [
+        "MonsterTable",
+        "AttackType",
+        "2",
+        "Peaceful",
+        "비 선공 (공격 받으면 반격을 하는 타입)"
+      ],
+      [
+        "MonsterTable",
+        "AttackType",
+        "3",
+        "Offensive",
+        "시야 범위 내에 들어온 캐릭터에게 선공 (일반적인 형태)"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "0",
+        "NONE",
+        "해당사항없음"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "1",
+        "Normal",
+        "일반"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "2",
+        "Elite",
+        "정예"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "3",
+        "Named",
+        "네임드"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "4",
+        "Boss",
+        "보스"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "5",
+        "Qobject",
+        "퀘스트용오브젝트"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "6",
+        "Dobject",
+        "데미지1 오브젝트"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "7",
+        "Treasure",
+        "보물상자"
+      ],
+      [
+        "MonsterTable",
+        "Grade",
+        "8",
+        "Intangible",
+        "무형몬스터"
+      ],
+      [
+        "MonsterTable",
+        "Race",
+        "0",
+        "NONE",
+        "해당사항없음"
+      ],
+      [
+        "MonsterTable",
+        "Race",
+        "1",
+        "Human",
+        "인간"
+      ],
+      [
+        "MonsterTable",
+        "Race",
+        "2",
+        "Bug",
+        "벌레"
+      ]
+    ],
+    "log_types": [
+      [
+        "102",
+        "접속로그",
+        "connectlog",
+        "",
+        "1"
+      ],
+      [
+        "201",
+        "재화로그",
+        "goodslog",
+        "최상",
+        "2"
+      ],
+      [
+        "202",
+        "강화로그",
+        "reinforcelog",
+        "중",
+        "2"
+      ],
+      [
+        "203",
+        "합성로그",
+        "syntheselog",
+        "중",
+        "2"
+      ],
+      [
+        "204",
+        "제작 로그",
+        "makelog",
+        "",
+        "2"
+      ],
+      [
+        "301",
+        "스킬로그",
+        "skilllog",
+        "",
+        "3"
+      ],
+      [
+        "302",
+        "아이템로그",
+        "itemlog",
+        "",
+        "3"
+      ],
+      [
+        "303",
+        "거래로그",
+        "tradelog",
+        "",
+        "3"
+      ],
+      [
+        "304",
+        "개인상점로그",
+        "auctionlog",
+        "",
+        "3"
+      ],
+      [
+        "305",
+        "캐릭터로그",
+        "charlog",
+        "중",
+        "3"
+      ],
+      [
+        "306",
+        "아이템분해",
+        "disassemblelog",
+        "",
+        "3"
+      ],
+      [
+        "307",
+        "옵션변경",
+        "optionlog",
+        "",
+        "3"
+      ],
+      [
+        "308",
+        "가챠 로그",
+        "Gachalog",
+        "상",
+        "3"
+      ],
+      [
+        "401",
+        "전투로그",
+        "fightlog",
+        "중",
+        "4"
+      ],
+      [
+        "402",
+        "채집로그",
+        "collectlog",
+        "",
+        "4"
+      ],
+      [
+        "403",
+        "PvP로그",
+        "pvplog",
+        "",
+        "4"
+      ],
+      [
+        "404",
+        "주사위로그",
+        "dicelog",
+        "",
+        "4"
+      ],
+      [
+        "405",
+        "펫로그",
+        "petlog",
+        "",
+        "4"
+      ],
+      [
+        "501",
+        "퀘스트로그",
+        "questlog",
+        "",
+        "5"
+      ],
+      [
+        "502",
+        "칭호로그",
+        "titlelog",
+        "",
+        "5"
+      ],
+      [
+        "601",
+        "길드로그",
+        "guildlog",
+        "",
+        "6"
+      ],
+      [
+        "602",
+        "파티로그",
+        "partylog",
+        "중",
+        "6"
+      ],
+      [
+        "603",
+        "소셜로그",
+        "sociallog",
+        "중",
+        "6"
+      ],
+      [
+        "604",
+        "인던 로그",
+        "dungeonlog",
+        "상",
+        "6"
+      ],
+      [
+        "701",
+        "레벨업로그",
+        "leveluplog",
+        "",
+        "7"
+      ],
+      [
+        "801",
+        "랭크변경로그",
+        "ranklog",
+        "",
+        "8"
+      ],
+      [
+        "901",
+        "우편로그",
+        "maillog",
+        "",
+        "9"
+      ]
+    ],
+    "curated_files_count": 109
+  }
+}

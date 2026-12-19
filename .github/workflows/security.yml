@@ -1,4 +1,4 @@
-name: Pioneer 9-Stage Pure Rust Security Gate
+name: Pioneer Pure Rust Security & Test Gate
 
 on:
   push:
@@ -7,10 +7,10 @@ on:
     branches: [ main ]
 
 jobs:
-  rust-redteam-and-secret-audit:
+  rust-redteam-and-audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository with full history
+      - name: Checkout full history for secret scan
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -18,11 +18,19 @@ jobs:
       - name: Install stable Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Run Stage 1-7 Pure Rust Red-Team Tests
-        working-directory: scanner
-        run: cargo test --verbose
-
-      - name: Build & Run pioneer-sec-audit across full repo and git history
+      - name: Test & build pioneer-sec-audit scanner
         run: |
+          cargo test --manifest-path scanner/Cargo.toml
           cargo build --release --manifest-path scanner/Cargo.toml
+
+      - name: Test gamebook-graphify Pure Rust context-map engine
+        run: |
+          cargo test --manifest-path gamebook-graphify/engine_rust/Cargo.toml
+
+      - name: Test 6-Agent Game Planner SPEC Pure Rust validator
+        run: |
+          cargo test --manifest-path "templates/gamebook_v0_0_02/03_실습코드_및_프롬프트/rust_lab_template/Cargo.toml"
+
+      - name: Scan entire repository and Git commit history for secrets & OS paths
+        run: |
           ./scanner/target/release/pioneer-sec-audit scan . --git-history

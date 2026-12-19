@@ -1,0 +1,14 @@
+[package]
+name = "pioneer-sec-audit"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pure Rust zero-dependency adversarial security scanner & stdio MCP server for the /program-maker 9-stage workflow"
+repository = "https://github.com/nators-app/pioneer"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"
+opt-level = 3

@@ -1,0 +1,9 @@
+[package]
+name = "episode-lab-rust"
+version = "0.0.2"
+edition = "2021"
+license = "MIT"
+description = "Pure Rust zero-dependency mechanical validator for the 6 Game Planner SPECs (Lead DAG, System TBD stubs, Content quest budget, Leveling difficulty curve, Balance seed-fixed simulator)"
+
+[dependencies]
+# Zero external dependencies: Pure Rust stdlib only (/program-maker Stage 1 rule)

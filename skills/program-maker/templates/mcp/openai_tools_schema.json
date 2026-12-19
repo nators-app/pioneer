@@ -1,0 +1,17 @@
+{
+  "type": "function",
+  "function": {
+    "name": "pioneer_audit_directory",
+    "description": "Run read-only Pure Rust adversarial security scan across Stage 1-8 gates within the sandboxed workspace",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "subpath": {
+          "type": "string",
+          "description": "Relative path inside workspace root (default: .)"
+        }
+      },
+      "required": []
+    }
+  }
+}

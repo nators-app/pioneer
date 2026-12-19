@@ -1,0 +1,37 @@
+{
+  "schema_version": "V.0.0.02",
+  "episode_code": "[#NNN]",
+  "formula_lock": "FORMULA_MITIGATED_V1",
+  "simulation_config": {
+    "seed": 42,
+    "simulations_per_pair": 1000,
+    "target_ttk_seconds": [
+      8.0,
+      15.0
+    ],
+    "target_win_rate": [
+      0.85,
+      0.95
+    ]
+  },
+  "bound_system_variables": [
+    {
+      "name": "REQ_COST_GOLD",
+      "owner": "balance",
+      "table_id": "ITEM_LVUP_DATA",
+      "status": "BOUND"
+    },
+    {
+      "name": "SUCCESS_RATE_PPM",
+      "owner": "balance",
+      "table_id": "ITEM_ENCHANT_DATA",
+      "status": "BOUND"
+    },
+    {
+      "name": "MAX_STAGE_CAP",
+      "owner": "balance",
+      "table_id": "CONSTANT_DATA",
+      "status": "BOUND"
+    }
+  ]
+}

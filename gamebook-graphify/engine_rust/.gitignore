@@ -1,0 +1,15 @@
+# Pioneer Stage-1 Security Ignore
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+*.pem
+*.key
+*.map
+_secret/
+_Old/
+target/

@@ -1,0 +1,637 @@
+{
+  "schema_version": "V.0.0.01",
+  "max_episode_capacity": 999,
+  "version_promotion_rules": {
+    "patch_v0_0_nn": "개별 유튜브 강의 수집 또는 템플릿 슬롯 보강 시 V.0.0.01 -> V.0.0.02 순차 증가 (직전 템플릿은 _템플릿/_Old/V.0.0.nn 보관)",
+    "chapter_v0_n_00": {
+      "min_ok_slots_in_chapter_group": 3,
+      "requires_four_pillar_alignment": true,
+      "agent_action": "조건 충족 시 근거 요약표와 함께 작가님께 V.0.N.00 장 편성 승격을 공식 제안 (최종 결정은 작가님 승인 시에만 실행)"
+    },
+    "book_v1_0_00": {
+      "min_compiled_chapters": 4,
+      "recommended_lectures_range": [
+        15,
+        25
+      ],
+      "requires_all_5_layers_covered": true,
+      "agent_action": "5계층 전체 핵심 슬롯 OK 및 4~6개 정식 장 완결 시 작가님께 V.1.0.00 최종 단행본 편찬 공식 제안"
+    }
+  },
+  "foundation_lock_policy": {
+    "rule": "Layer 1(코어루프 PRD)과 Layer 2(상용 DB 스키마·수식)의 필수 항목이 OK가 아닐 때 Layer 4(ASSET 그래픽·연출) 작업을 먼저 착수하면 '그래픽 선행 실패 경보(FOUNDATION_LOCK_ALERT)'를 즉시 발생시킨다.",
+    "why": "참조할 ITEM_DATA, SKILL_DATA, 상태머신 컬럼이 없는 상태에서 원화와 UI부터 뽑으면 규격 불일치로 에셋을 전량 폐기하게 되기 때문"
+  },
+  "slots": [
+    {
+      "slot_id": "S01",
+      "layer": 1,
+      "pillar": "PRD",
+      "chapter_group": "Ch01_코어루프와스코프",
+      "title": "단·중·장기 코어루프 및 플레이 타임 수식 확정",
+      "episode_range": "#002~#040",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "MODE_OPEN_CONDITION",
+        "MODE_OPEN_LEVEL"
+      ],
+      "must_fields": [
+        "1회 세션 길이(초)",
+        "핵심 행동->보상->성장 순환 고리",
+        "In-Scope / Out-of-Scope 차단표"
+      ],
+      "bad_prose_cmd": "중독성 있고 재밌는 로그라이크 던전 게임 기획서 써줘",
+      "ai_common_mistake": "추상적 미사여구만 3페이지 나열하고 재화 획득량·소모처·세션 종료 조건 숫자를 하나도 정하지 않아 코딩 단계에서 루프가 끊김",
+      "quant_ai_cmd": "단기 루프(1회 15분 던전 진입->전투->마석 획득->귀환)와 중기 루프(거점 시설 해금 MODE_OPEN_LEVEL 기준표)를 입출력 재화 숫자와 In/Out Scope 표로만 작성해. 형용사 설명은 빼고 측정 가능한 완료 조건만 적어."
+    },
+    {
+      "slot_id": "S02",
+      "layer": 1,
+      "pillar": "PRD",
+      "chapter_group": "Ch01_코어루프와스코프",
+      "title": "콘텐츠 해금 조건 및 제한 규칙(Restriction) 테이블화",
+      "episode_range": "#041~#080",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "MODE_OPEN_CONDITION",
+        "RESTRICTION_DATA"
+      ],
+      "must_fields": [
+        "MODE_ID",
+        "OPEN_TYPE(레벨/스테이지/아이템)",
+        "OPEN_VALUE",
+        "LOCK_MSG_ID"
+      ],
+      "bad_prose_cmd": "초반엔 기본 기능만 열어주고 진행하면서 컨텐츠가 하나씩 자연스럽게 열리게 해줘",
+      "ai_common_mistake": "UI 코드 곳곳에 if player.level >= 5 같은 매직넘버를 하드코딩해 나중에 해금 순서를 바꿀 때 전체 화면이 꼬임",
+      "quant_ai_cmd": "MODE_OPEN_CONDITION 테이블(컬럼: MODE_ID, REQUIRE_STAGE_ID, REQUIRE_LV, LOCK_STRING_ID) 스키마를 먼저 JSON/SQLite로 정의하고, 모든 메뉴 진입부는 이 테이블만 조회해 잠금 상태를 판정하게 구현해."
+    },
+    {
+      "slot_id": "S03",
+      "layer": 1,
+      "pillar": "PRD",
+      "chapter_group": "Ch01_코어루프와스코프",
+      "title": "미션·출석·일일 순환 목표 데이터 구조",
+      "episode_range": "#081~#120",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "MISSION_DATA",
+        "ATTEND_REWARD"
+      ],
+      "must_fields": [
+        "MISSION_ID",
+        "CONDITION_TYPE",
+        "TARGET_COUNT",
+        "REWARD_ITEM_ID",
+        "REWARD_QTY"
+      ],
+      "bad_prose_cmd": "유저가 매일 접속하게 출석체크랑 업적 시스템 넣어줘",
+      "ai_common_mistake": "미션마다 별도 조건 함수를 짜서 미션 50개 추가 시 코드 50개를 새로 짜야 하는 구조로 만듦",
+      "quant_ai_cmd": "이벤트 카운터 기반 MISSION_DATA 스키마(MISSION_ID, TRIGGER_EVENT_ENUM, TARGET_ID, GOAL_VALUE, REWARD_ID)를 설계하고 단일 이벤트 리스너가 진행도를 갱신하도록 작성해."
+    },
+    {
+      "slot_id": "S04",
+      "layer": 1,
+      "pillar": "PRD",
+      "chapter_group": "Ch01_코어루프와스코프",
+      "title": "7대 직군 역할 경계(PD·시스템·레벨·밸런스) 및 에이전트 권한 헌법",
+      "episode_range": "#121~#150",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [],
+      "must_fields": [
+        "MUST / MUST NOT 경계",
+        "단독 결정(MAY) vs 승인 필수(MUST ASK)",
+        "충돌 시 상위 기준 문서"
+      ],
+      "bad_prose_cmd": "네가 알아서 기획자랑 개발자 역할 다 맡아서 게임 전체 다 고쳐줘",
+      "ai_common_mistake": "UI 버그 하나 고치랬더니 밸런스 상수표와 세이브 파일 구조까지 임의로 갈아엎어 기존 빌드를 파손함",
+      "quant_ai_cmd": "이번 작업의 역할은 [시스템 기획/백엔드]로 한정한다. DB 정의서의 컬럼명은 읽기만 하고 변경 금지(MUST NOT)이며, 수치가 비어 있으면 추측하지 말고 [NEEDS INPUT]으로 멈춰 보고해."
+    },
+    {
+      "slot_id": "S05",
+      "layer": 2,
+      "pillar": "DB",
+      "chapter_group": "Ch02_상용DB스키마와수식",
+      "title": "캐릭터 기본 능력치·성장 인자·환생/레벨업 테이블",
+      "episode_range": "#151~#210",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "CHARACTER_DATA",
+        "CHARACTER_FACTOR_DATA",
+        "LEVELUP_DATA",
+        "LEVELUP_REBORN_DATA"
+      ],
+      "must_fields": [
+        "CLASS_ID",
+        "BASE_HP/ATK/DEF",
+        "MOVE_SPEED",
+        "GROWTH_FACTOR",
+        "REQ_EXP"
+      ],
+      "bad_prose_cmd": "전사, 궁수, 마법사 캐릭터 만들고 레벨업하면 강해지게 해줘",
+      "ai_common_mistake": "클래스별 스탯을 코드 분기문으로 박아 넣고 레벨 30 이후 필요 경험치와 스탯 증가 곡선이 폭발해 밸런스가 붕괴함",
+      "quant_ai_cmd": "CHARACTER_DATA(기본치), CHARACTER_FACTOR_DATA(성장계수), LEVELUP_DATA(레벨별 요구 EXP) 3개 테이블을 분리 정의하고, Base + (Level-1)*Factor + EquipBonus 합산 순서를 순수 함수로 먼저 구현하고 단위 테스트를 작성해."
+    },
+    {
+      "slot_id": "S06",
+      "layer": 2,
+      "pillar": "DB",
+      "chapter_group": "Ch02_상용DB스키마와수식",
+      "title": "스킬·속성·강화·버프/상태이상(Affect) 정규화 스키마",
+      "episode_range": "#211~#270",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "SKILL_DATA",
+        "SKILL_ATTRIBUTE_DATA",
+        "SKILL_ENCHANT_DATA",
+        "AFFECT_DATA"
+      ],
+      "must_fields": [
+        "SKILL_CODE",
+        "COOL_TIME",
+        "REQUIRE_USE_STATE",
+        "AFFECT_ID",
+        "DURATION_MS",
+        "STACK_RULE"
+      ],
+      "bad_prose_cmd": "불화살이랑 독구름, 기절 스킬 등 화려한 스킬 20개 만들어줘",
+      "ai_common_mistake": "스킬 효과와 상태이상 중첩(갱신/합산/무시) 규칙이 없어 독 데미지가 무한 중첩되거나 기절이 영구 유지되는 버그 발생",
+      "quant_ai_cmd": "스킬 발동 정의(SKILL_DATA)와 지속 상태이상 정의(AFFECT_DATA: AFFECT_ID, TICK_MS, VALUE_RATIO, STACK_POLICY[REPLACE|ADD|IGNORE])를 외래키로 분리 설계해. 아이콘이나 이펙트 그림은 아직 만들지 마."
+    },
+    {
+      "slot_id": "S07",
+      "layer": 2,
+      "pillar": "DB",
+      "chapter_group": "Ch02_상용DB스키마와수식",
+      "title": "아이템 원장·랜덤 옵션·세트 효과·소모품 테이블",
+      "episode_range": "#271~#340",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "ITEM_DATA",
+        "ITEM_OPTION_DATA",
+        "SET_ITEM_DATA",
+        "POTION_DATA"
+      ],
+      "must_fields": [
+        "ITEM_ID",
+        "ITEM_KIND",
+        "GRADE",
+        "STACK_COUNT",
+        "OPTION_GROUP_ID",
+        "SET_GROUP_ID"
+      ],
+      "bad_prose_cmd": "디아블로처럼 등급별로 랜덤 옵션 붙는 장비랑 세트 아이템 시스템 넣어줘",
+      "ai_common_mistake": "아이템 원본 정의(ITEM_DATA)와 유저가 획득한 개체 인스턴스(InventoryRow)를 구분하지 않아 한 칼을 강화하면 도감 원본까지 바뀜",
+      "quant_ai_cmd": "불변 마스터 테이블(ITEM_DATA, ITEM_OPTION_DATA, SET_ITEM_DATA)과 유저 보유 인스턴스 테이블(owner_id, instance_uuid, item_id, rolled_options_json)을 엄격히 분리해 Rust 구조체와 SQLite 스키마로 작성해."
+    },
+    {
+      "slot_id": "S08",
+      "layer": 2,
+      "pillar": "DB",
+      "chapter_group": "Ch02_상용DB스키마와수식",
+      "title": "아이템 경제 순환(강화·제작·합성·분해·소켓) 및 가격 계수",
+      "episode_range": "#341~#410",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "ITEM_LVUP_DATA",
+        "ITEM_LV_PRICE_DATA",
+        "ITEM_LV_UPGRADE_DATA",
+        "ITEM_ENCHANT_DATA",
+        "ITEM_MAKE_DATA",
+        "ITEM_COMPOUND_DATA",
+        "ITEM_DISMANTLE_DATA",
+        "JEWEL_SOCKET_CHANGE_DATA"
+      ],
+      "must_fields": [
+        "TARGET_LV",
+        "SUCCESS_RATE_BP(만분율)",
+        "COST_GOLD",
+        "MAT_ITEM_ID",
+        "DISMANTLE_YIELD"
+      ],
+      "bad_prose_cmd": "대장간에서 장비 강화하고 남는 템은 분해해서 재료 얻게 만들어줘",
+      "ai_common_mistake": "확률을 부동소수점(0.07)으로 대충 처리하고 분해 보상량이 제작 비용보다 커지는 무한 재화 복사(원가 역전) 구멍을 만듦",
+      "quant_ai_cmd": "모든 확률은 정수 만분율(10000 = 100%)로 표기하고, 강화 비용(ITEM_LV_PRICE_DATA)과 분해 회수율(항상 투입 원가의 35% 이하 강제 CHECK)을 검증하는 경제 수지 단위 테스트를 먼저 작성해."
+    },
+    {
+      "slot_id": "S09",
+      "layer": 2,
+      "pillar": "DB",
+      "chapter_group": "Ch02_상용DB스키마와수식",
+      "title": "월드·맵·보스·몬스터(NPC)·드랍 테이블 외래키 결합",
+      "episode_range": "#411~#480",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "MAP_DATA",
+        "MAP_FACTOR_DATA",
+        "MAP_BOSS_INFO",
+        "MAP_REWARD_INFO",
+        "NPC_DATA",
+        "NPC_FACTOR_DATA",
+        "NPC_DROP_DATA",
+        "DROP_DATA",
+        "ITEM_DROP_DATA"
+      ],
+      "must_fields": [
+        "STAGE_INDEX",
+        "NEXT_STAGE_INDEX",
+        "NPC_ID",
+        "DROP_GROUP_ID",
+        "DROP_WEIGHT"
+      ],
+      "bad_prose_cmd": "던전 10개 스테이지 만들고 몬스터 잡으면 아이템 떨어지게 해줘",
+      "ai_common_mistake": "몬스터 코드 안에 드랍 아이템 이름을 문자열로 직접 적어 오타로 존재하지 않는 아이템이 드랍되며 크래시가 남",
+      "quant_ai_cmd": "MAP_DATA -> NPC_DATA -> NPC_DROP_DATA -> DROP_DATA -> ITEM_DATA로 이어지는 5단 외래키 참조 무결성 검사기를 작성해, 존재하지 않는 ITEM_ID가 드랍표에 1건이라도 있으면 빌드가 실패하게 잠가줘."
+    },
+    {
+      "slot_id": "S10",
+      "layer": 2,
+      "pillar": "DB",
+      "chapter_group": "Ch02_상용DB스키마와수식",
+      "title": "상점·패키지·가챠(RandomBox) 확률 및 가격 원장",
+      "episode_range": "#481~#530",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "PRICE_DATA",
+        "SHOP_DATA",
+        "SHOPITEM_LV_UP_FACTOR_DATA",
+        "RANDOMBOX_DATA",
+        "TOTAL_RANDOMBOX_DATA"
+      ],
+      "must_fields": [
+        "SHOP_ID",
+        "CURRENCY_TYPE",
+        "PRICE",
+        "BUY_LIMIT",
+        "WEIGHT_SUM_CHECK"
+      ],
+      "bad_prose_cmd": "마을 상점이랑 보물상자 뽑기 만들어줘",
+      "ai_common_mistake": "가중치 합산 검증과 구매 횟수 제한(BUY_LIMIT) 트랜잭션 잠금이 빠져 동시 클릭 시 한정 상품을 중복 구매함",
+      "quant_ai_cmd": "SHOP_DATA와 RANDOMBOX_DATA 스키마를 정의하고, 박스 내 가중치 합계 자동 검증 함수와 단일 트랜잭션 차감 로직(잔액 부족 및 한도 초과 방어 포함)을 순정 Rust로 구현해."
+    },
+    {
+      "slot_id": "S11",
+      "layer": 2,
+      "pillar": "DB",
+      "chapter_group": "Ch02_상용DB스키마와수식",
+      "title": "명중·대미지·어그로·능력치 합산 13대 표준 전투 공식",
+      "episode_range": "#531~#580",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "CHARACTER_FACTOR_DATA",
+        "SKILL_DATA"
+      ],
+      "must_fields": [
+        "명중 판정식",
+        "방어 감쇄식(0 나눗셈 방어)",
+        "치명타 배율 상한",
+        "위협수치(Aggro) 가중치"
+      ],
+      "bad_prose_cmd": "공격력에서 방어력 빼서 데미지 들어가게 전투 계산 짜줘",
+      "ai_common_mistake": "단순 뺄셈(ATK - DEF)으로 짜서 방어력이 조금만 높아도 데미지가 0이나 음수(오히려 회복!)가 되는 고전적 참사 발생",
+      "quant_ai_cmd": "데미지 공식을 ATK * (100 / (100 + DEF.max(0))) * SkillRatio 형태로 명문화하고, 최소 보장 데미지(1)와 극단치(ATK=0, DEF=999999) 경계값 테스트 10종을 통과시켜."
+    },
+    {
+      "slot_id": "S12",
+      "layer": 3,
+      "pillar": "GDD",
+      "chapter_group": "Ch03_전투상태머신과AI",
+      "title": "캐릭터 자세(Stance)·콤보·소환수 전투 상태머신(FSM)",
+      "episode_range": "#581~#640",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "STANCE_DATA",
+        "ATTACK_COMBO_SET",
+        "SUMMON_DATA",
+        "SUMMON_ACTIONGUIDE_DATA"
+      ],
+      "must_fields": [
+        "STATE_ENUM(Idle/Cast/Hit/Dead)",
+        "전이 허용 매트릭스",
+        "선입력/캔슬 가능 구간(ms)"
+      ],
+      "bad_prose_cmd": "평타 3연타 콤보랑 구르기 회피 부드럽게 이어지게 만들어줘",
+      "ai_common_mistake": "불리언 변수(isAttacking, isRolling, isStunned) 8개를 뒤섞어 기절 중인데 공격이 나가거나 영원히 움직이지 못하는 상태 교착 발생",
+      "quant_ai_cmd": "불리언 플래그 대신 단일 Rust enum CombatState와 상태 전이 허용표(현재 상태 x 입력 이벤트 -> 다음 상태)를 먼저 표와 코드로 정의해."
+    },
+    {
+      "slot_id": "S13",
+      "layer": 3,
+      "pillar": "GDD",
+      "chapter_group": "Ch03_전투상태머신과AI",
+      "title": "적 AI 17대 '조건 -> 행동' 패턴 및 소환 페이즈 트리거",
+      "episode_range": "#641~#700",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "PATTERN_DATA",
+        "PATTERN_SUMMON_DATA",
+        "PATTERN_NEWSUMMON_DATA"
+      ],
+      "must_fields": [
+        "PRIORITY",
+        "TRIGGER_COND(HP%/거리/쿨타임)",
+        "ACTION_SKILL_ID",
+        "TARGET_RULE"
+      ],
+      "bad_prose_cmd": "보스가 체력 줄어들면 광폭화하고 쫄 소환하면서 똑똑하게 싸우게 해줘",
+      "ai_common_mistake": "매 프레임 조건문이 무한 발동해 1초에 쫄 몬스터 60마리를 소환하며 프레임이 멈춤",
+      "quant_ai_cmd": "PATTERN_DATA(PRIORITY, COND_TYPE, COND_VAL, ACTION_ID, COOLDOWN_MS, MAX_TRIGGER_COUNT) 데이터 구동형 패턴 평가기를 짜서 보스 페이즈 전환이 정확히 1회만 발동함을 헤드리스 시뮬레이터로 검증해."
+    },
+    {
+      "slot_id": "S14",
+      "layer": 3,
+      "pillar": "GDD",
+      "chapter_group": "Ch03_전투상태머신과AI",
+      "title": "맵·시간·대화·시나리오 이벤트 트리거 플로우차트",
+      "episode_range": "#701~#750",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "EVENT_MAP_DATA",
+        "EVENT_TRIGGER",
+        "TIME_TRIGER_DATA",
+        "SCENE_EVENT",
+        "SCENARIO_DATA",
+        "TALK_EVENT"
+      ],
+      "must_fields": [
+        "TRIGGER_ID",
+        "PRE_FLAG",
+        "SET_FLAG",
+        "TALK_SCRIPT_ID",
+        "SKIP_POLICY"
+      ],
+      "bad_prose_cmd": "던전 중간에 NPC 만나서 대화 이벤트 나오고 퀘스트 이어지게 해줘",
+      "ai_common_mistake": "대사 문자열을 씬 코드 안에 직접 박고 스킵/재진입 처리가 없어 죽고 다시 오면 같은 컷신이 무한 재생됨",
+      "quant_ai_cmd": "EVENT_TRIGGER(선행 플래그·완료 플래그)와 TALK_EVENT(화자 ID·스트링 키 참조)를 분리하고, 스킵 시에도 보상·플래그 결과가 100% 동일하게 귀결되는 상태 전이표를 작성해."
+    },
+    {
+      "slot_id": "S15",
+      "layer": 3,
+      "pillar": "GDD",
+      "chapter_group": "Ch03_전투상태머신과AI",
+      "title": "UI 화면 목록·진입 이탈 동선·무장식 기능 와이어프레임",
+      "episode_range": "#751~#790",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "TEXT_DATA",
+        "TEXT_LOCALIZING"
+      ],
+      "must_fields": [
+        "화면 ID",
+        "진입/복귀 라우트",
+        "표시할 DB 필드 바인딩 목록",
+        "빈 상태/오류 팝업 규칙"
+      ],
+      "bad_prose_cmd": "예쁘고 세련된 다크 판타지 인벤토리랑 상점 UI 디자인부터 그려줘",
+      "ai_common_mistake": "DB 아이템 필드가 확정되기도 전에 화려한 카드 프레임부터 그려 정작 쿨타임·중첩 수량·비교 수치를 넣을 자리가 없어 UI를 통째로 폐기함",
+      "quant_ai_cmd": "색상과 그래픽 장식은 전부 빼고(회색 선 상자만 사용), ITEM_DATA와 SHOP_DATA의 어느 컬럼이 화면 어느 칸에 바인딩되는지와 버튼 클릭 시 상태 변화만 담은 기능 와이어프레임 명세부터 작성해."
+    },
+    {
+      "slot_id": "S16",
+      "layer": 3,
+      "pillar": "GDD",
+      "chapter_group": "Ch03_전투상태머신과AI",
+      "title": "헤드리스(화면 없는) 수십 년/수천 판 코어 밸런스 시뮬레이터",
+      "episode_range": "#791~#830",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "DIFFICULTY_DATA",
+        "REWARD_STAGE_DATA"
+      ],
+      "must_fields": [
+        "전략별 승률 분포",
+        "시간당 재화 획득/소모 수지",
+        "교착(Soft-lock) 발생 0건"
+      ],
+      "bad_prose_cmd": "직접 켜서 몇 판 해보고 밸런스 적당히 맞춰줘",
+      "ai_common_mistake": "초반 5분만 손으로 테스트하고 넘어가 중반 이후 골드 인플레이션이나 진행 불가 구간을 출시 후에야 발견함",
+      "quant_ai_cmd": "렌더링 화면 없이 순정 Rust 코어 로직만으로 플레이어 성향 4종을 1,000회 자동 시뮬레이션하는 시험기를 먼저 돌려 클리어율과 재화 잔고 추이를 CSV/표로 보고해."
+    },
+    {
+      "slot_id": "S17",
+      "layer": 4,
+      "pillar": "ASSET",
+      "chapter_group": "Ch04_리소스원장과AI탈슬롭",
+      "title": "리소스 경로·파일명 명명 정책 및 DB 외래키 바인딩 원장",
+      "episode_range": "#831~#860",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "ICON_LIST",
+        "ITEM_MODEL_LIST",
+        "NPC_MODEL_LIST",
+        "TIP_LOADING"
+      ],
+      "must_fields": [
+        "RESOURCE_ID",
+        "REL_PATH",
+        "FORMAT(PNG/SVG)",
+        "FALLBACK_PLACEHOLDER_ID"
+      ],
+      "bad_prose_cmd": "폴더에 그림 파일들 넣어뒀으니까 이름 대충 맞춰서 불러와줘",
+      "ai_common_mistake": "한글·공백·대소문자가 섞인 파일명을 코드에 직접 적어 OS별 배포 시 리소스 누락 크래시 발생",
+      "quant_ai_cmd": "2계층 DB 테이블의 ICON_ID·MODEL_ID와 1:1 매핑되는 리소스 경로 원장(소문자 스네이크케이스 규칙)과 누락 에셋 자동 검사기를 먼저 구축해."
+    },
+    {
+      "slot_id": "S18",
+      "layer": 4,
+      "pillar": "ASSET",
+      "chapter_group": "Ch04_리소스원장과AI탈슬롭",
+      "title": "애니메이션·투사체·이펙트 크기 및 히트박스 동기화 명세",
+      "episode_range": "#861~#890",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "ANIMATION_LIST",
+        "PROJECTILE_LIST",
+        "EFFECT_LIST",
+        "EFFECT_SIZE"
+      ],
+      "must_fields": [
+        "ANIM_ID",
+        "DURATION_MS",
+        "HIT_FRAME_MS",
+        "EFFECT_SCALE_RATIO"
+      ],
+      "bad_prose_cmd": "검 휘두르는 이펙트 크게 멋있게 터지게 넣어줘",
+      "ai_common_mistake": "시각 이펙트 크기(EFFECT_SIZE)와 3계층 실제 타격 판정 범위가 따로 놀아 눈으로는 맞았는데 안 맞거나 허공에 맞는 불쾌감 유발",
+      "quant_ai_cmd": "SKILL_DATA의 판정 반경(px)과 EFFECT_SIZE 배율을 수식으로 직결하고, 타격 프레임(HIT_FRAME_MS) 타임라인을 표로 동기화해."
+    },
+    {
+      "slot_id": "S19",
+      "layer": 4,
+      "pillar": "ASSET",
+      "chapter_group": "Ch04_리소스원장과AI탈슬롭",
+      "title": "스팀 0.5초 즉사선 방어: AI 원화 2톤 셀 재설계 · OKLab 27색 세탁 · 3색 벡터 UI",
+      "episode_range": "#001 (선수집 완료 · 4계층 표준 박제)",
+      "status": "OK",
+      "linked_lectures": [
+        "[#001]"
+      ],
+      "ref_tables": [
+        "ICON_LIST",
+        "NPC_MODEL_LIST"
+      ],
+      "must_fields": [
+        "1광원+여백 40%",
+        "고정 HEX+#FF00FF 분리",
+        "OKLab <=32색(Δ=0)",
+        "32px 파비콘 3색 SVG",
+        "Godot 4레이어+25줄 쉐이더"
+      ],
+      "bad_prose_cmd": "에픽하고 하이퍼 디테일하고 반짝이는 다크 판타지 던전이랑 멋진 3D 금테 로고 뽑아줘",
+      "ai_common_mistake": "10광원 과잉 묘사·184,347색 점묘 노이즈·268,633색 바이러스형 3D 로고가 생성되어 흑백·12% 축소·32px 파비콘에서 즉사하고 상점 이탈 발생",
+      "quant_ai_cmd": "금지어 5종(epic, hyper-detailed, glowing, glossy, cinematic lighting)을 삭제하고 좌상단 1광원·굵은 먹선·2톤 셀·코어 HEX 5색으로 배경 후 #FF00FF 무그림자 스프라이트를 연속 생성한 뒤, OKLab Endesga-32 세탁(<=32색)과 3컬러 플랫 SVG UI 및 엔진 4레이어 마감 쉐이더를 적용해."
+    },
+    {
+      "slot_id": "S20",
+      "layer": 4,
+      "pillar": "ASSET",
+      "chapter_group": "Ch04_리소스원장과AI탈슬롭",
+      "title": "사운드·효과음·성우 루프 음압(-15.8 LUFS) 및 라이선스 세탁 원장",
+      "episode_range": "#891~#920",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "SOUND_LIST"
+      ],
+      "must_fields": [
+        "SOUND_ID",
+        "BUS_TYPE(BGM/SFX/VOICE)",
+        "TARGET_LUFS",
+        "LICENSE_PROOF"
+      ],
+      "bad_prose_cmd": "타격음이랑 배경음악 적당히 다운받아서 넣어줘",
+      "ai_common_mistake": "효과음마다 음량이 제각각이라 귀가 아프고 비디오/생성 AI 내장 잡음이나 상업 라이선스 불명 음원이 섞여 출시 심사에서 반려됨",
+      "quant_ai_cmd": "SOUND_LIST 원장에 이벤트 ID, 목표 음압(LUFS), 동시 재생 상한(Polyphony), 상업 라이선스 증빙 구분을 먼저 기록하고 정규화 파이프라인을 적용해."
+    },
+    {
+      "slot_id": "S21",
+      "layer": 4,
+      "pillar": "ASSET",
+      "chapter_group": "Ch04_리소스원장과AI탈슬롭",
+      "title": "다국어 스트링 테이블 분리 및 역번역·줄바꿈(UI 넘침) 검수",
+      "episode_range": "#921~#940",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "TEXT_DATA",
+        "TEXT_LOCALIZING"
+      ],
+      "must_fields": [
+        "STRING_KEY",
+        "KO / EN / JA / DE",
+        "MAX_CHAR_LIMIT",
+        "역번역 의미 일치"
+      ],
+      "bad_prose_cmd": "게임 안에 있는 한글 텍스트 전부 영어로 번역해서 바꿔치기해줘",
+      "ai_common_mistake": "코드 안에 하드코딩된 문자열을 직접 치환하다가 포맷 변수({0})를 깨뜨리고 독일어·영어 긴 단어가 버튼 밖으로 삐져나감",
+      "quant_ai_cmd": "모든 UI·대사 문구를 코드에서 분리해 TEXT_LOCALIZING(STRING_KEY, MAX_LEN, KO, EN, JA)으로 옮기고 글자수 상한 초과 시 자동 경고하는 검수기를 돌려."
+    },
+    {
+      "slot_id": "S22",
+      "layer": 5,
+      "pillar": "PRD",
+      "chapter_group": "Ch05_출시검수와라이브운영",
+      "title": "레이드·콜로세움·리그·주간 보상 등 장기 리텐션 순환 구조",
+      "episode_range": "#941~#960",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [
+        "RAID_STATE_DATA",
+        "RAID_REWARD_DATA",
+        "PVP_DATA",
+        "PVP_COLOSSEUM_DATA",
+        "PVP_LEAGUE_DATA",
+        "REWARD_CHAPTER_DATA"
+      ],
+      "must_fields": [
+        "시즌 주기",
+        "보상 티어 상한",
+        "어뷰징/매칭 방어 규칙"
+      ],
+      "bad_prose_cmd": "엔드컨텐츠로 레이드랑 랭킹전 추가해줘",
+      "ai_common_mistake": "초기 코어루프 재화와 레이드 보상이 충돌해 기존 던전 파밍 가치가 하루 만에 0이 됨",
+      "quant_ai_cmd": "엔드콘텐츠 보상은 코어루프 장비를 대체하지 않고 보조 슬롯(인장/소울스톤 등)만 성장시키도록 재화 격리 표를 먼저 검증해."
+    },
+    {
+      "slot_id": "S23",
+      "layer": 5,
+      "pillar": "DB",
+      "chapter_group": "Ch05_출시검수와라이브운영",
+      "title": "27종 플레이·경제·이탈 텔레메트리 로그 정의 및 KPI 대조",
+      "episode_range": "#961~#975",
+      "status": "PENDING",
+      "linked_lectures": [],
+      "ref_tables": [],
+      "must_fields": [
+        "LOG_EVENT_ID",
+        "발생 시점",
+        "필수 파라미터",
+        "연결 KPI(D1/D7·사망구간·재화수지)"
+      ],
+      "bad_prose_cmd": "출시하고 유저들이 어디서 막히는지 대충 피드백 받아보자",
+      "ai_common_mistake": "사망 위치와 재화 획득/소모 로그 없이 출시해 환불이 쏟아져도 몇 스테이지 어느 패턴이 원인인지 찾지 못함",
+      "quant_ai_cmd": "개인식별정보를 뺀 27종 익명 게임플레이 이벤트 로그(스테이지 진입/사망 원인 패턴 ID/재화 변동 전후 값) 스키마를 정의해."
+    },
+    {
+      "slot_id": "S24",
+      "layer": 5,
+      "pillar": "PRD",
+      "chapter_group": "Ch05_출시검수와라이브운영",
+      "title": "순정 Rust 보안 7단계 레드팀 점검 (세이브 변조·키 무노출·일괄탈취 봉쇄)",
+      "episode_range": "#976~#990",
+      "status": "OK",
+      "linked_lectures": [
+        "[Pioneer /program-maker]"
+      ],
+      "ref_tables": [],
+      "must_fields": [
+        "앞단 키 0글자",
+        ".gitignore/.env 격리",
+        "릴리즈 strip=true",
+        "pioneer-sec-audit PASS"
+      ],
+      "bad_prose_cmd": "클라이언트 코드에 API 키 넣어서 바로 서버랑 통신하게 빌드해줘",
+      "ai_common_mistake": "배포 바이너리나 웹 번들에 API 키·DB 원본·OS 계정 경로가 그대로 박혀 출시 당일 크롤링 및 키 도용 피해 발생",
+      "quant_ai_cmd": "/program-maker 1~8단계 규칙에 따라 모든 비밀키를 서버 환경변수로 격리하고 pioneer-sec-audit --git-history 스캔 0건을 통과시켜."
+    },
+    {
+      "slot_id": "S25",
+      "layer": 5,
+      "pillar": "PRD",
+      "chapter_group": "Ch05_출시검수와라이브운영",
+      "title": "스팀 상점 90:10 간판 수제 마감 및 Content Survey AI 정직 고지",
+      "episode_range": "#001 & #991~#999",
+      "status": "OK",
+      "linked_lectures": [
+        "[#001]"
+      ],
+      "ref_tables": [],
+      "must_fields": [
+        "캡슐·주인공·핵심UI 10% 수제 마감",
+        "Pre-Generated 정직 고지",
+        "상점 스샷=실게임 일치"
+      ],
+      "bad_prose_cmd": "쇠맛 좀 뺐으니까 스팀 설문에 AI 안 썼다고 체크하고 빨리 출시하자",
+      "ai_common_mistake": "10~15% 잔존 AI 결이 유저 확대 검수에 적발되고 약관 위반으로 상점 퇴출 및 신뢰 파탄 발생",
+      "quant_ai_cmd": "db_ledger.json의 ai_assisted=true 에셋 명부를 집계해 Steamworks Content Survey의 Pre-Generated 항목 고지문을 사실대로 생성하고 간판 3종 수작업 리터칭 완료 여부를 체크해."
+    }
+  ]
+}

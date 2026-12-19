@@ -1,0 +1,9 @@
+[package]
+name = "gamebook-graphify"
+version = "0.0.4"
+edition = "2021"
+license = "MIT"
+description = "Pure Rust self-contained + relative-source knowledge-graph engine with GUI build progress studio, HTTP API, and zero-path MCP server"
+
+[dependencies]
+# Zero external dependencies: Pure Rust stdlib only (/program-maker Stage 1 rule)

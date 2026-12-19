@@ -1,0 +1,14 @@
+{
+  "anchor_type": "gamebook-graphify-root",
+  "protocol_version": "V.0.0.04",
+  "output_dir_rel": ".",
+  "source_dirs_rel": [
+    "..",
+    "./_builtin_sources"
+  ],
+  "latest_graph_rel": "./graph.latest.json",
+  "latest_report_rel": "./GRAPH_REPORT.latest.md",
+  "latest_html_rel": "./index.latest.html",
+  "builtin_sources_rel": "./_builtin_sources",
+  "gui_launcher_rel": "./00_지도구축_스튜디오_실행.cmd"
+}
