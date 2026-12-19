@@ -1,6 +1,6 @@
 # Pioneer: Pure Rust 9-Stage Security Engineering & Cartea N-Map Context Suite
 
-**Languages**: **English** | [한국어](README.ko.md) | [日本語](README.ja.md)
+**Languages**: **English** | [한국어](README.ko.md) | [日本語](README.ja.md) | [Deutsch](README.de.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)

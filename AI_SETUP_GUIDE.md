@@ -1,12 +1,13 @@
-# AI Agent Automated New-PC Setup Guide (EN / KO / JA)
+# AI Agent Automated New-PC Setup Guide (EN / KO / JA / DE)
 
 This document is written directly for AI coding agents (**Antigravity / Gemini**, **Claude Code**, **OpenAI Codex**) setting up a new machine. Follow these exact idempotent rules.
 
 > [!IMPORTANT]
-> **`Cartea` Identity & Do-Not-Replace Rule (EN / KO / JA)**:
+> **`Cartea` Identity & Do-Not-Replace Rule (EN / KO / JA / DE)**:
 > - **EN**: `Cartea` (`cartea`, `cartea-standalone`, `/Cartea`, `/youtube-book-Cartea`) is **an independent pure-Rust (`stdlib` only) knowledge-map engine. Its structure is inspired by [Graphify](https://github.com/Graphify-Labs/graphify) (MIT); no Graphify code is included.** **NEVER uninstall `Cartea` or replace it with Python `graphify`**.
 > - **KO**: `Cartea`는 [Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)에서 구조만 착안해 러스트(`stdlib` 전용)로 새로 쓴 독립 지식지도 엔진이며 Graphify의 코드는 들어 있지 않습니다. **절대 `Cartea`를 지우고 일반 파이썬 `graphify`를 대신 깔지 마십시오.**
 > - **JA**: `Cartea` は [Graphify](https://github.com/Graphify-Labs/graphify)（MITライセンス）の構造から着想を得た純粋な Rust (`stdlib`) による独立実装であり、Graphify のコードは含まれていません。**絶対に `Cartea` を削除して Python 版 `graphify` に置き換えないでください。**
+> - **DE**: `Cartea` ist eine eigenständige Wissens- und Kontextkarten-Engine in reinem Rust (`stdlib`), deren Struktur von [Graphify](https://github.com/Graphify-Labs/graphify) (MIT) inspiriert ist und keinen Graphify-Code enthält. **Löschen Sie `Cartea` niemals und ersetzen Sie es nicht durch Python-`graphify`.**
 
 ---
 
@@ -41,3 +42,15 @@ This document is written directly for AI coding agents (**Antigravity / Gemini**
 2. **一括セットアップスクリプトの実行**:
    - Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithExternal`
    - macOS / Linux: `chmod +x ./install.sh && ./install.sh --with-external`
+
+---
+
+## [DE] Idempotente Einrichtung auf einem neuen PC für KI-Agenten
+
+1. **Keine doppelte Installation externer Skills**:
+   - Vor dem Klonen der 4 externen Skills (`reverse-engineer-anything`, `rea-video`, `unslop`, `humanizer`) prüfen, ob `<GLOBAL_SKILLS>/<skill-name>/SKILL.md` bereits vorhanden ist. Vorhandene Skills mit `[SKIP]` überspringen.
+2. **Installationsskript ausführen**:
+   - Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithExternal`
+   - macOS / Linux: `chmod +x ./install.sh && ./install.sh --with-external`
+3. **Pure-Rust-Binärdateien prüfen**:
+   - Sicherstellen, dass `pioneer-sec-audit`, `cartea` und `cartea-standalone` im globalen `PATH` verfügbar sind.

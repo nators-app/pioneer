@@ -1,6 +1,6 @@
 # Pioneer: 純粋Rust 9段階セキュリティ開発 & Cartea 多層物理隔離コンテキスト地図スイート
 
-**言語選択**: [English](README.md) | [한국어](README.ko.md) | **日本語**
+**言語選択**: [English](README.md) | [한국어](README.ko.md) | **日本語** | [Deutsch](README.de.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)

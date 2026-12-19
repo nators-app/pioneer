@@ -1,6 +1,6 @@
 # Pioneer: 순정 Rust 9단계 보안 개발 & Cartea 다층 물리 격리 컨텍스트 지도 스위트
 
-**언어 선택**: [English](README.md) | **한국어** | [日本語](README.ja.md)
+**언어 선택**: [English](README.md) | **한국어** | [日本語](README.ja.md) | [Deutsch](README.de.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
