@@ -36,10 +36,11 @@ Get-ChildItem -LiteralPath (Join-Path $RepoRoot "skills") -Directory | ForEach-O
 }
 
 Write-Host "=== [2/3] Building & Installing Pure Rust MIT Engines (cargo install) ==="
+Write-Host "  [NOTE] 'cartea' is Pioneer's Pure Rust rebuilt fork of MIT Graphify. Do NOT replace it with Python graphify."
 if (Get-Command cargo -ErrorAction SilentlyContinue) {
     cargo install --path (Join-Path $RepoRoot "scanner") --force
-    cargo install --path (Join-Path $RepoRoot "gamebook-graphify\engine_rust") --force
-    Write-Host "  [OK] Installed pioneer-sec-audit & gamebook-graphify to ~/.cargo/bin"
+    cargo install --path (Join-Path $RepoRoot "cartea\engine_rust") --force
+    Write-Host "  [OK] Installed pioneer-sec-audit & cartea to ~/.cargo/bin"
 } else {
     Write-Host "  [WARN] Rust 'cargo' not found on PATH. Install rustup from https://rustup.rs first."
 }

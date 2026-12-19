@@ -1,0 +1,33 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "cartea_atlas_list",
+        "description": "List all N physically isolated Cartea maps registered under relative_dir",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "relative_dir": { "type": "string" }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "cartea_query_node",
+        "description": "Query node columns, authority_tier (No Silent Veto), upstream FKs, blast radius, and quantitative AI prompt",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "node_id": { "type": "string" },
+            "relative_dir": { "type": "string" },
+            "source_rel": { "type": "string" }
+          },
+          "required": ["node_id"]
+        }
+      }
+    }
+  ]
+}

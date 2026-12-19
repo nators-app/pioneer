@@ -1,79 +1,30 @@
-# Pioneer: 純粋Rust 9段階セキュリティ優先開発 & ゲーム設計コンテキストマップ・スイート
+# Pioneer: 純粋Rust 9段階セキュリティ開発 & Cartea 多層物理隔離コンテキスト地図スイート
 
-**言語切替**: [English](README.md) | [한국어](README.ko.md) | **日本語**
+**言語選択**: [English](README.md) | [한국어](README.ko.md) | **日本語**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
-[![Context Map: Graphify v0.0.4](https://img.shields.io/badge/Context_Map-gamebook--graphify_v0.0.4-0D9488.svg)](gamebook-graphify/engine_rust/Cargo.toml)
+[![Context Map: Cartea v0.1.0](https://img.shields.io/badge/Context_Map-Cartea_v0.1.0_(Rust_Fork_of_Graphify)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-**Pioneer** は、**Antigravity (Gemini)**、**Claude Code**、**OpenAI Codex / GPT** 向けに構築された **100% ファーストパーティ MITライセンス** のAIエージェント・スキルスイートおよび外部クレート依存ゼロ（標準ライブラリのみ）の **純粋Rust (Pure Rust)** ツールチェーンです。
+**Pioneer** は、**Antigravity (Gemini)**、**Claude Code**、**OpenAI Codex / GPT** で共通動作する **100%独自開発・MITライセンス** のグローバルスキルセット（22種）および外部クレート依存ゼロ（`stdlib` のみ）の **純粋Rust (Pure Rust)** エンジニアリングツール群です。
 
-ライセンスの純粋性を保つため、**本リポジトリ内には独自開発のMITコードとスキルのみを収録**しています。新しいPCへ環境構築する際は、同梱の [`AI_SETUP_GUIDE.md`](AI_SETUP_GUIDE.md) またはインストールスクリプトを実行することで、外部参照スキル4種についても **既存インストールの有無を自動判定し、重複をスキップしながら不足分のみを公式GitHubから一括導入** できます。
-
----
-
-## 1. スキルツリー全体像とライセンス構成
-
-```text
-[最上位実行制御]
- ├─ /grill-me   (着手前の設計監査・代替案と推奨理由の明示インタビュー)
- └─ /goal       (コンパイル・セキュリティ監査・ブラウザ検証通過まで自律完遂)
-      │
-      ├──► [軸 A: 動画教材化・定量DB蓄積] /youtube-book                     [独自開発 · MIT]
-      │      ├─ フォーマット・文章品質継承
-      │      │   ├─ /youtube-ui-pro                                         [独自開発 · MIT]
-      │      │   ├─ /unslop          (外部参照: github.com/heydamir/unslop) [公式 · CC-BY-4.0]
-      │      │   └─ /humanizer       (外部参照: github.com/blader/humanizer)[公式 · MIT]
-      │      ├─ ドキュメント設計継承
-      │      │   └─ /youtube-prd (+ intake / cast-world / story-cut / audit)[独自開発 · MIT]
-      │      ├─ リバースエンジニアリング解析群
-      │      │   ├─ /reverse-engineer-anything (github.com/morluto/rea)     [公式 · MIT]
-      │      │   ├─ /rea-video       (github.com/JuneYaooo/rea-video)       [公式 · Apache-2.0]
-      │      │   └─ /website-rea-reverse-engineer                           [独自開発 · MIT]
-      │      └─ 定量スキーマ蓄積 ──► gamebook-graphify (純粋Rust v0.0.4)    [独自開発 · MIT]
-      │
-      └──► [軸 B: 純粋Rust 9段階セキュリティ開発] /program-maker            [独自開発 · MIT]
-             ├─ コンテキスト分離原則: 実開発時は Graphify マップのみを参照し人間用教材は読まない
-             ├─ 第1段階: /program-1st-personal   (秘密鍵・.env・静的ホスティング一括奪取封鎖)
-             ├─ 第2段階: /program-2nd-database   (純粋Rust DBスキーマ固定・最小権限分離)
-             ├─ 第3段階: /program-3rd-backend    (純粋Rust バックエンド再構築・SQLi/IDOR防御)
-             ├─ 第4段階: /program-4th-frontend   (フロント・バックエンド通信結束・漏洩遮断)
-             ├─ 第5段階: /program-5th-uiux       (脱AI UIデザイン・XSS/CSRF/アップロード防御)
-             ├─ 第6段階: /program-6th-mcp        (Claude/Gemini/GPT CLI & stdio MCPサンドボックス)
-             ├─ 第7段階: /program-7th-security   (127.0.0.1 隔離レッドチーム侵入テスト)
-             ├─ 第8段階: /program-8th-github     (ユーザー承認ゲート・Git全履歴シークレット検査)
-             ├─ 第9段階: /program-9th-update     (機能追加時の再進入ルーティング規約生成)
-             └─ 内蔵 純粋Rust セキュリティ監査器: pioneer-sec-audit         [独自開発 · MIT]
-```
+> [!IMPORTANT]
+> **`Cartea` に関する重要なお知らせ（Python版 `graphify` で上書き・削除しないでください）**
+> `Cartea`（`cartea/`、`/Cartea`、`/youtube-book-Cartea`）は、MITライセンスの `Graphify` 知識グラフ設計をもとに、5階層基礎ロック（`L1~L5`）・多層N個物理隔離地図（`cartea.atlas.json`）・無断黙殺禁止（`No Silent Veto`）・純ASCIIランチャー（`_Cartea_run.bat` / `_Cartea_run.sh`）を備えて **ゼロから純粋Rust（`stdlib`）で再構築したフォーク（Rebuilt Fork）エンジン** です。
+> 既存のPython版 `graphify` との競合を防ぐため `Cartea` という固有名称を採用しています。**`Cartea` を削除してPython版 `graphify` に置き換えると `/program-maker` および `/youtube-book` の連携が動作しなくなりますのでご注意ください。**
 
 ---
 
-## 2. 2セッション分離アーキテクチャ（人間用電子書籍 vs エージェント用コンテキストマップ）
+## 1. スキルツリーと親ルーター自動分岐構造（独自MIT 22種 + 外部参照 4種）
 
-1. **学習・データ蓄積セッション (`/youtube-book`)**:
-   - 技術・ゲーム開発動画を分解し、人間が学習するためのインタラクティブ教材（HTML/MD）を生成しつつ、定量スキーマとルールのみを独立プログラム **`gamebook-graphify`** に継続蓄積します。
-2. **本番ゲーム・アプリ開発セッション (`/program-maker` + `gamebook-graphify`)**:
-   - 開発セッションのエージェントは人間用の長문教材を一切読まず、**`gamebook-graphify` のコンテキストマップ (`graph.latest.json`) のみを参照**します（コンテキスト汚染ゼロ）。
-   - コンテキストマップから対象ゲームに必要なスキーマと `OX` チェックリスト（第1・2階層のDB確定前に第4階層のグラフィック先行を警告する `FOUNDATION_LOCK` 付き）を抽出し、9段階の純粋Rustセキュリティゲートを通して実装を完了させます。
+- **`/Cartea` & `/youtube-book-Cartea`**: 未反映の分析資料や講義ノートを一括スキャンし、ドメインごとに物理隔離されたN個の独立コンテキスト地図（`blueprint`、`judge_lab`、`yt_pitch_context`、`yt_algo_discovery`、`geo_marketing` 等）を構築します。
+- **`/youtube-prd` 親ハブルーター**: `/youtube-prd` と自然文を入力するだけで、`[1] 単一16:9動画制作`、`[2] /youtube-prd-channel（4カ国急成長チャンネル100問OX分析）`、`[3] /youtube-prd-checklist（6感覚＆汎用8審査員40問OX面白さ検証）` を自動判別、または `/grill-me` の番号付き質問で案内します。
+- **`/program-maker`（1st〜9th）+ `pioneer-sec-audit`**: 実戦ゲーム開発時は `Cartea` の `role=blueprint` 本地図のみを読み込み、9段階のレッドチーム・セキュリティゲートを通過して純粋Rustで構築します。
 
 ---
 
-## 3. 同梱の純粋Rustエンジン（外部クレート依存ゼロ）
+## 2. 新しいPCでのワンプロンプト自動セットアップ（重複スキップ対応）
 
-1. **`pioneer-sec-audit`** (`scanner/`): APIキーのハードコード、OSアカウント名を含むパス漏洩、`.gitignore` 漏れ、Git全コミット履歴 (`--git-history`) を高速検査する純粋Rustスキャナおよび `stdio` MCPサーバー。
-2. **`gamebook-graphify` (`v0.0.4`)** (`gamebook-graphify/`):
-   - **フォルダ名非依存・100%相対パス自動認識**: フォルダ名を `../catagorism` 等に自由に変更しても、データソースを別フォルダ (`--source`) に分離しても、`graphify.anchor.json` と内蔵 `./_builtin_sources/` により再設定不要で動作します。
-   - **ワンクリック GUI スタジオ (`0% -> 100% -> 構築完了`)**: `gamebook-graphify gui`（Windowsでは `00_지도구축_스튜디오_실행.cmd` ダブルクリック）で専用GUIウィンドウが起動し、外部追加ファイルを自動収集して進捗率 (`%`) と `構築完了 (100%)` をリアルタイム表示します。
-3. **`episode-lab-rust` (`v0.0.2`)** (`templates/gamebook_v0_0_02/`): 6大ゲーム企画エージェントSPEC（リードDAG循環検出、システム `TBD` 変数スタブ照合、ステージ難易度曲線検証、シード固定1,000回戦闘バランスシミュレータ）の純粋Rust検証器。
-
----
-
-## 4. 新しいPCでのAIワンプロンプト自動セットアップ（重複インストール自動防止）
-
-新しいPCで Claude Code、Antigravity、Codex などのAIエージェントに以下の1文を渡すだけでセットアップが完了します。
-> `「https://github.com/nators-app/pioneer をクローンし、AI_SETUP_GUIDE.md の手順に従って独自MITスキル・純粋Rustエンジンおよび外部参照スキル4種をグローバル導入してください（既にインストール済みのスキルは重複導入せずスキップすること）。」`
-
-ターミナルから直接実行する場合:
 ```powershell
 # Windows PowerShell
 git clone https://github.com/nators-app/pioneer.git
@@ -89,10 +40,10 @@ chmod +x install.sh && ./install.sh --with-external
 
 ---
 
-## 5. ライセンスと外部スキル出典
+## 3. ライセンスおよび外部参照スキル出典
 
-- **本リポジトリ内の全コードおよび独自スキル18種 (`pioneer-sec-audit`, `gamebook-graphify` 含む)**: **[MIT License](LICENSE)** (`Copyright (c) 2026 nators-app`)
-- **外部参照スキル4種（本リポジトリにはソース非同梱・`-WithExternal` 指定時に未導入分のみ公式リポジトリから自動取得）**:
+- **本リポジトリ収録の全コード・純粋Rustエンジン3種（`pioneer-sec-audit`, `cartea`, `episode-lab-rust`）・独自スキル22種**: **[MIT License](LICENSE)** (`Copyright (c) 2026 nators-app`)
+- **外部参照スキル4種（本リポジトリにはソース非同梱・`-WithExternal` 実行時に未導入項目のみ公式GitHubから自動取得）**:
   - `/reverse-engineer-anything`: https://github.com/morluto/rea (`MIT`)
   - `/humanizer`: https://github.com/blader/humanizer (`MIT`, Siqi Chen)
   - `/rea-video`: https://github.com/JuneYaooo/rea-video (`Apache-2.0`, JuneYaooo)

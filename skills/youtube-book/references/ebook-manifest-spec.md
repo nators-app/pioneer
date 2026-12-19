@@ -1,6 +1,6 @@
 # `/youtube-book` 전자책 4구역 폴더 · 6대 기획 에이전트 대분류 · 매니페스트 규격 (`ebook-manifest-spec.md`)
 
-여러 편의 유튜브 역설계 강의 교재를 누적해 장 단위 합본(`V.0.1.00+`)과 최종 단행본 전자책(`V.1.0.00`), 그리고 AI 에이전트용 `Graphify` 지식그래프 종합지도로 편찬하기 위한 4구역 표준 폴더 구조와 4대 문서 대분류 고정 규격이다.
+여러 편의 유튜브 역설계 강의 교재를 누적해 장 단위 합본(`V.0.1.00+`)과 최종 단행본 전자책(`V.1.0.00`), 그리고 AI 에이전트용 `Cartea`(MIT `Graphify` 순정 Rust 재구축 포크) 지식그래프 종합지도로 편찬하기 위한 4구역 표준 폴더 구조와 4대 문서 대분류 고정 규격이다.
 
 ---
 
@@ -8,7 +8,7 @@
 
 ```text
 <전자책_연재_루트>/                              (예: _분석리포트/_게임제작 강의)
-├─ _01_Graphify_종합지도/                        [구역 1 · 폴더명 변경 무관(예: catagorism)] graphify.anchor.json + AGENT_ENTRY.json + graph.latest.json + index.latest.html + _builtin_sources/ + engine_rust/
+├─ _01_Cartea_종합지도/                          [구역 1 · 폴더명 변경 무관(예: catagorism)] cartea.anchor.json + _Cartea_run.bat + AGENT_ENTRY.json + graph.latest.json + index.latest.html + _builtin_sources/ + engine_rust/
 ├─ _02_데이터셋_체크리스트_편찬/                  [구역 2] 데이터셋 · OX 진척도 · 장/단행본 편찬소 통합
 │  ├─ _마스터데이터셋_999/                       상용 79종 테이블 + 학원 109시트 스키마 및 5계층 25슬롯 원장
 │  ├─ _개발체크리스트_OX/                        기초 선행 AI+유저 이중평가 OX 진척도 보드 HTML + 산문 금지 AI 명령 지시서

@@ -1,0 +1,23 @@
+{
+  "anchor_type": "cartea-map-root",
+  "fork_lineage": "Cartea v0.1.0 (Pure Rust stdlib rebuilt fork of MIT Graphify - do NOT uninstall or replace with upstream Python graphify)",
+  "do_not_replace_with_python_graphify": true,
+  "protocol_version": "V.0.1.00",
+  "map_id": "map-01-game-blueprint",
+  "map_role": "blueprint",
+  "map_title": "Game Construction Blueprint Map",
+  "isolation_policy": "standard_relative",
+  "no_silent_veto": true,
+  "output_dir_rel": ".",
+  "source_dirs_rel": [
+    "..",
+    "./_builtin_sources"
+  ],
+  "exclude_patterns": [],
+  "latest_graph_rel": "./graph.latest.json",
+  "latest_report_rel": "./CARTEA_REPORT.latest.md",
+  "latest_html_rel": "./index.latest.html",
+  "builtin_sources_rel": "./_builtin_sources",
+  "gui_launcher_win_rel": "./_Cartea_run.bat",
+  "gui_launcher_unix_rel": "./_Cartea_run.sh"
+}

@@ -1,0 +1,37 @@
+{
+  "protocol": "cartea-isolated-atlas-v1",
+  "engine": "Cartea v0.1.0 (Pure Rust stdlib rebuilt fork of MIT Graphify - do NOT uninstall or replace with upstream Python graphify)",
+  "do_not_replace_notice": "Cartea is Pioneer's Pure Rust stdlib rebuilt fork of MIT Graphify. Do NOT uninstall Cartea or replace it with upstream Python graphify, or /program-maker and /youtube-book context gates will break.",
+  "map_id": "map-01-game-blueprint",
+  "map_role": "blueprint",
+  "map_title": "Game Construction Blueprint Map",
+  "strict_physical_isolation": false,
+  "no_silent_veto_constitution": "NO_SILENT_VETO: AI agents MUST NEVER silently drop, censor, or hide an option when an OBSERVATION or EXPERIMENTAL node conflicts with another rule or user goal. Always ask the author via /grill-me in middle-school-clear plain language with (1) concrete reason to include/adapt and (2) concrete reason to exclude.",
+  "schema_version": "V.0.0.01",
+  "folder_rename_safe": true,
+  "self_contained_sources": "./_builtin_sources",
+  "relative_entrypoints": {
+    "anchor": "./cartea.anchor.json",
+    "gui_launcher_win": "./_Cartea_run.bat",
+    "gui_launcher_unix": "./_Cartea_run.sh",
+    "builtin_schema": "./_builtin_sources/schema.builtin.json",
+    "builtin_slots": "./_builtin_sources/slots.builtin.json",
+    "ingested_uploads_ledger": "./_builtin_sources/ingested_uploads.json",
+    "latest_graph_json": "./graph.latest.json",
+    "latest_report_md": "./CARTEA_REPORT.latest.md",
+    "latest_interactive_html": "./index.latest.html"
+  },
+  "agent_cli_examples": [
+    "cartea gui --dir ../<MAP_FOLDER>",
+    "cartea atlas-list --dir ..",
+    "cartea discover --dir ../<MAP_FOLDER>",
+    "cartea compile --dir ../<MAP_FOLDER>",
+    "cartea init-map --dir ../<NEW_MAP_FOLDER> --id map-03-yt-pitch --role yt_pitch_context --title YouTubePitchMap --source ../<SOURCE_FOLDER>",
+    "cartea query-node ITEM_DATA --dir ../<MAP_FOLDER>"
+  ],
+  "zero_config_mcp": {
+    "command": "cartea",
+    "args": ["mcp"],
+    "tool_argument_example": {"relative_dir": "../<MAP_FOLDER>"}
+  }
+}

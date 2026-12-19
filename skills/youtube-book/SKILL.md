@@ -1,11 +1,11 @@
 ---
 name: youtube-book
-description: 유튜브 기술·개발·강의 영상을 rea-video로 샷·대본·화면 단위 역설계하여 PRD·GDD·ASSET·DB 4대 기준문서 체계의 전자책 연재형 강의 교재(01_인터렉티브 노트 내 [원본 영상 실측 <-> 나노바나나 개념 재구축] 실시간 스위치 단일 HTML 본교재 + 마크다운 마스터 원고 + 4문서 실전 패키지 + 순정 Rust 검증 코드 + 영상 역설계서)로 구축하고, 상용 데이터셋 슬롯(_마스터데이터셋_999) 충족도에 따라 V.0.0.01(노하우 수집) -> V.0.1.00(_장편성) -> V.1.0.00(_단행본) 버전 승격 제안 및 Graphify 종합지도를 자동 갱신하는 전역 스킬. 상위 스킬인 /youtube-ui-pro, /youtube-prd, /program-maker를 상속해 동작한다. /youtube-book, /YOUTUBE-BOOK, 유튜브 강의 교재 제작, 영상 PRD·GDD·ASSET·DB 교재화, 전자책 강의 챕터 추가를 말하면 반드시 활성화한다.
+description: 유튜브 기술·개발·강의 영상을 rea-video로 역설계해 PRD·GDD·ASSET·DB 4문서 패키지, [원본 <-> 나노바나나] 스위치 단일 HTML 본교재, 순정 Rust 검증 코드로 구축하고 Cartea 본지도(blueprint)를 자동 갱신하는 전역 스킬. /youtube-book, 유튜브 강의 교재 제작을 말하면 활성화한다.
 ---
 
 # `/youtube-book` (`/YOUTUBE-BOOK`): 유튜브 역설계 기반 `PRD · GDD · ASSET · DB` 강의 교재 & 정량 데이터셋 전자책 빌더
 
-유튜브 개발·기획 영상을 **`/rea-video` 화면·대본 실측 역설계**로 분해하여 **`PRD · GDD · ASSET · DB` 4대 기준문서 패키지**와 **`01_인터렉티브 노트/` 내 `[원본 영상 실측 <-> 나노바나나 개념 재구축]` 실시간 전환 단일 HTML 본교재**로 완성하고, `_마스터데이터셋_999`의 `OK` 슬롯 충족도에 따라 **`V.0.0.01` -> `V.0.1.00`(`_장편성`) -> `V.1.0.00`(`_단행본`)** 단계로 전자책과 `Graphify` 에이전트 종합지도를 편찬하는 전역 스킬이다.
+유튜브 개발·기획 영상을 **`/rea-video` 화면·대본 실측 역설계**로 분해하여 **`PRD · GDD · ASSET · DB` 4대 기준문서 패키지**와 **`01_인터렉티브 노트/` 내 `[원본 영상 실측 <-> 나노바나나 개념 재구축]` 실시간 전환 단일 HTML 본교재**로 완성하고, `_마스터데이터셋_999`의 `OK` 슬롯 충족도에 따라 **`V.0.0.01` -> `V.0.1.00`(`_장편성`) -> `V.1.0.00`(`_단행본`)** 단계로 전자책과 `Cartea`(MIT `Graphify` 순정 Rust 재구축 포크) 에이전트 종합지도를 편찬하는 전역 스킬이다. 미반영 분석자료들을 한꺼번에 지도화할 때는 형제 배치 스킬인 `/youtube-book-Cartea`를 사용한다.
 
 ---
 
@@ -18,7 +18,7 @@ description: 유튜브 기술·개발·강의 영상을 rea-video로 샷·대본
 | **상위 포맷 헌법** | `../youtube-ui-pro/SKILL.md` (`/youtube-ui-pro`) | 1) 시각 탈AI(`unslop`) 7대 금지(보라 네온·순검정·이모지 장식·3중 카드·가짜 플레이스홀더·숫자 들썩임·과잉 볼드 `700~900` 금지)<br>2) 웜 페이퍼 에디토리얼(`#F7F4EE` 종이 · `#FDFBF7` 표면 · `#1F1B16` 먹 · `#1E7A56` 포레스트 그린 단일 강조 · `#C83E37` 경고) 기본 적용<br>3) 문장 탈AI(`humanizer`) 5대 교정(부정 대조문·허세 도입부·반복 클로저·억지 3단 병렬·긴 줄표 남발 제거) |
 | **상위 문서 헌법** | `../youtube-prd/SKILL.md` (`/youtube-prd`) | `PRD · GDD · ASSET · DB` 4대 문서 역할 경계선 분리 및 정량 요구사항 ID(`PR-01`, `GD-01`, `AS-01`, `DB-01`), 검증·롤백 기준 명시 |
 | **순정 Rust · 보안 헌법** | `../program-maker/SKILL.md` (`/program-maker`) | 강의 실습 도구·검증기·지식그래프 엔진 등 모든 실행 코드는 순정 Rust(`stdlib` 우선, 무의존성) 모델을 우선 구축하며, 파일 내 OS 사용자 계정 경로·API 키 노출 `0건`(`pioneer-sec-audit scan`) 강제 |
-| **지식그래프 엔진 연동** | 전역 `PATH`의 `gamebook-graphify` (`v0.0.3`) + `graphify.anchor.json` / `AGENT_ENTRY.json` | 특정 폴더명을 하드코딩하지 않고 상대경로(`.` ~ `..`)의 `graphify.anchor.json` 표식으로 지도 폴더(`..\catagorism` 등 이름 변경 포함), 분리된 외부 자료 폴더(`--source` / `set-source`), 폴더 내장 원본(`./_builtin_sources/`)을 자동 탐색해 조회·재컴파일 수행 |
+| **지식그래프 엔진 연동** | 전역 `PATH`의 `cartea` (`v0.1.0`, `/Cartea` · `/youtube-book-Cartea`) + `cartea.anchor.json` / `AGENT_ENTRY.json` | 특정 폴더명을 하드코딩하지 않고 상대경로(`.` ~ `..`)의 `cartea.anchor.json`(구형 `graphify.anchor.json` 폴백 포함) 표식으로 격리 지도(`role: blueprint`), 외부 자료 폴더(`--source`), 내장 원본(`./_builtin_sources/`) 및 영문 실행기(`_Cartea_run.bat`)를 자동 탐색·재컴파일 수행 (무단 묵살 금지 `No Silent Veto` 적용) |
 | **템플릿 · 역설계 헌법** | `<연재루트>/_03_템플릿/` (`/website-rea-reverse-engineer` · `/reverse-engineer-anything`) | 외부 바이너리·패키지·런타임 분석 시 `/reverse-engineer-anything`(`REA` MIT) 증거 기반 역공학을 적용하고, 웹·HTML 교재 구조는 `/website-rea-reverse-engineer`로 역설계하여 `_03_템플릿/_폴더규칙/` 폴더 트리 및 4문서 `1~14번` 고정 대분류를 유지 |
 
 ---
@@ -63,9 +63,9 @@ description: 유튜브 기술·개발·강의 영상을 rea-video로 샷·대본
 
 ## 5. 표준 작업 절차 (7단계 실행 및 종합지도 연동 파이프라인)
 
-1. **`_03_템플릿` 최신 판본 및 `gamebook-graphify` 상대경로 지도 로드 + `/rea-video` 전수 육안 검수**:
-   - `<연재루트>/_03_템플릿/template_meta.json`을 읽고, 전역 명령어 `gamebook-graphify discover --dir ..`(또는 지정된 상대경로 `--dir ..\catagorism --source ..\데이터폴더`)로 지식그래프 위치와 활성 소스(`external` 또는 내장 `./_builtin_sources/`)를 먼저 자동 인식한다.
-   - 인식된 폴더의 `AGENT_ENTRY.json` -> `./graph.latest.json`(또는 `gamebook-graphify query-node <ID>`, `check-gate <계층>`)을 조회해 미충족 슬롯(`PENDING`)과 상용 테이블 폭발 반경을 확인한다.
+1. **`_03_템플릿` 최신 판본 및 `cartea` 상대경로 지도 로드 + `/rea-video` 전수 육안 검수**:
+   - `<연재루트>/_03_템플릿/template_meta.json`을 읽고, 전역 명령어 `cartea discover --dir ..`(또는 지정된 상대경로 `--dir ..\catagorism`)로 `blueprint` 본지도 위치를 먼저 자동 인식한다.
+   - 인식된 폴더의 `AGENT_ENTRY.json` -> `./graph.latest.json`(또는 `cartea query-node <ID>`, `check-gate <계층>`)을 조회해 미충족 슬롯(`PENDING`)과 상용 테이블 폭발 반경을 확인한다.
    - 영문 스크래치 폴더에서 `yt-dlp` 및 `rea-video decompose`를 실행한 뒤 전 샷 시트와 핵심 프레임을 직접 육안 판독(`read_file`)해 오분류를 교정(`apply-review`)한다.
 2. **원본 무손실 프레임 추출 & 나노바나나 개념 에셋 재구축**:
    - 핵심 비교 프레임을 `_Assets/original/`에 추출하고, 자막·압축 열화를 걷어낸 개념 교보재 이미지를 `image-generator` 및 후처리 도구로 생성해 `_Assets/nanobanana/`에 저장한다.
@@ -73,9 +73,9 @@ description: 유튜브 기술·개발·강의 영상을 rea-video로 샷·대본
    - `_03_템플릿/_폴더규칙/` 구조에 맞춰 `_04_강의연재/YYMMDD_HHh_[#NNN]_<주제>/` 아래 `02_4대기준문서_패키지/`(`문서 정보 + 1~10번 공통 대분류 + 11~14번 6대 기획 에이전트 SPEC + ※ 변경 이력` 타이틀 누락 없이 전원 유지, `task_manifest.json` 포함)와 `03_실습코드_및_프롬프트/`(`cargo test` 통과 순정 Rust 검증 모듈)를 작성한다.
 4. **통합 마크다운 원고(`01_통합교재_본문`) 및 인터랙티브 노트(`01_인터렉티브 노트/`) 작성**:
    - 고정 코어 9섹션(`APPLY_DIRECT`)과 교체형 실험기(`LAB_A~F`), 15항목 체크리스트, 10문항 확인 문제를 통합 빌드한다.
-5. **마스터 데이터셋 슬롯 갱신 & 순정 Rust `gamebook-graphify` 상대경로 재컴파일**:
+5. **마스터 데이터셋 슬롯 갱신 & 순정 Rust `cartea` 상대경로 재컴파일**:
    - 활성 마스터 슬롯 JSON(외부 데이터셋 또는 단독 모드일 경우 폴더 내 `./_builtin_sources/slots.builtin.json`)의 해당 슬롯에 신규 강의 코드를 연결하고 필수 항목 충족 시 `OK`로 전환한다.
-   - `gamebook-graphify compile --dir <탐지된_지도폴더_상대경로>`(외부 자료 폴더가 따로 분리되어 있으면 `--source <자료폴더_상대경로>` 추가)를 실행해 `./graph.latest.json`, `./GRAPH_REPORT.latest.md`, `./index.latest.html` 및 내장 백업 `./_builtin_sources/`를 일괄 동기화하고 `V.0.1.00` / `V.1.0.00` 승격 제안 임계치를 점검한다.
+   - `cartea compile --dir <탐지된_지도폴더_상대경로>`를 실행해 `./graph.latest.json`, `./CARTEA_REPORT.latest.md`, `./index.latest.html`, `./_Cartea_run.bat` 및 내장 백업 `./_builtin_sources/`를 일괄 동기화하고 `V.0.1.00` / `V.1.0.00` 승격 제안 임계치를 점검한다.
    - 필요한 경우 `_03_템플릿`에 신규 범용 패턴을 환류(구버전은 `_03_템플릿/_Old/V.0.0.nn/` 이동)한다.
 6. **4중 마감 감사 (`pioneer-sec-audit` + `humanizer` + `unslop` + 브라우저 실증)**:
    - 모든 파일 내 OS 사용자 계정 경로·API 키 `0건`, 부정 대조문·긴 줄표·이모지·`700~900` 볼드 `0건`, 브라우저 콘솔 오류 `0건`을 실증한 뒤 보고한다.

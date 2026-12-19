@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "gamebook-graphify": {
-      "command": "gamebook-graphify",
-      "args": ["mcp"]
-    }
-  }
-}

@@ -1,6 +1,6 @@
 ---
 name: program-maker
-description: 모든 프로그램을 순정 Rust(Pure Rust) 모델과 보안 최우선(Security-First) 원칙으로 설계·재구축·검증·배포하는 최상위 9단계 총괄 오케스트레이터 스킬. 인용하거나 참고하는 원본 모델·라이브러리가 Rust가 아니더라도 순정 Rust로 재구축하며, 별도 명령이 없어도 항상 /grill-me(사전 허점 진단·추천 이유 명시 인터뷰)와 /goal(9단계 전 구간 적대적 해커 보안 게이트 통과까지 완수) 프로토콜을 자동 내장하여 실행한다. 하위 스킬 9종(/program-1st-personal ~ /program-9th-update)을 순차 지휘한다. /program-maker, 순정 Rust 프로그램 제작, 보안 우선 프로그램 재구축을 요청할 때 반드시 활성화한다.
+description: 모든 프로그램을 순정 Rust 모델과 보안 최우선 원칙으로 설계·재구축·검증·배포하는 최상위 9단계 총괄 스킬. /grill-me와 /goal을 상시 내장하며 하위 9종(/program-1st-personal ~ /program-9th-update)과 Cartea 본지도(blueprint)를 지휘한다. /program-maker 호출 시 활성화한다.
 ---
 
 # `/program-maker`: 순정 Rust 보안 최우선 9단계 프로그램 제작 총괄 스킬
@@ -55,15 +55,16 @@ DB 스키마와 권한 경계가 먼저 고정되어야 Rust 컴파일 타임 �
 
 ---
 
-## 4. 게임 기획·제작 세션 시 `gamebook-graphify` 컨텍스트 지도 결합 및 전자책 격리 규칙
+## 4. 게임 기획·제작 세션 시 `Cartea` (`/Cartea`) 컨텍스트 지도 결합 및 전자책·타 도메인 격리 규칙
 
-별도 세션에서 게임을 본격적으로 기획·제작할 때는 추가 루트 스킬 없이 **`/program-maker` + `gamebook-graphify`(컨텍스트 지도)** 두 축만으로 운영한다. 작업 폴더나 인접 상대경로(`..`, `..\catagorism`, `..\_01_Graphify_종합지도` 등)에 `graphify.anchor.json`(`AGENT_ENTRY.json`)이 탐지되거나 사용자가 지도를 지정하면 아래 3원칙을 강제 집행한다.
+별도 세션에서 게임을 본격적으로 기획·제작할 때는 **`/program-maker` + `/Cartea`(MIT `Graphify`의 순정 Rust 재구축 포크 컨텍스트 지도)** 두 축으로 운영한다. 작업 폴더나 인접 상대경로(`..`, `..\catagorism`, `..\_01_Cartea_종합지도` 등)에 `cartea.anchor.json`(또는 구형 `graphify.anchor.json`)이 탐지되면 아래 3원칙을 강제 집행한다.
 
-1. **인간용 전자책 열람 금지 (`Graphify` 단독 참조로 컨텍스트 오염 차단)**:
+1. **인간용 전자책 및 타 도메인 실험 지도 열람 금지 (`Cartea blueprint` 본지도 단독 참조)**:
    - `/youtube-book`으로 만든 강의 원고·인터랙티브 HTML·합본 전자책(`_04_강의연재`, `_장편성`, `_단행본`)은 **작가님 열람용 인간 교재**이므로 에이전트가 읽지 않는다.
-   - 에이전트는 오직 전역 `gamebook-graphify`(`discover`, `query-node`, `blast-radius`, `check-gate`)와 `graph.latest.json` 컨텍스트 지도만 읽는다.
+   - `cartea.atlas.json`에 등록된 N개의 물리 격리 지도 중에서도 오직 **`map_role = "blueprint"`(게임 구축 본지도)**만 읽으며, 재미 심사 실험 지도(`judge_lab`)나 유튜브 홍보 맥락 지도를 섞어 읽지 않는다.
+   - `OBSERVATION` 등급 노드가 상용 규격과 부딪힐 때는 절대 에이전트가 임의 묵살(`Silent Veto`)하지 않고 중학생도 이해하기 쉬운 찬반 이유로 `/grill-me` 질문을 올린다.
 2. **컨텍스트 지도 -> 실전 기획서(`PRD·GDD·ASSET·DB`) 및 프로젝트 전용 `OX` 체크리스트 지도 추출**:
-   - 코드 작성 전 컨텍스트 지도에서 해당 게임 장르에 필요한 `1~5계층` 상용 테이블 스키마·수식·선행 관문 데이터를 추출해 해당 게임 전용 기준 기획서와 **`AI 자체평가 + 유저 O/X` 개발 체크리스트 보드**를 먼저 형성한다.
+   - 코드 작성 전 `cartea`(`discover`, `query-node`, `blast-radius`, `check-gate`)와 `graph.latest.json`에서 해당 게임 장르에 필요한 `1~5계층` 상용 테이블 스키마·수식·선행 관문 데이터를 추출해 해당 게임 전용 기준 기획서와 **`AI 자체평가 + 유저 O/X` 개발 체크리스트 보드**를 먼저 형성한다.
    - `1계층(코어루프 PRD)`과 `2계층(DB 스키마, 본 스킬 2단계와 직결)`이 `O`로 잠기기 전에는 `4계층(그래픽·외피)` 선행을 차단(`FOUNDATION_LOCK`)한다.
 3. **9단계 정밀 보안 게이트로 게임 본체 구축**:
    - 추출된 기획서와 `OX` 체크리스트 위에서 본 스킬의 `1단계(보안 바닥공사) -> 2단계(순정 Rust DB) -> 3단계(백엔드/코어 로직) -> 4·5단계(프론트·탈슬롭 UI) -> 6단계(CLI/MCP) -> 7단계(레드팀 침투 검증) -> 8·9단계(승인 배포 및 업데이트 가이드)`를 순차 통과시켜 게임을 완성한다.
