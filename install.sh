@@ -37,11 +37,12 @@ for sdir in "$REPO_ROOT"/skills/*; do
 done
 
 echo "=== [2/3] Building & Installing Pure Rust MIT Engines ==="
-echo "  [NOTE] 'cartea' is Pioneer's Pure Rust rebuilt fork of MIT Graphify. Do NOT replace it with Python graphify."
+echo "  [NOTE] 'cartea' is an independent pure-Rust (stdlib only) knowledge-map engine inspired by Graphify (MIT); no Graphify code is included."
 if command -v cargo >/dev/null 2>&1; then
   cargo install --path "$REPO_ROOT/scanner" --force
   cargo install --path "$REPO_ROOT/cartea/engine_rust" --force
-  echo "  [OK] Installed pioneer-sec-audit & cartea"
+  cargo install --path "$REPO_ROOT/cartea/standalone_cli" --force
+  echo "  [OK] Installed pioneer-sec-audit, cartea, and cartea-standalone"
 else
   echo "  [WARN] cargo not found. Install Rust via https://rustup.rs"
 fi

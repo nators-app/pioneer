@@ -1,9 +1,9 @@
 [package]
 name = "cartea"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
-description = "Cartea: Pure Rust stdlib rebuilt fork of MIT Graphify with N-map physical isolation, No-Silent-Veto authority tiers, GUI build studio, HTTP API, and zero-path MCP server"
+description = "Cartea is an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included."
 
 [dependencies]
 # Zero external dependencies: Pure Rust stdlib only (/program-maker Stage 1 rule)

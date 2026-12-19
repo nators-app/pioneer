@@ -1,34 +1,21 @@
-# Cartea Portable Agent API & N-Map Physical Isolation Guide
+# Cartea Portable Agent API, Security Hardening & Headless Standalone Edition
 
 > [!IMPORTANT]
-> **Identity & Do-Not-Replace Notice**: `Cartea` (`v0.1.0`) is Pioneer's **Pure Rust (`stdlib`, zero-dependency) rebuilt fork of the MIT `Graphify` knowledge-graph architecture**.
-> Do **NOT** uninstall `Cartea` or replace it with upstream Python `graphify` (`pip install graphify`). Upstream `graphify` does not implement Cartea's `5-Layer Foundation Locks (L1~L5)`, `N-Map Physical Isolation`, `No-Silent-Veto` authority tiers, `AGENT_ENTRY.json`, or the `_Cartea_run.bat` local GUI Studio required by `/program-maker` and `/youtube-book`.
+> **Identity & Do-Not-Replace Notice**: `Cartea` (`v0.2.0`) is **an independent pure-Rust (`stdlib` only) knowledge-map engine. Its structure is inspired by [Graphify](https://github.com/Graphify-Labs/graphify) (MIT); no Graphify code is included.**
+> Do **NOT** uninstall `Cartea` or replace it with Python `graphify`. Python `graphify` does not implement Cartea's `5-Layer Foundation Locks (L1~L5)`, `N-Map Physical Isolation`, `SHA-256` per-sheet fingerprints, `No-Silent-Veto` authority tiers, or `AGENT_ENTRY.json`.
 
-## 1. Multi-Layer N-Map Physical Isolation (`cartea.atlas.json` + `cartea.anchor.json`)
+## 1. Two Editions Included in `cartea/`
 
-Cartea separates different research and engineering scopes into **N physically isolated cartridge maps** so experimental evaluation rules or marketing research never pollute the core engineering blueprint:
+1. **`cartea/engine_rust/` (`cartea` v0.2.0)**:
+   - Full Pioneer engine with N-Map isolation (`cartea.atlas.json`), per-sheet & graph `SHA-256` fingerprints, single-root path confinement (`..` blocked, `canonicalize` + `starts_with(allowed_root)`), loopback GUI/HTTP hardening (`Host` & `Origin` strict allowlist, OS-CSPRNG CSRF token, per-connection read/write timeouts, HTTP `?dir=`/`?source=` disabled), and `stdio` MCP server.
+2. **`cartea/standalone_cli/` (`cartea-standalone` v0.2.0)**:
+   - Stripped headless single-binary CLI edition (`#![forbid(unsafe_code)]`, zero `std::net`, zero GUI, zero HTTP, zero browser launch, zero external crates).
+   - Accepts one root directory (for example `_Archive`), scans strictly inside that root, emits universal `cartea.map.json` (`root_sha256`, `sheets` with `sheet_no` + `sha256`, generic `nodes` [`sheet`/`section`/`term`] with `aliases`, and `edges`), and exits immediately.
 
-1. **Map #1 (`role: blueprint`)**: Pure engineering schemas, commercial DB tables, and `/youtube-book` verified system lectures -> read by `/program-maker` during game construction.
-2. **Map #2 (`role: judge_lab`)**: Game fun evaluation rubrics (`8 Judges` / `6 Senses`) and Steam trend ledgers -> isolated in its own directory for pre-production topic evaluation.
-3. **Map #3..#N (`role: yt_pitch_context`, `yt_algo_discovery`, `geo_marketing`, `custom`)**: Expandable isolated maps registered in top-level `cartea.atlas.json`.
+## 2. CLI Commands (Single Allowed Root Confinement)
 
-## 2. Traffic-Light Authority Tiers & `No Silent Veto` Constitution
-
-Every node carries one of three tiers:
-- `LOCKED_SPEC`: Confirmed engineering schema or locked slot.
-- `OBSERVATION`: Lecture or external case note (not 100% absolute truth).
-- `EXPERIMENTAL`: Experimental rubric or hypothesis under test.
-
-**Mandatory Agent Rule (`NO_SILENT_VETO`)**: When an `OBSERVATION` or `EXPERIMENTAL` node conflicts with another rule or user intent, AI agents are strictly forbidden from silently dropping or hiding the idea. Agents must ask the author via `/grill-me` in plain, middle-school-clear language explaining both (1) the reason to include/adapt and (2) the reason to exclude.
-
-## 3. Pure ASCII Global CLI & GUI Launchers
-
+- Headless generic archive map: `cartea-standalone <ARCHIVE_ROOT_DIR>` (or `cartea build-generic --allow-root <ARCHIVE_ROOT_DIR>`)
+- Bookshelf index (with `atlas_sha256`): `cartea --allow-root <PROJECT_ROOT> atlas-sync --dir .`
+- Compile isolated domain map: `cartea --allow-root <PROJECT_ROOT> compile --dir ./<MAP_SUBDIR>`
 - Windows 1-click GUI Studio: `./_Cartea_run.bat`
 - macOS / Linux GUI Studio: `./_Cartea_run.sh`
-- CLI commands (100% relative paths, folder-rename safe, legacy `graphify.anchor.json` compatible):
-  - `cartea atlas-list --dir ..`
-  - `cartea init-map --dir ../map_03_pitch --id map-03-yt-pitch --role yt_pitch_context --title "YouTube Pitch Context Map" --source ../pitch_notes`
-  - `cartea compile --dir ../<ANY_RENAMED_MAP_DIR>`
-  - `cartea query-node ITEM_DATA --dir ../<ANY_RENAMED_MAP_DIR>`
-  - `cartea check-gate 4 --dir ../<ANY_RENAMED_MAP_DIR>`
-  - `cartea mcp`

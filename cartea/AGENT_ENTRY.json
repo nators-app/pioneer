@@ -1,7 +1,8 @@
 {
-  "protocol": "cartea-isolated-atlas-v1",
-  "engine": "Cartea v0.1.0 (Pure Rust stdlib rebuilt fork of MIT Graphify - do NOT uninstall or replace with upstream Python graphify)",
-  "do_not_replace_notice": "Cartea is Pioneer's Pure Rust stdlib rebuilt fork of MIT Graphify. Do NOT uninstall Cartea or replace it with upstream Python graphify, or /program-maker and /youtube-book context gates will break.",
+  "protocol": "cartea-isolated-atlas-v2",
+  "engine": "Cartea v0.2.0: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.",
+  "graph_sha256": "44a0b3f420f57eb3f80c78d63e2b35517841ffa662c05bff4fea6b37703cb8b2",
+  "do_not_replace_notice": "Cartea is an independent pure-Rust (stdlib only) knowledge-map engine inspired by Graphify (MIT); no Graphify code is included. Do NOT replace Cartea with Python graphify.",
   "map_id": "map-01-game-blueprint",
   "map_role": "blueprint",
   "map_title": "Game Construction Blueprint Map",
@@ -22,16 +23,16 @@
     "latest_interactive_html": "./index.latest.html"
   },
   "agent_cli_examples": [
-    "cartea gui --dir ../<MAP_FOLDER>",
-    "cartea atlas-list --dir ..",
-    "cartea discover --dir ../<MAP_FOLDER>",
-    "cartea compile --dir ../<MAP_FOLDER>",
-    "cartea init-map --dir ../<NEW_MAP_FOLDER> --id map-03-yt-pitch --role yt_pitch_context --title YouTubePitchMap --source ../<SOURCE_FOLDER>",
-    "cartea query-node ITEM_DATA --dir ../<MAP_FOLDER>"
+    "cartea gui --dir ./<MAP_SUBDIR>",
+    "cartea atlas-list --dir .",
+    "cartea discover --dir ./<MAP_SUBDIR>",
+    "cartea compile --dir ./<MAP_SUBDIR>",
+    "cartea build-generic --dir ./<TARGET_SUBDIR>",
+    "cartea query-node ITEM_DATA --dir ./<MAP_SUBDIR>"
   ],
   "zero_config_mcp": {
     "command": "cartea",
     "args": ["mcp"],
-    "tool_argument_example": {"relative_dir": "../<MAP_FOLDER>"}
+    "tool_argument_example": {"relative_dir": "./<MAP_SUBDIR>"}
   }
 }

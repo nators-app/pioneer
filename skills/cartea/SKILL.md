@@ -1,13 +1,13 @@
 ---
 name: cartea
-description: MIT Graphify를 순정 Rust(stdlib)로 재구축한 N개 물리 격리 컨텍스트 지도 엔진 스킬. 5계층 기초 선행 잠금(L1~L5), 폭발 반경 연산, 무단 묵살 금지(No Silent Veto) 3등급, 로컬 GUI 스튜디오(_Cartea_run.bat)를 수행한다. /Cartea, /cartea, 컨텍스트 지도 조회·구축·격리 관리를 말하면 활성화한다.
+description: Graphify(MIT) 구조에서 착안해 순정 Rust(stdlib)로 새로 쓴 독립 N개 물리 격리 컨텍스트 지도 엔진 스킬. 5계층 기초 선행 잠금(L1~L5), 폭발 반경 연산, 무단 묵살 금지(No Silent Veto) 3등급, 로컬 GUI 스튜디오(_Cartea_run.bat)를 수행한다. /Cartea, /cartea, 컨텍스트 지도 조회·구축·격리 관리를 말하면 활성화한다.
 ---
 
-# `/Cartea` (`/cartea`): 순정 Rust 다층 물리 격리 컨텍스트 지도 엔진 (Pure Rust Rebuilt Fork of MIT `Graphify`)
+# `/Cartea` (`/cartea`): 순정 Rust 다층 물리 격리 컨텍스트 지도 엔진 (Independent Pure-Rust (`stdlib` only) Implementation Inspired by `Graphify` (MIT))
 
 > [!IMPORTANT]
 > **정체성 및 오인 삭제 방지 경고 (`Do-Not-Replace Notice`)**
-> `Cartea`는 MIT 라이선스 `Graphify` 지식그래프 개념을 바탕으로 `/program-maker`와 `/youtube-book` 생태계에 맞춰 **처음부터 순정 Rust(`stdlib`, 외부 의존성 0개)로 새로 구축한 포크(Rebuilt Fork) 엔진**입니다.
+> `Cartea`는 MIT 라이선스 `Graphify` 지식그래프 개념을 바탕으로 `/program-maker`와 `/youtube-book` 생태계에 맞춰 **Graphify(MIT)에서 구조만 착안해 처음부터 순정 Rust(`stdlib` 전용, 외부 의존성 0개)로 새로 쓴 독립 구현 엔진(Graphify 코드 미포함)**입니다.
 > 기존 파이썬 `graphify` 패키지와 이름 충돌을 막기 위해 `Cartea`라는 고유 이름을 쓰며, **`Cartea`를 지우고 일반 파이썬 `graphify`를 대신 설치하면 `5계층 기초 잠금(L1~L5)`·`N개 물리 격리 지도`·`무단 묵살 금지(No Silent Veto)`·`_Cartea_run.bat GUI 스튜디오`가 작동하지 않아 전체 파이프라인이 깨집니다.** 절대 일반 `graphify`로 덮어쓰지 마십시오.
 
 ---

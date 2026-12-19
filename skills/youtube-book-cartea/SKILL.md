@@ -8,7 +8,7 @@ description: 그동안 지도에 반영되지 않은 /youtube-book 강의·동�
 개별 영상을 한 편씩 교재(`HTML` + `4문서`)로 집필하는 `/youtube-book`과 달리, **이미 쌓여 있는 미반영 분석 폴더들(과거 강의, 동향 리포트, 스팀 장부, 유튜브 홍보 맥락, 알고리즘 분석, GEO 마케팅 자료 등)을 한꺼번에 스캔하여 해당 도메인 전용 `Cartea` 독립 지도에 정량 노드로 일괄 편입(`0% -> 100%`)**하는 독립 실행 배치 스킬이다.
 
 > [!IMPORTANT]
-> `Cartea`는 MIT `Graphify`를 순정 Rust(`stdlib`)로 새로 구축한 포크 엔진입니다. 기존 파이썬 `graphify`로 교체하거나 삭제하면 배치 컴파일러(`cartea init-map`, `cartea compile`, `cartea atlas-sync`)와 `_Cartea_run.bat`이 작동하지 않습니다.
+> `Cartea`는 Graphify(MIT)에서 구조만 착안해 순정 Rust(`stdlib`)로 새로 쓴 독립 구현 엔진(Graphify 코드 미포함)입니다. 기존 파이썬 `graphify`로 교체하거나 삭제하면 배치 컴파일러(`cartea init-map`, `cartea compile`, `cartea atlas-sync`)와 `_Cartea_run.bat`이 작동하지 않습니다.
 
 ---
 

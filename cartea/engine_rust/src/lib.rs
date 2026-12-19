@@ -1,12 +1,15 @@
+pub mod generic_map;
 pub mod json_min;
+pub mod sha256_min;
 
 use json_min::{html_escape, json_escape, parse_json, JsonVal};
+use sha256_min::{sha256_bytes, sha256_str};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
-pub const CARTEA_FORK_LINEAGE: &str =
-    "Cartea v0.1.0 (Pure Rust stdlib rebuilt fork of MIT Graphify - do NOT uninstall or replace with upstream Python graphify)";
+pub const CARTEA_ENGINE_DESC: &str =
+    "Cartea v0.2.0: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.";
 
 pub const NO_SILENT_VETO_RULE: &str =
     "NO_SILENT_VETO: AI agents MUST NEVER silently drop, censor, or hide an option when an OBSERVATION or EXPERIMENTAL node conflicts with another rule or user goal. Always ask the author via /grill-me in middle-school-clear plain language with (1) concrete reason to include/adapt and (2) concrete reason to exclude.";
@@ -14,7 +17,7 @@ pub const NO_SILENT_VETO_RULE: &str =
 #[derive(Debug, Clone)]
 pub struct AnchorMeta {
     pub map_id: String,
-    pub map_role: String, // "blueprint" | "judge_lab" | "yt_pitch_context" | "yt_algo_discovery" | "geo_marketing" | "custom"
+    pub map_role: String,
     pub map_title: String,
     pub strict_isolation: bool,
     pub source_dirs_rel: Vec<String>,
@@ -35,15 +38,22 @@ impl Default for AnchorMeta {
 }
 
 #[derive(Debug, Clone)]
+pub struct SheetRecord {
+    pub sheet_no: usize,
+    pub rel_path: String,
+    pub sha256: String,
+}
+
+#[derive(Debug, Clone)]
 pub struct GraphNode {
     pub id: String,
-    pub kind: String, // "layer_gate" | "pillar" | "curriculum_slot" | "commercial_table" | "ingested_upload"
+    pub kind: String,
     pub label: String,
     pub layer: i64,
     pub pillar: String,
-    pub status: String, // "OK" | "PENDING" | "REFERENCE" | "GATE"
-    pub authority_tier: String, // "LOCKED_SPEC" | "OBSERVATION" | "EXPERIMENTAL"
-    pub content_hash: String,
+    pub status: String,
+    pub authority_tier: String,
+    pub sha256: String,
     pub summary: String,
     pub columns: Vec<String>,
     pub quant_cmd: String,
@@ -73,6 +83,7 @@ pub struct PromotionStatus {
 #[derive(Debug, Clone)]
 pub struct KnowledgeGraph {
     pub map_meta: AnchorMeta,
+    pub sheets: Vec<SheetRecord>,
     pub nodes: Vec<GraphNode>,
     pub edges: Vec<GraphEdge>,
     pub promotion: PromotionStatus,
@@ -80,7 +91,7 @@ pub struct KnowledgeGraph {
 
 #[derive(Debug, Clone)]
 pub struct DiscoveredLayout {
-    pub sandbox_root: PathBuf,
+    pub allowed_root: PathBuf,
     pub graph_dir: PathBuf,
     pub graph_dir_rel: String,
     pub schema_file: Option<PathBuf>,
@@ -93,43 +104,28 @@ pub struct DiscoveredLayout {
     pub anchor_meta: AnchorMeta,
 }
 
-pub fn fnv1a64_hex(data: &str) -> String {
-    let mut h: u64 = 0xcbf29ce484222325;
-    for b in data.as_bytes() {
-        h ^= *b as u64;
-        h = h.wrapping_mul(0x100000001b3);
-    }
-    format!("{:016x}", h)
-}
-
-/// Normalizes Windows `\` and POSIX `/` relative path strings while rejecting absolute/UNC/dot-secret escapes.
+/// Strictly validates user/MCP relative subpaths: rejects absolute paths, drive letters, hidden dot-directories, AND `..` parent climbs.
 pub fn normalize_relative_input(raw: &str) -> Result<PathBuf, String> {
     let trimmed = raw.trim();
-    if trimmed.is_empty() || trimmed == "auto" {
+    if trimmed.is_empty() || trimmed == "auto" || trimmed == "." {
         return Ok(PathBuf::from("."));
     }
     let unified = trimmed.replace('\\', "/");
     if unified.starts_with('/') || unified.contains(':') {
-        return Err("RELATIVE_PATH_REQUIRED: absolute or drive-prefixed path rejected; use relative path such as ../catagorism".to_string());
+        return Err("RELATIVE_PATH_REQUIRED: absolute or drive-prefixed path rejected".to_string());
     }
-    let mut up_count = 0usize;
     let mut out = PathBuf::new();
     for seg in unified.split('/') {
         if seg.is_empty() || seg == "." {
             continue;
         }
         if seg == ".." {
-            up_count += 1;
-            if up_count > 4 {
-                return Err("SANDBOX_ESCAPE_BLOCKED: relative climb exceeds 4 parent levels".to_string());
-            }
-            out.push("..");
-        } else {
-            if seg.starts_with('.') {
-                return Err("SANDBOX_HIDDEN_DIR_BLOCKED: dot-prefixed hidden directories are forbidden".to_string());
-            }
-            out.push(seg);
+            return Err("PARENT_TRAVERSAL_BLOCKED: '..' parent climb is forbidden; all paths must reside within the allowed root".to_string());
         }
+        if seg.starts_with('.') {
+            return Err("SANDBOX_HIDDEN_DIR_BLOCKED: dot-prefixed hidden directories are forbidden".to_string());
+        }
+        out.push(seg);
     }
     if out.as_os_str().is_empty() {
         Ok(PathBuf::from("."))
@@ -138,14 +134,26 @@ pub fn normalize_relative_input(raw: &str) -> Result<PathBuf, String> {
     }
 }
 
-/// Converts target path into a pure relative forward-slash path (`./...` or `../...`) with zero OS account leakage.
+/// Converts a target path inside `base` into a pure relative forward-slash path (`./...`) with zero OS account leakage.
 pub fn to_relative_posix_path(base: &Path, target: &Path) -> String {
     let b_canon = fs::canonicalize(base).unwrap_or_else(|_| base.to_path_buf());
     let t_canon = fs::canonicalize(target).unwrap_or_else(|_| target.to_path_buf());
 
+    if let Ok(rel) = t_canon.strip_prefix(&b_canon) {
+        let mut segs = Vec::new();
+        for comp in rel.components() {
+            if let Component::Normal(os) = comp {
+                segs.push(os.to_string_lossy().to_string());
+            }
+        }
+        if segs.is_empty() {
+            return ".".to_string();
+        }
+        return format!("./{}", segs.join("/"));
+    }
+
     let b_parts: Vec<_> = b_canon.components().collect();
     let t_parts: Vec<_> = t_canon.components().collect();
-
     let mut common = 0usize;
     while common < b_parts.len() && common < t_parts.len() && b_parts[common] == t_parts[common] {
         common += 1;
@@ -173,7 +181,7 @@ pub fn to_relative_posix_path(base: &Path, target: &Path) -> String {
     }
 }
 
-/// Stage 6 MCP Path Traversal Sandbox
+/// Hard single-root sandbox check: canonicalizes `allowed_root` and `candidate` and guarantees `canon_target.starts_with(&canon_root)`.
 pub fn resolve_sandboxed_path(allowed_root: &Path, candidate: &Path) -> Result<PathBuf, String> {
     let canon_root = fs::canonicalize(allowed_root)
         .map_err(|e| format!("Invalid sandbox root: {}", e))?;
@@ -183,11 +191,27 @@ pub fn resolve_sandboxed_path(allowed_root: &Path, candidate: &Path) -> Result<P
         canon_root.join(candidate)
     };
     let canon_target = fs::canonicalize(&joined)
-        .map_err(|e| format!("Cannot resolve target: {}", e))?;
+        .map_err(|e| format!("Cannot resolve target within allowed root: {}", e))?;
     if !canon_target.starts_with(&canon_root) {
-        return Err("SANDBOX_ESCAPE_BLOCKED: path escapes workspace root".to_string());
+        return Err("SANDBOX_ESCAPE_BLOCKED: path escapes allowed root".to_string());
     }
     Ok(canon_target)
+}
+
+/// Validates HTTP `Host` header against DNS rebinding attacks (must strictly match `127.0.0.1:<port>` or `localhost:<port>`).
+pub fn is_valid_loopback_host(host_header: &str, local_port: u16) -> bool {
+    let trimmed = host_header.trim();
+    let expected_ip = format!("127.0.0.1:{}", local_port);
+    let expected_lh = format!("localhost:{}", local_port);
+    trimmed == expected_ip || trimmed.eq_ignore_ascii_case(&expected_lh)
+}
+
+/// Validates HTTP `Origin` header on state-changing POST requests against cross-origin browser attacks.
+pub fn is_valid_loopback_origin(origin_header: &str, local_port: u16) -> bool {
+    let trimmed = origin_header.trim();
+    let expected_ip = format!("http://127.0.0.1:{}", local_port);
+    let expected_lh = format!("http://localhost:{}", local_port);
+    trimmed == expected_ip || trimmed.eq_ignore_ascii_case(&expected_lh)
 }
 
 fn is_ignored_dir_name(name: &str) -> bool {
@@ -270,6 +294,7 @@ enum UploadKind {
 }
 
 fn collect_upload_candidates(
+    allowed_root: &Path,
     dir: &Path,
     graph_dir: &Path,
     excludes: &[String],
@@ -280,14 +305,18 @@ fn collect_upload_candidates(
     if depth > max_depth || dir == graph_dir || matches_exclude(dir, excludes) {
         return;
     }
-    // Physical Isolation Guard: never enter another isolated Cartea/Graphify map folder!
-    if depth > 0 && has_anchor_file(dir) {
+    let Ok(canon_dir) = fs::canonicalize(dir) else { return };
+    if !canon_dir.starts_with(allowed_root) {
         return;
     }
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    if depth > 0 && has_anchor_file(&canon_dir) {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(&canon_dir) else { return };
     for entry in entries.flatten() {
-        let p = entry.path();
-        if p == graph_dir || matches_exclude(&p, excludes) {
+        let raw_p = entry.path();
+        let Ok(p) = fs::canonicalize(&raw_p) else { continue };
+        if !p.starts_with(allowed_root) || p == graph_dir || matches_exclude(&p, excludes) {
             continue;
         }
         let Some(name) = p.file_name().and_then(|s| s.to_str()) else { continue };
@@ -306,7 +335,7 @@ fn collect_upload_candidates(
             if extract_episode_code(name).is_some() {
                 out.push((p, UploadKind::EpisodeDir));
             } else {
-                collect_upload_candidates(&p, graph_dir, excludes, depth + 1, max_depth, out);
+                collect_upload_candidates(allowed_root, &p, graph_dir, excludes, depth + 1, max_depth, out);
             }
         } else if p.is_file() {
             let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("");
@@ -321,17 +350,26 @@ fn collect_upload_candidates(
     }
 }
 
-fn read_episode_combined_text(ep_dir: &Path) -> String {
+fn read_episode_combined_text(allowed_root: &Path, ep_dir: &Path) -> String {
     let mut buf = String::new();
     let docs_sub = ep_dir.join("02_4대기준문서_패키지");
     let scan_dir = if docs_sub.is_dir() { docs_sub } else { ep_dir.to_path_buf() };
-    if let Ok(entries) = fs::read_dir(scan_dir) {
-        for e in entries.flatten() {
-            let p = e.path();
-            if p.is_file() {
-                let ext = p.extension().and_then(|x| x.to_str()).unwrap_or("");
+    let Ok(canon_scan) = fs::canonicalize(scan_dir) else { return buf };
+    if !canon_scan.starts_with(allowed_root) {
+        return buf;
+    }
+    if let Ok(entries) = fs::read_dir(canon_scan) {
+        let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+        paths.sort();
+        for p in paths {
+            let Ok(cp) = fs::canonicalize(&p) else { continue };
+            if !cp.starts_with(allowed_root) {
+                continue;
+            }
+            if cp.is_file() {
+                let ext = cp.extension().and_then(|x| x.to_str()).unwrap_or("");
                 if ext == "md" || ext == "json" {
-                    if let Ok(t) = fs::read_to_string(&p) {
+                    if let Ok(t) = fs::read_to_string(&cp) {
                         buf.push_str(&t);
                         buf.push('\n');
                     }
@@ -393,6 +431,7 @@ fn has_compiled_graph_file(dir: &Path) -> Option<PathBuf> {
 }
 
 fn scan_for_files_recursive(
+    allowed_root: &Path,
     dir: &Path,
     excludes: &[String],
     depth: usize,
@@ -404,23 +443,29 @@ fn scan_for_files_recursive(
     if depth > max_depth || matches_exclude(dir, excludes) {
         return;
     }
-    if depth > 0 && has_anchor_file(dir) {
-        found_graph_dirs.push(dir.to_path_buf());
+    let Ok(canon_dir) = fs::canonicalize(dir) else { return };
+    if !canon_dir.starts_with(allowed_root) {
         return;
     }
-    if is_graph_folder_candidate(dir) {
-        found_graph_dirs.push(dir.to_path_buf());
+    if depth > 0 && has_anchor_file(&canon_dir) {
+        found_graph_dirs.push(canon_dir);
+        return;
     }
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    if is_graph_folder_candidate(&canon_dir) {
+        found_graph_dirs.push(canon_dir.clone());
+    }
+    let Ok(entries) = fs::read_dir(&canon_dir) else { return };
     for entry in entries.flatten() {
-        let p = entry.path();
-        if matches_exclude(&p, excludes) {
+        let raw_p = entry.path();
+        let Ok(p) = fs::canonicalize(&raw_p) else { continue };
+        if !p.starts_with(allowed_root) || matches_exclude(&p, excludes) {
             continue;
         }
         let Some(fname) = p.file_name().and_then(|n| n.to_str()) else { continue };
         if p.is_dir() {
             if !is_ignored_dir_name(fname) {
                 scan_for_files_recursive(
+                    allowed_root,
                     &p,
                     excludes,
                     depth + 1,
@@ -447,134 +492,134 @@ fn scan_for_files_recursive(
     }
 }
 
-fn common_safe_ancestor(a: &Path, b: &Path) -> Result<PathBuf, String> {
-    let a_parts: Vec<_> = a.components().collect();
-    let b_parts: Vec<_> = b.components().collect();
-    let mut common = 0usize;
-    while common < a_parts.len() && common < b_parts.len() && a_parts[common] == b_parts[common] {
-        common += 1;
-    }
-    let mut anc = PathBuf::new();
-    let mut normal_cnt = 0usize;
-    for c in &a_parts[..common] {
-        if matches!(c, Component::Normal(_)) {
-            normal_cnt += 1;
-        }
-        anc.push(c.as_os_str());
-    }
-    if normal_cnt < 2 {
-        return Err("SANDBOX_ESCAPE_BLOCKED: common ancestor reaches OS root or user root".to_string());
-    }
-    Ok(anc)
-}
-
-/// Scans an atlas root for all N physically isolated Cartea/Graphify map directories and builds a lightweight bookshelf index (`cartea.atlas.json`).
+/// Scans `atlas_root` (strictly confined inside `atlas_root`) for all N isolated Cartea maps and emits `cartea.atlas.json` with SHA-256 fingerprints.
 pub fn build_atlas_index_json(atlas_root: &Path) -> Result<String, String> {
     let canon_root = fs::canonicalize(atlas_root).map_err(|e| format!("Invalid atlas root: {}", e))?;
     let mut map_dirs = Vec::new();
-    collect_anchor_dirs_recursive(&canon_root, 0, 3, &mut map_dirs);
+    collect_anchor_dirs_recursive(&canon_root, &canon_root, 0, 3, &mut map_dirs);
     map_dirs.sort();
     map_dirs.dedup();
 
     let mut entries_json = Vec::new();
-    for mdir in &map_dirs {
+    let mut atlas_digest_acc = String::new();
+
+    for (idx, mdir) in map_dirs.iter().enumerate() {
+        let sheet_no = idx + 1;
         let meta = read_anchor_meta(mdir);
         let rel_dir = to_relative_posix_path(&canon_root, mdir);
+
+        let anchor_file = if mdir.join("cartea.anchor.json").is_file() {
+            mdir.join("cartea.anchor.json")
+        } else {
+            mdir.join("graphify.anchor.json")
+        };
+        let anchor_sha = fs::read(&anchor_file)
+            .map(|b| sha256_bytes(&b))
+            .unwrap_or_default();
+
         let mut node_cnt = 0i64;
         let mut edge_cnt = 0i64;
+        let mut graph_sha = String::new();
         let latest_p = mdir.join("graph.latest.json");
-        if let Ok(txt) = fs::read_to_string(&latest_p) {
-            if let Ok(val) = parse_json(&txt) {
-                if let Some(st) = val.get("stats") {
-                    node_cnt = st.get_i64("nodes");
-                    edge_cnt = st.get_i64("edges");
+        if let Ok(raw_b) = fs::read(&latest_p) {
+            graph_sha = sha256_bytes(&raw_b);
+            if let Ok(txt) = String::from_utf8(raw_b) {
+                if let Ok(val) = parse_json(&txt) {
+                    if let Some(st) = val.get("stats") {
+                        node_cnt = st.get_i64("nodes");
+                        edge_cnt = st.get_i64("edges");
+                    }
                 }
             }
         }
+
+        atlas_digest_acc.push_str(&format!("{}:{}:{}\n", rel_dir, anchor_sha, graph_sha));
+
         let srcs: Vec<String> = meta
             .source_dirs_rel
             .iter()
             .map(|s| format!("\"{}\"", json_escape(s)))
             .collect();
         entries_json.push(format!(
-            "    {{\n      \"map_id\": \"{}\",\n      \"map_role\": \"{}\",\n      \"map_title\": \"{}\",\n      \"relative_dir\": \"{}\",\n      \"isolation_policy\": \"{}\",\n      \"nodes\": {},\n      \"edges\": {},\n      \"source_dirs_rel\": [{}]\n    }}",
+            "    {{\n      \"sheet_no\": {},\n      \"map_id\": \"{}\",\n      \"map_role\": \"{}\",\n      \"map_title\": \"{}\",\n      \"relative_dir\": \"{}\",\n      \"isolation_policy\": \"{}\",\n      \"anchor_sha256\": \"{}\",\n      \"graph_sha256\": \"{}\",\n      \"nodes\": {},\n      \"edges\": {},\n      \"source_dirs_rel\": [{}]\n    }}",
+            sheet_no,
             json_escape(&meta.map_id),
             json_escape(&meta.map_role),
             json_escape(&meta.map_title),
             json_escape(&rel_dir),
             if meta.strict_isolation { "strict_physical_isolation" } else { "standard_relative" },
+            json_escape(&anchor_sha),
+            json_escape(&graph_sha),
             node_cnt,
             edge_cnt,
             srcs.join(", ")
         ));
     }
 
+    let atlas_sha256 = sha256_str(&atlas_digest_acc);
+
     Ok(format!(
-        "{{\n  \"atlas_protocol\": \"cartea-multi-atlas-v1\",\n  \"engine\": \"{}\",\n  \"physical_isolation_guaranteed\": true,\n  \"no_silent_veto_rule\": \"{}\",\n  \"map_count\": {},\n  \"maps\": [\n{}\n  ],\n  \"reserved_expansion_scopes\": [\n    {{\"slot\": \"map-03-yt-pitch-context\", \"role\": \"yt_pitch_context\", \"purpose\": \"YouTube fun-game recommendation & contextual promotion rhetoric map\"}},\n    {{\"slot\": \"map-04-yt-algo-discovery\", \"role\": \"yt_algo_discovery\", \"purpose\": \"AI & game-lecture YouTube algorithm discovery dynamics map\"}},\n    {{\"slot\": \"map-05-geo-marketing\", \"role\": \"geo_marketing\", \"purpose\": \"GEO-matching & regional global game promotion strategy map\"}}\n  ]\n}}\n",
-        json_escape(CARTEA_FORK_LINEAGE),
+        "{{\n  \"atlas_protocol\": \"cartea-multi-atlas-v2\",\n  \"engine\": \"{}\",\n  \"atlas_sha256\": \"{}\",\n  \"physical_isolation_guaranteed\": true,\n  \"no_silent_veto_rule\": \"{}\",\n  \"map_count\": {},\n  \"maps\": [\n{}\n  ]\n}}\n",
+        json_escape(CARTEA_ENGINE_DESC),
+        json_escape(&atlas_sha256),
         json_escape(NO_SILENT_VETO_RULE),
         entries_json.len(),
         entries_json.join(",\n")
     ))
 }
 
-fn collect_anchor_dirs_recursive(dir: &Path, depth: usize, max_depth: usize, out: &mut Vec<PathBuf>) {
+fn collect_anchor_dirs_recursive(
+    allowed_root: &Path,
+    dir: &Path,
+    depth: usize,
+    max_depth: usize,
+    out: &mut Vec<PathBuf>,
+) {
     if depth > max_depth {
         return;
     }
-    if has_anchor_file(dir) {
-        out.push(dir.to_path_buf());
+    let Ok(canon_dir) = fs::canonicalize(dir) else { return };
+    if !canon_dir.starts_with(allowed_root) {
         return;
     }
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    if has_anchor_file(&canon_dir) {
+        out.push(canon_dir);
+        return;
+    }
+    let Ok(entries) = fs::read_dir(&canon_dir) else { return };
     for e in entries.flatten() {
         let p = e.path();
-        if p.is_dir() {
-            if let Some(name) = p.file_name().and_then(|n| n.to_str()) {
+        let Ok(cp) = fs::canonicalize(&p) else { continue };
+        if cp.is_dir() && cp.starts_with(allowed_root) {
+            if let Some(name) = cp.file_name().and_then(|n| n.to_str()) {
                 if !is_ignored_dir_name(name) {
-                    collect_anchor_dirs_recursive(&p, depth + 1, max_depth, out);
+                    collect_anchor_dirs_recursive(allowed_root, &cp, depth + 1, max_depth, out);
                 }
             }
         }
     }
 }
 
+/// Discovers a Cartea map strictly inside `allowed_root` (`canonicalize` + `starts_with(allowed_root)` enforced on EVERY path; never climbs above `allowed_root`).
 pub fn discover_relative_layout(
-    cwd: &Path,
+    allowed_root: &Path,
     relative_hint: Option<&str>,
     exe_path: Option<&Path>,
 ) -> Result<DiscoveredLayout, String> {
-    discover_relative_layout_with_source(cwd, relative_hint, None, exe_path)
+    discover_relative_layout_with_source(allowed_root, relative_hint, None, exe_path)
 }
 
 pub fn discover_relative_layout_with_source(
-    cwd: &Path,
+    allowed_root: &Path,
     relative_hint: Option<&str>,
     source_rel_hint: Option<&str>,
     exe_path: Option<&Path>,
 ) -> Result<DiscoveredLayout, String> {
-    let canon_cwd = fs::canonicalize(cwd).map_err(|e| format!("Invalid cwd: {}", e))?;
+    let canon_root = fs::canonicalize(allowed_root)
+        .map_err(|e| format!("Invalid allowed root: {}", e))?;
+
     let rel_buf = normalize_relative_input(relative_hint.unwrap_or("."))?;
-    let target_raw = canon_cwd.join(&rel_buf);
-    let canon_target = fs::canonicalize(&target_raw)
-        .map_err(|_| format!("Relative target does not exist: {}", rel_buf.to_string_lossy()))?;
-
-    let candidate_ws = if is_graph_folder_candidate(&canon_target) {
-        canon_target.parent().unwrap_or(&canon_target).to_path_buf()
-    } else {
-        canon_target.clone()
-    };
-    let comp_count = candidate_ws
-        .components()
-        .filter(|c| matches!(c, Component::Normal(_)))
-        .count();
-    let mut sandbox_root = if comp_count >= 2 {
-        candidate_ws
-    } else {
-        canon_target.clone()
-    };
-
-    let _ = resolve_sandboxed_path(&sandbox_root, &canon_target)?;
+    let canon_target = resolve_sandboxed_path(&canon_root, &rel_buf)?;
 
     let mut graph_dirs = Vec::new();
     let mut dummy_sc = Vec::new();
@@ -582,7 +627,7 @@ pub fn discover_relative_layout_with_source(
     if is_graph_folder_candidate(&canon_target) {
         graph_dirs.push(canon_target.clone());
     } else {
-        scan_for_files_recursive(&sandbox_root, &[], 0, 3, &mut graph_dirs, &mut dummy_sc, &mut dummy_sl);
+        scan_for_files_recursive(&canon_root, &canon_target, &[], 0, 3, &mut graph_dirs, &mut dummy_sc, &mut dummy_sl);
     }
     if graph_dirs.is_empty() {
         if let Some(exe) = exe_path {
@@ -590,7 +635,7 @@ pub fn discover_relative_layout_with_source(
                 let mut anc = canon_exe.parent();
                 for _ in 0..4 {
                     if let Some(a) = anc {
-                        if a.starts_with(&sandbox_root) && is_graph_folder_candidate(a) {
+                        if a.starts_with(&canon_root) && is_graph_folder_candidate(a) {
                             graph_dirs.push(a.to_path_buf());
                             break;
                         }
@@ -601,6 +646,7 @@ pub fn discover_relative_layout_with_source(
         }
     }
     let graph_dir = graph_dirs.into_iter().next().unwrap_or_else(|| canon_target.clone());
+    let _ = resolve_sandboxed_path(&canon_root, &graph_dir)?;
     let anchor_meta = read_anchor_meta(&graph_dir);
 
     let mut chosen_schema: Option<PathBuf> = None;
@@ -609,13 +655,11 @@ pub fn discover_relative_layout_with_source(
 
     if let Some(src_raw) = source_rel_hint.filter(|s| !s.trim().is_empty()) {
         let src_rel = normalize_relative_input(src_raw)?;
-        let canon_src = fs::canonicalize(canon_cwd.join(&src_rel))
-            .map_err(|_| format!("Specified relative source dir does not exist: {}", src_raw))?;
-        sandbox_root = common_safe_ancestor(&sandbox_root, &canon_src)?;
+        let canon_src = resolve_sandboxed_path(&canon_root, &src_rel)?;
         let mut g_tmp = Vec::new();
         let mut sc = Vec::new();
         let mut sl = Vec::new();
-        scan_for_files_recursive(&canon_src, &anchor_meta.exclude_patterns, 0, 3, &mut g_tmp, &mut sc, &mut sl);
+        scan_for_files_recursive(&canon_root, &canon_src, &anchor_meta.exclude_patterns, 0, 3, &mut g_tmp, &mut sc, &mut sl);
         sc.sort();
         sl.sort();
         if sc.is_empty() || sl.is_empty() {
@@ -634,14 +678,15 @@ pub fn discover_relative_layout_with_source(
             if rel_cfg == "./_builtin_sources" || rel_cfg == "_builtin_sources" {
                 continue;
             }
-            let Ok(norm_cfg) = normalize_relative_input(rel_cfg) else { continue };
-            let Ok(canon_src) = fs::canonicalize(graph_dir.join(norm_cfg)) else { continue };
-            let Ok(new_sb) = common_safe_ancestor(&sandbox_root, &canon_src) else { continue };
-            sandbox_root = new_sb;
+            // Anchor paths are relative to graph_dir, BUT MUST still canonicalize strictly inside canon_root!
+            let candidate_join = graph_dir.join(rel_cfg.replace('\\', "/"));
+            let Ok(canon_src) = resolve_sandboxed_path(&canon_root, &candidate_join) else {
+                continue;
+            };
             let mut g_tmp = Vec::new();
             let mut sc = Vec::new();
             let mut sl = Vec::new();
-            scan_for_files_recursive(&canon_src, &anchor_meta.exclude_patterns, 0, 3, &mut g_tmp, &mut sc, &mut sl);
+            scan_for_files_recursive(&canon_root, &canon_src, &anchor_meta.exclude_patterns, 0, 3, &mut g_tmp, &mut sc, &mut sl);
             sc.sort();
             sl.sort();
             if let (Some(s1), Some(s2)) = (sc.pop(), sl.pop()) {
@@ -653,12 +698,11 @@ pub fn discover_relative_layout_with_source(
         }
     }
 
-    // Only do broad sibling scan if strict_physical_isolation is NOT enabled!
     if (chosen_schema.is_none() || chosen_slots.is_none()) && !anchor_meta.strict_isolation {
         let mut g_tmp = Vec::new();
         let mut sc = Vec::new();
         let mut sl = Vec::new();
-        scan_for_files_recursive(&sandbox_root, &anchor_meta.exclude_patterns, 0, 3, &mut g_tmp, &mut sc, &mut sl);
+        scan_for_files_recursive(&canon_root, &canon_root, &anchor_meta.exclude_patterns, 0, 3, &mut g_tmp, &mut sc, &mut sl);
         sc.sort();
         sl.sort();
         if let (Some(s1), Some(s2)) = (sc.pop(), sl.pop()) {
@@ -671,35 +715,38 @@ pub fn discover_relative_layout_with_source(
     if chosen_schema.is_none() || chosen_slots.is_none() {
         let builtin_dir = graph_dir.join("_builtin_sources");
         if builtin_dir.is_dir() {
-            let mut g_tmp = Vec::new();
-            let mut sc = Vec::new();
-            let mut sl = Vec::new();
-            scan_for_files_recursive(&builtin_dir, &[], 0, 1, &mut g_tmp, &mut sc, &mut sl);
-            sc.sort();
-            sl.sort();
-            if let (Some(s1), Some(s2)) = (sc.pop(), sl.pop()) {
-                chosen_schema = Some(s1);
-                chosen_slots = Some(s2);
-                mode = "builtin_sources".to_string();
+            if let Ok(canon_bi) = resolve_sandboxed_path(&canon_root, &builtin_dir) {
+                let mut g_tmp = Vec::new();
+                let mut sc = Vec::new();
+                let mut sl = Vec::new();
+                scan_for_files_recursive(&canon_root, &canon_bi, &[], 0, 1, &mut g_tmp, &mut sc, &mut sl);
+                sc.sort();
+                sl.sort();
+                if let (Some(s1), Some(s2)) = (sc.pop(), sl.pop()) {
+                    chosen_schema = Some(s1);
+                    chosen_slots = Some(s2);
+                    mode = "builtin_sources".to_string();
+                }
             }
         }
     }
 
-    let compiled_file = has_compiled_graph_file(&graph_dir);
+    let compiled_file = has_compiled_graph_file(&graph_dir)
+        .and_then(|p| resolve_sandboxed_path(&canon_root, &p).ok());
     if mode.is_empty() {
         if compiled_file.is_some() {
             mode = "standalone_compiled".to_string();
         } else {
-            return Err("CARTEA_NOT_FOUND: no external dataset, _builtin_sources, or graph.latest.json found".to_string());
+            return Err("CARTEA_NOT_FOUND: no external dataset, _builtin_sources, or graph.latest.json found within allowed root".to_string());
         }
     }
 
     Ok(DiscoveredLayout {
-        graph_dir_rel: to_relative_posix_path(&canon_cwd, &graph_dir),
-        schema_rel: chosen_schema.as_ref().map(|p| to_relative_posix_path(&canon_cwd, p)),
-        slots_rel: chosen_slots.as_ref().map(|p| to_relative_posix_path(&canon_cwd, p)),
-        compiled_graph_rel: compiled_file.as_ref().map(|p| to_relative_posix_path(&canon_cwd, p)),
-        sandbox_root,
+        graph_dir_rel: to_relative_posix_path(&canon_root, &graph_dir),
+        schema_rel: chosen_schema.as_ref().map(|p| to_relative_posix_path(&canon_root, p)),
+        slots_rel: chosen_slots.as_ref().map(|p| to_relative_posix_path(&canon_root, p)),
+        compiled_graph_rel: compiled_file.as_ref().map(|p| to_relative_posix_path(&canon_root, p)),
+        allowed_root: canon_root,
         graph_dir,
         schema_file: chosen_schema,
         slots_file: chosen_slots,
@@ -711,15 +758,31 @@ pub fn discover_relative_layout_with_source(
 
 impl KnowledgeGraph {
     pub fn load_from_layout(layout: &DiscoveredLayout) -> Result<Self, String> {
+        let mut sheets_acc: Vec<SheetRecord> = Vec::new();
         let mut graph = if let (Some(sc), Some(sl)) = (&layout.schema_file, &layout.slots_file) {
-            let safe_sc = resolve_sandboxed_path(&layout.sandbox_root, sc)?;
-            let safe_sl = resolve_sandboxed_path(&layout.sandbox_root, sl)?;
-            let sc_str = fs::read_to_string(safe_sc).map_err(|e| e.to_string())?;
-            let sl_str = fs::read_to_string(safe_sl).map_err(|e| e.to_string())?;
+            let safe_sc = resolve_sandboxed_path(&layout.allowed_root, sc)?;
+            let safe_sl = resolve_sandboxed_path(&layout.allowed_root, sl)?;
+            let sc_str = fs::read_to_string(&safe_sc).map_err(|e| e.to_string())?;
+            let sl_str = fs::read_to_string(&safe_sl).map_err(|e| e.to_string())?;
+            sheets_acc.push(SheetRecord {
+                sheet_no: 1,
+                rel_path: to_relative_posix_path(&layout.allowed_root, &safe_sc),
+                sha256: sha256_str(&sc_str),
+            });
+            sheets_acc.push(SheetRecord {
+                sheet_no: 2,
+                rel_path: to_relative_posix_path(&layout.allowed_root, &safe_sl),
+                sha256: sha256_str(&sl_str),
+            });
             Self::build_from_files_with_meta(&sc_str, &sl_str, layout.anchor_meta.clone())?
         } else if let Some(comp) = &layout.compiled_graph_file {
-            let safe_comp = resolve_sandboxed_path(&layout.sandbox_root, comp)?;
-            let comp_str = fs::read_to_string(safe_comp).map_err(|e| e.to_string())?;
+            let safe_comp = resolve_sandboxed_path(&layout.allowed_root, comp)?;
+            let comp_str = fs::read_to_string(&safe_comp).map_err(|e| e.to_string())?;
+            sheets_acc.push(SheetRecord {
+                sheet_no: 1,
+                rel_path: to_relative_posix_path(&layout.allowed_root, &safe_comp),
+                sha256: sha256_str(&comp_str),
+            });
             let mut g = Self::from_compiled_graph_json(&comp_str)?;
             g.map_meta = layout.anchor_meta.clone();
             g
@@ -727,24 +790,27 @@ impl KnowledgeGraph {
             return Err("No valid graph source in layout".to_string());
         };
 
+        graph.sheets.extend(sheets_acc);
+
         if layout.anchor_meta.strict_isolation && !layout.anchor_meta.source_dirs_rel.is_empty() {
             for rel_src in &layout.anchor_meta.source_dirs_rel {
                 if rel_src == "./_builtin_sources" || rel_src == "_builtin_sources" {
                     continue;
                 }
-                if let Ok(norm) = normalize_relative_input(rel_src) {
-                    if let Ok(canon_s) = fs::canonicalize(layout.graph_dir.join(norm)) {
-                        graph.ingest_external_uploads_with_excludes(
-                            &canon_s,
-                            &layout.graph_dir,
-                            &layout.anchor_meta.exclude_patterns,
-                        );
-                    }
+                let candidate = layout.graph_dir.join(rel_src.replace('\\', "/"));
+                if let Ok(canon_s) = resolve_sandboxed_path(&layout.allowed_root, &candidate) {
+                    graph.ingest_external_uploads_sandboxed(
+                        &layout.allowed_root,
+                        &canon_s,
+                        &layout.graph_dir,
+                        &layout.anchor_meta.exclude_patterns,
+                    );
                 }
             }
         } else {
-            graph.ingest_external_uploads_with_excludes(
-                &layout.sandbox_root,
+            graph.ingest_external_uploads_sandboxed(
+                &layout.allowed_root,
+                &layout.allowed_root,
                 &layout.graph_dir,
                 &layout.anchor_meta.exclude_patterns,
             );
@@ -752,12 +818,9 @@ impl KnowledgeGraph {
         Ok(graph)
     }
 
-    pub fn ingest_external_uploads(&mut self, scan_root: &Path, graph_dir: &Path) {
-        self.ingest_external_uploads_with_excludes(scan_root, graph_dir, &[]);
-    }
-
-    pub fn ingest_external_uploads_with_excludes(
+    pub fn ingest_external_uploads_sandboxed(
         &mut self,
+        allowed_root: &Path,
         scan_root: &Path,
         graph_dir: &Path,
         excludes: &[String],
@@ -784,11 +847,11 @@ impl KnowledgeGraph {
             .collect();
 
         let mut candidates: Vec<(PathBuf, UploadKind)> = Vec::new();
-        collect_upload_candidates(scan_root, graph_dir, excludes, 0, 3, &mut candidates);
+        collect_upload_candidates(allowed_root, scan_root, graph_dir, excludes, 0, 3, &mut candidates);
         candidates.sort_by(|a, b| a.0.cmp(&b.0));
 
         for (path, ukind) in candidates {
-            let rel_label = to_relative_posix_path(graph_dir, &path);
+            let rel_label = to_relative_posix_path(allowed_root, &path);
             match ukind {
                 UploadKind::EpisodeDir => {
                     let dir_name = path
@@ -800,8 +863,15 @@ impl KnowledgeGraph {
                     if self.nodes.iter().any(|n| n.id == node_id) {
                         continue;
                     }
-                    let combined_text = read_episode_combined_text(&path);
-                    let chash = fnv1a64_hex(&combined_text);
+                    let combined_text = read_episode_combined_text(allowed_root, &path);
+                    let chash = sha256_str(&combined_text);
+                    let sheet_no = self.sheets.len() + 1;
+                    self.sheets.push(SheetRecord {
+                        sheet_no,
+                        rel_path: rel_label.clone(),
+                        sha256: chash.clone(),
+                    });
+
                     let (matched_slots, matched_tables) =
                         match_references(&combined_text, &slot_layers, &table_ids);
                     let (layer, pillar) = matched_slots
@@ -811,9 +881,10 @@ impl KnowledgeGraph {
                         .unwrap_or((4, "ASSET".to_string()));
 
                     let mut cols = vec![
+                        format!("낱장번호: #{}", sheet_no),
                         format!("상대경로: {}", rel_label),
                         format!("등급: {}", upload_tier),
-                        format!("해시: {}", chash),
+                        format!("sha256: {}", &chash[..16]),
                     ];
                     for ms in &matched_slots {
                         cols.push(format!("연결슬롯: {}", ms));
@@ -826,8 +897,8 @@ impl KnowledgeGraph {
                         pillar,
                         status: "OK".to_string(),
                         authority_tier: upload_tier.to_string(),
-                        content_hash: chash,
-                        summary: format!("배치 수집 패키지 ({} · {})", upload_tier, rel_label),
+                        sha256: chash,
+                        summary: format!("배치 수집 패키지 (낱장 #{} · {} · {})", sheet_no, upload_tier, rel_label),
                         columns: cols,
                         quant_cmd: String::new(),
                         bad_prose: String::new(),
@@ -862,7 +933,7 @@ impl KnowledgeGraph {
                         .collect();
                     let trimmed = clean_id.trim_matches('_');
                     let suffix = if trimmed.is_empty() {
-                        fnv1a64_hex(stem)[..8].to_ascii_uppercase()
+                        sha256_str(stem)[..8].to_ascii_uppercase()
                     } else {
                         trimmed.to_string()
                     };
@@ -871,7 +942,14 @@ impl KnowledgeGraph {
                         continue;
                     }
                     let Ok(content) = fs::read_to_string(&path) else { continue };
-                    let chash = fnv1a64_hex(&content);
+                    let chash = sha256_str(&content);
+                    let sheet_no = self.sheets.len() + 1;
+                    self.sheets.push(SheetRecord {
+                        sheet_no,
+                        rel_path: rel_label.clone(),
+                        sha256: chash.clone(),
+                    });
+
                     let (matched_slots, matched_tables) =
                         match_references(&content, &slot_layers, &table_ids);
                     let first_line_cols: Vec<String> = content
@@ -896,8 +974,8 @@ impl KnowledgeGraph {
                         pillar,
                         status: "OK".to_string(),
                         authority_tier: upload_tier.to_string(),
-                        content_hash: chash,
-                        summary: format!("정량 CSV 자료 수집 ({})", rel_label),
+                        sha256: chash,
+                        summary: format!("정량 CSV 자료 수집 (낱장 #{} · {})", sheet_no, rel_label),
                         columns: first_line_cols,
                         quant_cmd: String::new(),
                         bad_prose: String::new(),
@@ -924,23 +1002,31 @@ impl KnowledgeGraph {
                     }
                 }
                 UploadKind::JsonlLedger => {
-                    // Only ingest JSONL ledgers in judge_lab / non-blueprint maps or explicit data dirs
                     if self.map_meta.map_role == "blueprint" && self.map_meta.strict_isolation {
                         continue;
                     }
                     let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("LEDGER");
-                    let hash_id = fnv1a64_hex(&rel_label)[..8].to_ascii_uppercase();
+                    let hash_id = sha256_str(&rel_label)[..8].to_ascii_uppercase();
                     let node_id = format!("JNL_{}", hash_id);
                     if self.nodes.iter().any(|n| n.id == node_id) {
                         continue;
                     }
-                    let Ok(content) = fs::read_to_string(&path) else { continue };
+                    let Ok(raw_b) = fs::read(&path) else { continue };
+                    let chash = sha256_bytes(&raw_b);
+                    let content = String::from_utf8_lossy(&raw_b);
                     let line_cnt = content.lines().filter(|l| !l.trim().is_empty()).count();
-                    let chash = fnv1a64_hex(&format!("{}:{}", line_cnt, stem));
+                    let sheet_no = self.sheets.len() + 1;
+                    self.sheets.push(SheetRecord {
+                        sheet_no,
+                        rel_path: rel_label.clone(),
+                        sha256: chash.clone(),
+                    });
+
                     let mut cols = vec![
+                        format!("낱장번호: #{}", sheet_no),
                         format!("상대경로: {}", rel_label),
                         format!("누적 레코드: {}건", line_cnt),
-                        "등급: EXPERIMENTAL (No Silent Veto)".to_string(),
+                        format!("sha256: {}", &chash[..16]),
                     ];
                     if let Some(first_line) = content.lines().find(|l| l.trim().starts_with('{')) {
                         if let Ok(JsonVal::Obj(map)) = parse_json(first_line) {
@@ -957,8 +1043,8 @@ impl KnowledgeGraph {
                         pillar: "DB".to_string(),
                         status: "OK".to_string(),
                         authority_tier: "EXPERIMENTAL".to_string(),
-                        content_hash: chash,
-                        summary: format!("정량 JSONL 장부 요약 ({}건 · 산문 원문 비적재 · {})", line_cnt, rel_label),
+                        sha256: chash,
+                        summary: format!("정량 JSONL 장부 요약 (낱장 #{} · {}건 · {})", sheet_no, line_cnt, rel_label),
                         columns: cols,
                         quant_cmd: String::new(),
                         bad_prose: String::new(),
@@ -975,17 +1061,24 @@ impl KnowledgeGraph {
                         continue;
                     }
                     let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("RUBRIC");
-                    let hash_id = fnv1a64_hex(&rel_label)[..8].to_ascii_uppercase();
+                    let hash_id = sha256_str(&rel_label)[..8].to_ascii_uppercase();
                     let node_id = format!("RUB_{}", hash_id);
                     if self.nodes.iter().any(|n| n.id == node_id) {
                         continue;
                     }
-                    let Ok(content) = fs::read_to_string(&path) else { continue };
-                    let chash = fnv1a64_hex(&content);
+                    let Ok(raw_b) = fs::read(&path) else { continue };
+                    let chash = sha256_bytes(&raw_b);
+                    let sheet_no = self.sheets.len() + 1;
+                    self.sheets.push(SheetRecord {
+                        sheet_no,
+                        rel_path: rel_label.clone(),
+                        sha256: chash.clone(),
+                    });
+
                     let cols = vec![
+                        format!("낱장번호: #{}", sheet_no),
                         format!("상대경로: {}", rel_label),
-                        "등급: EXPERIMENTAL (충돌 시 /grill-me 질문 필수)".to_string(),
-                        format!("해시: {}", chash),
+                        format!("sha256: {}", &chash[..16]),
                     ];
                     self.nodes.push(GraphNode {
                         id: node_id.clone(),
@@ -995,8 +1088,8 @@ impl KnowledgeGraph {
                         pillar: "PRD".to_string(),
                         status: "OK".to_string(),
                         authority_tier: "EXPERIMENTAL".to_string(),
-                        content_hash: chash,
-                        summary: format!("실험/검증 루브릭 원장 ({} · 무단 묵살 금지 적용)", rel_label),
+                        sha256: chash,
+                        summary: format!("루브릭 원장 (낱장 #{} · {})", sheet_no, rel_label),
                         columns: cols,
                         quant_cmd: String::new(),
                         bad_prose: String::new(),
@@ -1019,12 +1112,12 @@ impl KnowledgeGraph {
             .filter(|n| n.kind == "ingested_upload")
             .map(|n| {
                 format!(
-                    "{{\"id\":\"{}\",\"label\":\"{}\",\"layer\":{},\"authority_tier\":\"{}\",\"content_hash\":\"{}\",\"summary\":\"{}\"}}",
+                    "{{\"id\":\"{}\",\"label\":\"{}\",\"layer\":{},\"authority_tier\":\"{}\",\"sha256\":\"{}\",\"summary\":\"{}\"}}",
                     json_escape(&n.id),
                     json_escape(&n.label),
                     n.layer,
                     json_escape(&n.authority_tier),
-                    json_escape(&n.content_hash),
+                    json_escape(&n.sha256),
                     json_escape(&n.summary)
                 )
             })
@@ -1040,8 +1133,20 @@ impl KnowledgeGraph {
 
     pub fn from_compiled_graph_json(graph_json_str: &str) -> Result<Self, String> {
         let root = parse_json(graph_json_str)?;
+        let mut sheets = Vec::new();
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
+
+        if let Some(s_arr) = root.get("sheets").and_then(|v| v.as_arr()) {
+            for (idx, s) in s_arr.iter().enumerate() {
+                let sno = s.get_i64("sheet_no") as usize;
+                sheets.push(SheetRecord {
+                    sheet_no: if sno == 0 { idx + 1 } else { sno },
+                    rel_path: s.get_str("rel_path").to_string(),
+                    sha256: s.get_str("sha256").to_string(),
+                });
+            }
+        }
 
         if let Some(arr) = root.get("nodes").and_then(|v| v.as_arr()) {
             for n in arr {
@@ -1054,6 +1159,14 @@ impl KnowledgeGraph {
                     let t = n.get_str("authority_tier");
                     if t.is_empty() { "LOCKED_SPEC".to_string() } else { t.to_string() }
                 };
+                let sha = {
+                    let s = n.get_str("sha256");
+                    if !s.is_empty() {
+                        s.to_string()
+                    } else {
+                        sha256_str(&format!("{}:{}", n.get_str("id"), n.get_str("summary")))
+                    }
+                };
                 nodes.push(GraphNode {
                     id: n.get_str("id").to_string(),
                     kind: n.get_str("kind").to_string(),
@@ -1062,7 +1175,7 @@ impl KnowledgeGraph {
                     pillar: n.get_str("pillar").to_string(),
                     status: n.get_str("status").to_string(),
                     authority_tier: tier,
-                    content_hash: n.get_str("content_hash").to_string(),
+                    sha256: sha,
                     summary: n.get_str("summary").to_string(),
                     columns: cols,
                     quant_cmd: n.get_str("quant_cmd").to_string(),
@@ -1117,6 +1230,7 @@ impl KnowledgeGraph {
 
         Ok(Self {
             map_meta,
+            sheets,
             nodes,
             edges,
             promotion: PromotionStatus {
@@ -1151,7 +1265,7 @@ impl KnowledgeGraph {
             .map(|e| format!("{{\"from\":\"{}\",\"relation\":\"{}\"}}", json_escape(&e.source), json_escape(&e.relation)))
             .collect();
         Ok(format!(
-            "{{\"map_id\":\"{}\",\"map_role\":\"{}\",\"id\":\"{}\",\"kind\":\"{}\",\"label\":\"{}\",\"layer\":{},\"pillar\":\"{}\",\"status\":\"{}\",\"authority_tier\":\"{}\",\"no_silent_veto\":\"{}\",\"summary\":\"{}\",\"columns\":[{}],\"upstream\":[{}],\"blast_radius_count\":{},\"blast_radius\":[{}],\"quant_cmd\":\"{}\"}}",
+            "{{\"map_id\":\"{}\",\"map_role\":\"{}\",\"id\":\"{}\",\"kind\":\"{}\",\"label\":\"{}\",\"layer\":{},\"pillar\":\"{}\",\"status\":\"{}\",\"authority_tier\":\"{}\",\"sha256\":\"{}\",\"no_silent_veto\":\"{}\",\"summary\":\"{}\",\"columns\":[{}],\"upstream\":[{}],\"blast_radius_count\":{},\"blast_radius\":[{}],\"quant_cmd\":\"{}\"}}",
             json_escape(&self.map_meta.map_id),
             json_escape(&self.map_meta.map_role),
             json_escape(&n.id),
@@ -1161,6 +1275,7 @@ impl KnowledgeGraph {
             json_escape(&n.pillar),
             json_escape(&n.status),
             json_escape(&n.authority_tier),
+            json_escape(&n.sha256),
             json_escape(NO_SILENT_VETO_RULE),
             json_escape(&n.summary),
             cols.join(","),
@@ -1198,6 +1313,7 @@ impl KnowledgeGraph {
             ("PILLAR_ASSET", "리소스 경로·이펙트·AI 탈슬롭 후처리 파이프라인"),
             ("PILLAR_DB", "상용 79종 스키마·수식·외래키 단일 데이터 원장"),
         ] {
+            let n_sha = sha256_str(&format!("{}:{}", pid, pdesc));
             nodes.push(GraphNode {
                 id: pid.to_string(),
                 kind: "pillar".to_string(),
@@ -1206,7 +1322,7 @@ impl KnowledgeGraph {
                 pillar: pid.replace("PILLAR_", ""),
                 status: "GATE".to_string(),
                 authority_tier: base_tier.to_string(),
-                content_hash: String::new(),
+                sha256: n_sha,
                 summary: pdesc.to_string(),
                 columns: Vec::new(),
                 quant_cmd: String::new(),
@@ -1223,6 +1339,7 @@ impl KnowledgeGraph {
             (5, "L5_GATE", "5계층 [출시] 밸런스 · 27종 로그 · 레드팀 보안 · 스팀 고지 (QA)", "PRD"),
         ];
         for (lnum, lid, ltitle, lpil) in layers_meta {
+            let n_sha = sha256_str(&format!("{}:{}:{}", lid, lnum, ltitle));
             nodes.push(GraphNode {
                 id: lid.to_string(),
                 kind: "layer_gate".to_string(),
@@ -1231,7 +1348,7 @@ impl KnowledgeGraph {
                 pillar: lpil.to_string(),
                 status: "GATE".to_string(),
                 authority_tier: base_tier.to_string(),
-                content_hash: String::new(),
+                sha256: n_sha,
                 summary: format!("{}계층 선행 관문 (앞 계층 미확정 시 후행 그래픽 작업 경보)", lnum),
                 columns: Vec::new(),
                 quant_cmd: String::new(),
@@ -1259,6 +1376,7 @@ impl KnowledgeGraph {
                     .and_then(|v| v.as_arr())
                     .map(|arr| arr.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
                     .unwrap_or_default();
+                let n_sha = sha256_str(&format!("{}:{}:{}", tid, domain, cols.join(",")));
 
                 nodes.push(GraphNode {
                     id: tid.clone(),
@@ -1268,7 +1386,7 @@ impl KnowledgeGraph {
                     pillar: pillar.clone(),
                     status: "REFERENCE".to_string(),
                     authority_tier: base_tier.to_string(),
-                    content_hash: String::new(),
+                    sha256: n_sha,
                     summary: format!("{} (레퍼런스 약 {}행 · 추출 컬럼 {}개)", domain, rows_est, cols.len()),
                     columns: cols,
                     quant_cmd: String::new(),
@@ -1333,6 +1451,8 @@ impl KnowledgeGraph {
                         base_tier.to_string()
                     }
                 };
+                let qcmd = s.get_str("quant_ai_cmd").to_string();
+                let n_sha = sha256_str(&format!("{}:{}:{}:{}", sid, status, title, qcmd));
 
                 nodes.push(GraphNode {
                     id: sid.clone(),
@@ -1342,10 +1462,10 @@ impl KnowledgeGraph {
                     pillar: pillar.clone(),
                     status: status.clone(),
                     authority_tier: slot_tier,
-                    content_hash: String::new(),
+                    sha256: n_sha,
                     summary: format!("장 그룹: {} · 배정 회차: {}", ch_group, ep_range),
                     columns: must_fields,
-                    quant_cmd: s.get_str("quant_ai_cmd").to_string(),
+                    quant_cmd: qcmd,
                     bad_prose: s.get_str("bad_prose_cmd").to_string(),
                     ai_mistake: s.get_str("ai_common_mistake").to_string(),
                 });
@@ -1395,6 +1515,7 @@ impl KnowledgeGraph {
 
         Ok(Self {
             map_meta,
+            sheets: Vec::new(),
             nodes,
             edges,
             promotion,
@@ -1434,14 +1555,43 @@ impl KnowledgeGraph {
         Ok("FOUNDATION_GATE_OK".to_string())
     }
 
+    pub fn compute_graph_sha256(&self) -> String {
+        let mut acc = String::new();
+        for sh in &self.sheets {
+            acc.push_str(&format!("S:{}:{}:{}\n", sh.sheet_no, sh.rel_path, sh.sha256));
+        }
+        for n in &self.nodes {
+            acc.push_str(&format!("N:{}:{}\n", n.id, n.sha256));
+        }
+        for e in &self.edges {
+            acc.push_str(&format!("E:{}:{}:{}\n", e.source, e.target, e.relation));
+        }
+        sha256_str(&acc)
+    }
+
     pub fn to_cartea_json(&self) -> String {
+        let graph_sha256 = self.compute_graph_sha256();
+
+        let sheet_strs: Vec<String> = self
+            .sheets
+            .iter()
+            .map(|s| {
+                format!(
+                    "{{\"sheet_no\":{},\"rel_path\":\"{}\",\"sha256\":\"{}\"}}",
+                    s.sheet_no,
+                    json_escape(&s.rel_path),
+                    json_escape(&s.sha256)
+                )
+            })
+            .collect();
+
         let mut node_strs = Vec::with_capacity(self.nodes.len());
         for n in &self.nodes {
             let blast = self.blast_radius(&n.id);
             let cols_json: Vec<String> = n.columns.iter().map(|c| format!("\"{}\"", json_escape(c))).collect();
             let blast_json: Vec<String> = blast.iter().take(24).map(|b| format!("\"{}\"", json_escape(b))).collect();
             node_strs.push(format!(
-                "{{\"id\":\"{}\",\"kind\":\"{}\",\"label\":\"{}\",\"layer\":{},\"pillar\":\"{}\",\"status\":\"{}\",\"authority_tier\":\"{}\",\"content_hash\":\"{}\",\"summary\":\"{}\",\"columns\":[{}],\"quant_cmd\":\"{}\",\"bad_prose\":\"{}\",\"ai_mistake\":\"{}\",\"blast_radius\":[{}]}}",
+                "{{\"id\":\"{}\",\"kind\":\"{}\",\"label\":\"{}\",\"layer\":{},\"pillar\":\"{}\",\"status\":\"{}\",\"authority_tier\":\"{}\",\"sha256\":\"{}\",\"summary\":\"{}\",\"columns\":[{}],\"quant_cmd\":\"{}\",\"bad_prose\":\"{}\",\"ai_mistake\":\"{}\",\"blast_radius\":[{}]}}",
                 json_escape(&n.id),
                 json_escape(&n.kind),
                 json_escape(&n.label),
@@ -1449,7 +1599,7 @@ impl KnowledgeGraph {
                 json_escape(&n.pillar),
                 json_escape(&n.status),
                 json_escape(&n.authority_tier),
-                json_escape(&n.content_hash),
+                json_escape(&n.sha256),
                 json_escape(&n.summary),
                 cols_json.join(","),
                 json_escape(&n.quant_cmd),
@@ -1477,13 +1627,15 @@ impl KnowledgeGraph {
             .collect();
 
         format!(
-            "{{\n  \"generator\": \"cartea (Pure Rust stdlib rebuilt fork of MIT Graphify)\",\n  \"fork_lineage\": \"{}\",\n  \"map_id\": \"{}\",\n  \"map_role\": \"{}\",\n  \"map_title\": \"{}\",\n  \"no_silent_veto_rule\": \"{}\",\n  \"schema_version\": \"{}\",\n  \"stats\": {{\"nodes\": {}, \"edges\": {}, \"ok_slots\": {}, \"total_slots\": {}}},\n  \"promotion\": {{\"can_propose_chapter_v0_1_00\": {}, \"can_propose_book_v1_0_00\": {}, \"foundation_l1_l2_complete\": {}, \"ready_chapters\": [{}]}},\n  \"nodes\": [\n    {}\n  ],\n  \"edges\": [\n    {}\n  ]\n}}\n",
-            json_escape(CARTEA_FORK_LINEAGE),
+            "{{\n  \"generator\": \"{}\",\n  \"graph_sha256\": \"{}\",\n  \"map_id\": \"{}\",\n  \"map_role\": \"{}\",\n  \"map_title\": \"{}\",\n  \"no_silent_veto_rule\": \"{}\",\n  \"schema_version\": \"{}\",\n  \"stats\": {{\"sheets\": {}, \"nodes\": {}, \"edges\": {}, \"ok_slots\": {}, \"total_slots\": {}}},\n  \"promotion\": {{\"can_propose_chapter_v0_1_00\": {}, \"can_propose_book_v1_0_00\": {}, \"foundation_l1_l2_complete\": {}, \"ready_chapters\": [{}]}},\n  \"sheets\": [\n    {}\n  ],\n  \"nodes\": [\n    {}\n  ],\n  \"edges\": [\n    {}\n  ]\n}}\n",
+            json_escape(CARTEA_ENGINE_DESC),
+            json_escape(&graph_sha256),
             json_escape(&self.map_meta.map_id),
             json_escape(&self.map_meta.map_role),
             json_escape(&self.map_meta.map_title),
             json_escape(NO_SILENT_VETO_RULE),
             json_escape(&self.promotion.current_version),
+            self.sheets.len(),
             self.nodes.len(),
             self.edges.len(),
             self.promotion.ok_slots,
@@ -1492,6 +1644,7 @@ impl KnowledgeGraph {
             self.promotion.can_propose_book_v1_0_00,
             self.promotion.foundation_l1_l2_complete,
             ready_ch.join(","),
+            sheet_strs.join(",\n    "),
             node_strs.join(",\n    "),
             edge_strs.join(",\n    ")
         )
@@ -1512,12 +1665,16 @@ impl KnowledgeGraph {
             "# CARTEA_REPORT: [{}] {} (`{}`)\n\n",
             self.map_meta.map_id, self.map_meta.map_title, ver
         ));
-        out.push_str(&format!("- **생성 엔진**: `{}`\n", CARTEA_FORK_LINEAGE));
+        out.push_str(&format!("- **엔진**: `{}`\n", CARTEA_ENGINE_DESC));
+        out.push_str(&format!(
+            "- **지도 SHA-256 지문**: `{}` (원본 낱장 `{}`건)\n",
+            self.compute_graph_sha256(),
+            self.sheets.len()
+        ));
         out.push_str(&format!(
             "- **지도 역할 및 격리 정책**: `role = {}` · `strict_physical_isolation = {}`\n",
             self.map_meta.map_role, self.map_meta.strict_isolation
         ));
-        out.push_str("- **무단 묵살 금지 헌법(`No Silent Veto`)**: `OBSERVATION` 또는 `EXPERIMENTAL` 등급 노드가 상용 기준이나 작가님 기획과 충돌할 때 에이전트가 임의로 빼거나 숨기는 것을 금지하며, 반드시 `/grill-me`로 중학생도 이해하기 쉬운 찬반 이유를 들어 작가님께 먼저 여쭙습니다.\n");
         out.push_str(&format!(
             "- **그래프 규모**: 총 노드 `{}`개 / 결정론적 의존성 간선 `{}`개 (슬롯 `OK {} / {}`)\n\n",
             self.nodes.len(),
@@ -1527,8 +1684,8 @@ impl KnowledgeGraph {
         ));
 
         out.push_str("---\n\n## 1. 핵심 허브 테이블 폭발 반경(Blast Radius) 상위 노드\n\n");
-        out.push_str("| 코어 노드 ID | 계층 · 문서 | 등급 | 하위 영향 노드 수 | 대표 연결 대상 |\n");
-        out.push_str("| :--- | :---: | :---: | :---: | :--- |\n");
+        out.push_str("| 코어 노드 ID | 계층 · 문서 | 등급 | SHA-256 앞 12자 | 하위 영향 노드 수 | 대표 연결 대상 |\n");
+        out.push_str("| :--- | :---: | :---: | :---: | :---: | :--- |\n");
 
         let mut hubs: Vec<(&GraphNode, Vec<String>)> = self
             .nodes
@@ -1540,20 +1697,19 @@ impl KnowledgeGraph {
 
         for (node, br) in hubs.into_iter().take(12) {
             let preview: Vec<String> = br.iter().take(5).map(|s| format!("`{}`", s)).collect();
+            let short_sha = if node.sha256.len() >= 12 { &node.sha256[..12] } else { node.sha256.as_str() };
             out.push_str(&format!(
-                "| `{}` | L{} · `{}` | `{}` | `{}`개 | {} |\n",
+                "| `{}` | L{} · `{}` | `{}` | `{}` | `{}`개 | {} |\n",
                 node.id,
                 node.layer,
                 node.pillar,
                 node.authority_tier,
+                short_sha,
                 br.len(),
                 if preview.is_empty() { "-".to_string() } else { preview.join(", ") }
             ));
         }
 
-        out.push_str("\n---\n\n## 2. AI 에이전트 탐색 및 무단 묵살 금지 규칙\n\n");
-        out.push_str("1. 게임 개발 세션(`/program-maker`)은 반드시 `role = blueprint` 본지도만 읽으며, `judge_lab` 등 타 실험 지도를 섞어 읽지 않습니다.\n");
-        out.push_str("2. `OBSERVATION`(강의 관찰) 및 `EXPERIMENTAL`(실험 심사표) 노드가 상충할 때는 절대 에이전트가 혼자 기각하지 않고 작가님께 쉬운 말로 추천 이유와 제외 이유를 나란히 보고합니다.\n");
         out
     }
 
@@ -1593,7 +1749,6 @@ r##"<!DOCTYPE html>
     --warn: #C83E37;
     --warn-soft: #F9ECEB;
     --stage: #19191B;
-    --stage-card: #232326;
     --stage-line: #323236;
     --font-sans: "Pretendard Variable", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", "Consolas", monospace;
@@ -1624,10 +1779,6 @@ r##"<!DOCTYPE html>
   }}
   .state-pill.building {{ background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }}
   .state-pill.done {{ background: var(--accent); border-color: var(--accent); color: #FDFBF7; }}
-  .src-inp {{
-    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-    padding: 7px 12px; border-radius: 6px; font-family: var(--font-mono); font-size: 12.5px; min-width: 280px;
-  }}
   .act-btn {{
     appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
     font-family: var(--font-sans); font-size: 13px; font-weight: 500; padding: 8px 14px;
@@ -1678,8 +1829,8 @@ r##"<!DOCTYPE html>
 <body>
 <header class="topbar">
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-    <span class="badge">Cartea Studio v0.1.0 · Pure Rust Fork of Graphify (MIT)</span>
-    <span class="badge amber">{map_badge} · No Silent Veto</span>
+    <span class="badge">Cartea Studio v0.2.0 · Independent Pure Rust (stdlib)</span>
+    <span class="badge amber">{map_badge} · SHA-256 Verified</span>
     <strong style="font-size:15px">{map_title} ({title_ver})</strong>
   </div>
   <div class="num" style="font-family:var(--font-mono);font-size:12px;color:var(--sub)" id="topStats"></div>
@@ -1689,14 +1840,11 @@ r##"<!DOCTYPE html>
   <div class="studio-card">
     <div class="studio-row">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span class="state-pill" id="buildStateBadge">대기 중 · 격리 지도 로드됨</span>
-        <span style="font-size:13px;color:var(--sub)">N개 물리 격리 카트리지 지도 · 충돌 시 무단 묵살 금지(/grill-me 질문 필수)</span>
+        <span class="state-pill" id="buildStateBadge">대기 중 · 단일 허용 뿌리 잠금됨</span>
+        <span style="font-size:13px;color:var(--sub)">Host/Origin 고정 · 외부 경로 파라미터 차단 · 낱장별 SHA-256 지문 검증</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <input type="text" class="src-inp" id="sourceRelInput" placeholder="외부 소스 상대경로 (생략 시 앵커 격리 경로 사용)">
-        <button type="button" class="act-btn primary" id="runBuildBtn">지도 구축 실행 (자동 스캔 · 저장)</button>
-        <button type="button" class="act-btn" id="localPickBtn">로컬 폴더 선택 스캔</button>
-        <input type="file" id="localFolderInput" webkitdirectory multiple style="display:none">
+        <button type="button" class="act-btn primary" id="runBuildBtn">지도 구축 실행 (허용 뿌리 내 재검증 · 저장)</button>
       </div>
     </div>
 
@@ -1707,9 +1855,9 @@ r##"<!DOCTYPE html>
       </div>
       <div class="bar-track"><div class="bar-fill" id="buildBarFill"></div></div>
       <div class="stage-grid" id="stageGrid">
-        <div class="stage-step" data-step="1">1. cartea.anchor 물리 격리 경계 확인</div>
+        <div class="stage-step" data-step="1">1. 허용 뿌리 · 물리 격리 경계 확인</div>
         <div class="stage-step" data-step="2">2. 기준 스키마 · 정량 슬롯 로드</div>
-        <div class="stage-step" data-step="3">3. 미반영 자료 수집 · 신호등 등급 부여</div>
+        <div class="stage-step" data-step="3">3. 낱장 SHA-256 지문 · 등급 부여</div>
         <div class="stage-step" data-step="4">4. 폭발 반경 · 선행 관문 연산</div>
         <div class="stage-step" data-step="5">5. .Old 백업 및 격리 지도 저장</div>
       </div>
@@ -1743,13 +1891,13 @@ r##"<!DOCTYPE html>
 
   <aside class="panel" id="inspectorPanel">
     <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:600" id="inspKind">CARTEA NODE INSPECTOR</div>
-    <div class="inspector-title" id="inspTitle">노드를 클릭하면 등급과 폭발 반경을 표시합니다</div>
+    <div class="inspector-title" id="inspTitle">노드를 클릭하면 SHA-256 지문과 폭발 반경을 표시합니다</div>
     <div style="font-size:13px;color:var(--sub)" id="inspSummary">좌측 지도에서 테이블, 슬롯, 또는 배치 수집 노드를 클릭해 보세요.</div>
 
     <div>
       <div class="kv-row"><span>소속 기초 계층</span><strong class="num" id="inspLayer">-</strong></div>
-      <div class="kv-row"><span>담당 기준문서</span><strong class="num" id="inspPillar">-</strong></div>
       <div class="kv-row"><span>무단 묵살 금지 등급</span><strong class="num" id="inspTier">-</strong></div>
+      <div class="kv-row"><span>노드 SHA-256 지문</span><strong class="num" id="inspSha" style="font-family:var(--font-mono);font-size:11.5px">-</strong></div>
       <div class="kv-row"><span>하위 폭발 반경 노드 수</span><strong class="num" id="inspBlastCount">0개</strong></div>
     </div>
 
@@ -1810,8 +1958,9 @@ function rebuildLayout(gData) {{
     }});
   }});
 
+  const gsha = (GRAPH.graph_sha256 || "").slice(0, 12);
   document.getElementById("topStats").textContent =
-    `노드 ${{GRAPH.stats.nodes}}개 (수집 반영 ${{uploadCount}}개) · 간선 ${{GRAPH.stats.edges}}개 · 슬롯 OK ${{GRAPH.stats.ok_slots}}/${{GRAPH.stats.total_slots}}`;
+    `노드 ${{GRAPH.stats.nodes}}개 (낱장 ${{GRAPH.stats.sheets || 0}}개 · 수집 ${{uploadCount}}개) · 간선 ${{GRAPH.stats.edges}}개 · 지문 ${{gsha}}`;
 }}
 
 function isVisible(n) {{
@@ -1902,8 +2051,8 @@ function selectNode(id) {{
   document.getElementById("inspTitle").textContent = n.label;
   document.getElementById("inspSummary").textContent = n.summary;
   document.getElementById("inspLayer").textContent = n.layer === 0 ? "헌법 기준문서" : `${{n.layer}}계층`;
-  document.getElementById("inspPillar").textContent = n.pillar;
   document.getElementById("inspTier").textContent = `${{n.authority_tier || "LOCKED_SPEC"}} (${{n.status}})`;
+  document.getElementById("inspSha").textContent = (n.sha256 || "-").slice(0, 16);
   document.getElementById("inspBlastCount").textContent = `${{n.blast_radius ? n.blast_radius.length : 0}}개`;
 
   const colsEl = document.getElementById("inspCols");
@@ -1973,20 +2122,18 @@ function setBuildProgressUI(pct, stageIdx, stageLabel, isComplete) {{
 
 async function triggerGuiMapBuild() {{
   const btn = document.getElementById("runBuildBtn");
-  const srcVal = document.getElementById("sourceRelInput").value.trim();
   const summaryEl = document.getElementById("buildSavedSummary");
   btn.disabled = true;
 
   try {{
-    setBuildProgressUI(18, 1, "[1/5] cartea.anchor.json 물리 격리 경계 확인 중...", false);
-    await sleep(140);
+    setBuildProgressUI(18, 1, "[1/5] 허용 뿌리 및 물리 격리 경계 확인 중...", false);
+    await sleep(120);
     setBuildProgressUI(38, 2, "[2/5] 기준 스키마 및 정량 슬롯 파싱 중...", false);
-    await sleep(140);
-    setBuildProgressUI(62, 3, "[3/5] 미반영 자료 수집 및 신호등 등급(No Silent Veto) 부여 중...", false);
+    await sleep(120);
+    setBuildProgressUI(62, 3, "[3/5] 낱장 SHA-256 지문 및 신호등 등급 연산 중...", false);
 
     if (STUDIO_API_TOKEN && window.location.protocol.startsWith("http")) {{
-      const q = srcVal ? ("?source=" + encodeURIComponent(srcVal)) : "";
-      const res = await fetch("/api/v1/build" + q, {{
+      const res = await fetch("/api/v1/build", {{
         method: "POST",
         headers: {{ "X-Cartea-Token": STUDIO_API_TOKEN }}
       }});
@@ -1995,22 +2142,21 @@ async function triggerGuiMapBuild() {{
         throw new Error(payload.error || ("HTTP " + res.status));
       }}
       setBuildProgressUI(86, 4, "[4/5] 폭발 반경 및 선행 관문 연산 중...", false);
-      await sleep(140);
+      await sleep(120);
       rebuildLayout(payload.graph);
       const firstUpload = GRAPH.nodes.find((n) => n.kind === "ingested_upload");
       selectNode(firstUpload ? firstUpload.id : selectedId);
-      setBuildProgressUI(100, 5, "[5/5] 구축 완료: 격리 지도 데이터 저장됨", true);
+      setBuildProgressUI(100, 5, "[5/5] 구축 완료: SHA-256 지문 및 격리 지도 저장됨", true);
       summaryEl.textContent =
-        `[구축 완료] 총 노드 ${{payload.graph.stats.nodes}}개 · 간선 ${{payload.graph.stats.edges}}개 · 수집 반영 ${{payload.ingested_count}}건 | 저장됨: ./graph.latest.json, ./_builtin_sources/ingested_uploads.json, ./index.latest.html`;
+        `[구축 완료] 총 노드 ${{payload.graph.stats.nodes}}개 · 낱장 ${{payload.graph.stats.sheets}}개 · 지문 ${{(payload.graph.graph_sha256 || "").slice(0, 16)}}`;
     }} else {{
-      setBuildProgressUI(86, 4, "[4/5] 내장 지식그래프 폭발 반경 재검증 중...", false);
-      await sleep(160);
+      setBuildProgressUI(86, 4, "[4/5] 내장 지식그래프 지문 및 폭발 반경 재검증 중...", false);
+      await sleep(140);
       rebuildLayout(GRAPH);
       drawGraph();
-      setBuildProgressUI(100, 5, "[5/5] 구축 완료 (오프라인 열람 모드 · 디스크 자동 저장은 _Cartea_run.bat 실행)", true);
-      const upCnt = GRAPH.nodes.filter((n) => n.kind === "ingested_upload").length;
+      setBuildProgressUI(100, 5, "[5/5] 구축 완료 (오프라인 열람 모드 · 디스크 저장은 _Cartea_run.bat 실행)", true);
       summaryEl.textContent =
-        `[구축 완료] 현재 내장 노드 ${{GRAPH.stats.nodes}}개 · 간선 ${{GRAPH.stats.edges}}개 · 수집 반영 ${{upCnt}}건 검증됨. 디스크 자동 저장은 폴더 내 '_Cartea_run.bat'를 실행하세요.`;
+        `[구축 완료] 현재 내장 노드 ${{GRAPH.stats.nodes}}개 · 지문 ${{(GRAPH.graph_sha256 || "").slice(0, 16)}}`;
     }}
   }} catch (err) {{
     const badge = document.getElementById("buildStateBadge");
@@ -2025,51 +2171,6 @@ async function triggerGuiMapBuild() {{
 }}
 
 document.getElementById("runBuildBtn").addEventListener("click", triggerGuiMapBuild);
-document.getElementById("localPickBtn").addEventListener("click", () => {{
-  document.getElementById("localFolderInput").click();
-}});
-
-document.getElementById("localFolderInput").addEventListener("change", async (e) => {{
-  const files = Array.from(e.target.files || []).filter((f) => /\.(md|csv|json|jsonl)$/i.test(f.name));
-  if (!files.length) return;
-  setBuildProgressUI(25, 2, `[로컬 스캔] 선택된 폴더 내 문서 ${{files.length}}개 분석 중...`, false);
-  await sleep(140);
-  let added = 0;
-  for (const f of files.slice(0, 25)) {{
-    const cleanId = "UPL_" + f.name.replace(/[^a-zA-Z0-9]/g, "_").toUpperCase().slice(0, 18);
-    if (nodeMap.has(cleanId)) continue;
-    const txt = await f.text();
-    const matchedSlots = [];
-    for (let i = 1; i <= 25; i++) {{
-      const sid = "S" + String(i).padStart(2, "0");
-      if (txt.includes(sid)) matchedSlots.push(sid);
-    }}
-    GRAPH.nodes.push({{
-      id: cleanId,
-      kind: "ingested_upload",
-      label: "[로컬스캔] " + f.name,
-      layer: 2,
-      pillar: "DB",
-      status: "OK",
-      authority_tier: "OBSERVATION",
-      content_hash: "",
-      summary: "브라우저 폴더 선택 스캔 반영 (" + (f.webkitRelativePath || f.name) + ")",
-      columns: ["파일명: " + f.name, ...matchedSlots.map((s) => "연결슬롯: " + s)],
-      quant_cmd: "",
-      bad_prose: "",
-      ai_mistake: "",
-      blast_radius: []
-    }});
-    GRAPH.edges.push({{ source: "L2_GATE", target: cleanId, relation: "LAYER_CONTAINS" }});
-    matchedSlots.forEach((s) => GRAPH.edges.push({{ source: s, target: cleanId, relation: "IMPLEMENTED_BY_UPLOAD" }}));
-    added += 1;
-  }}
-  GRAPH.stats.nodes = GRAPH.nodes.length;
-  GRAPH.stats.edges = GRAPH.edges.length;
-  rebuildLayout(GRAPH);
-  drawGraph();
-  setBuildProgressUI(100, 5, `[로컬 스캔 완료] 신규 파일 ${{added}}건 반영됨`, true);
-}});
 
 document.querySelectorAll(".filter-btn").forEach((b) => {{
   b.addEventListener("click", () => {{

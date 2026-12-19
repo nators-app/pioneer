@@ -57,7 +57,7 @@ DB 스키마와 권한 경계가 먼저 고정되어야 Rust 컴파일 타임 �
 
 ## 4. 게임 기획·제작 세션 시 `Cartea` (`/Cartea`) 컨텍스트 지도 결합 및 전자책·타 도메인 격리 규칙
 
-별도 세션에서 게임을 본격적으로 기획·제작할 때는 **`/program-maker` + `/Cartea`(MIT `Graphify`의 순정 Rust 재구축 포크 컨텍스트 지도)** 두 축으로 운영한다. 작업 폴더나 인접 상대경로(`..`, `..\catagorism`, `..\_01_Cartea_종합지도` 등)에 `cartea.anchor.json`(또는 구형 `graphify.anchor.json`)이 탐지되면 아래 3원칙을 강제 집행한다.
+별도 세션에서 게임을 본격적으로 기획·제작할 때는 **`/program-maker` + `/Cartea`(순정 Rust(`stdlib`) 독립 지식지도 엔진(Graphify MIT 구조 착안))** 두 축으로 운영한다. 작업 폴더나 인접 상대경로(`..`, `..\catagorism`, `..\_01_Cartea_종합지도` 등)에 `cartea.anchor.json`(또는 구형 `graphify.anchor.json`)이 탐지되면 아래 3원칙을 강제 집행한다.
 
 1. **인간용 전자책 및 타 도메인 실험 지도 열람 금지 (`Cartea blueprint` 본지도 단독 참조)**:
    - `/youtube-book`으로 만든 강의 원고·인터랙티브 HTML·합본 전자책(`_04_강의연재`, `_장편성`, `_단행본`)은 **작가님 열람용 인간 교재**이므로 에이전트가 읽지 않는다.

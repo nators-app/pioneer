@@ -1,8 +1,8 @@
 {
   "anchor_type": "cartea-map-root",
-  "fork_lineage": "Cartea v0.1.0 (Pure Rust stdlib rebuilt fork of MIT Graphify - do NOT uninstall or replace with upstream Python graphify)",
+  "engine_description": "Cartea v0.2.0: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.",
   "do_not_replace_with_python_graphify": true,
-  "protocol_version": "V.0.1.00",
+  "protocol_version": "V.0.2.00",
   "map_id": "map-01-game-blueprint",
   "map_role": "blueprint",
   "map_title": "Game Construction Blueprint Map",

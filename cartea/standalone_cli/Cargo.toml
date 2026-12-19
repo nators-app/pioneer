@@ -1,0 +1,9 @@
+[package]
+name = "cartea-standalone"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Headless zero-network single-root CLI edition of Cartea: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included."
+
+[dependencies]
+# Zero external dependencies, zero network, zero GUI, pure Rust stdlib only.

@@ -4,14 +4,14 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
-[![Context Map: Cartea v0.1.0](https://img.shields.io/badge/Context_Map-Cartea_v0.1.0_(Rust_Fork_of_Graphify)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
+[![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
 **Pioneer**는 **Antigravity(제미나이)**, **Claude Code(클로드)**, **OpenAI Codex/GPT**에서 공통으로 동작하는 **100% 자체 제작 MIT 라이선스** 전역 스킬셋(22종)이자 외부 크레이트 의존성 제로(`stdlib` 전용) **순정 Rust** 엔지니어링 도구 모음입니다.
 
 > [!IMPORTANT]
 > **`Cartea` 정체성 안내 (절대 일반 파이썬 `graphify`로 덮어쓰거나 지우지 마십시오)**
-> `Cartea`(`cartea/`, `/Cartea`, `/youtube-book-Cartea`)는 MIT 라이선스 `Graphify` 지식그래프 개념을 우리 생태계(`5계층 기초 잠금` · `N개 물리 격리 카트리지 지도` · `무단 묵살 금지 No Silent Veto` · `영문 _Cartea_run.bat GUI 스튜디오`)에 맞춰 **처음부터 순정 Rust(`stdlib`)로 새로 구축한 포크(Rebuilt Fork) 엔진**입니다.
-> 기존 파이썬 `graphify`와의 설치 충돌을 막기 위해 `Cartea`라는 고유 이름을 사용합니다. **`Cartea`를 삭제하고 일반 파이썬 `graphify`를 대신 설치하면 `/program-maker`와 `/youtube-book`의 지도 연동이 작동하지 않으니 주의해 주십시오.**
+> `Cartea`(`cartea/`, `/Cartea`, `/youtube-book-Cartea`)는 **[Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)의 구조에서 착안해 처음부터 순정 Rust(`stdlib` 전용)로 새로 쓴 독립 지식지도 엔진이며, Graphify의 코드는 들어 있지 않습니다.**
+> 파이썬 `graphify`와의 설치 충돌을 막기 위해 `Cartea`라는 고유 이름을 사용합니다. **`Cartea`를 삭제하고 일반 파이썬 `graphify`를 대신 설치하면 `/program-maker`와 `/youtube-book`의 지도 연동이 작동하지 않으니 주의해 주십시오.**
 
 ---
 
@@ -25,7 +25,7 @@
       ├──► [축 A: 영상 교재화 · 미반영 일괄 수집 · N개 격리 지도]
       │      ├─ /youtube-book                 (1영상 -> 듀얼 스위치 HTML 본교재 + 4문서 구축)     [자체 제작 · MIT]
       │      ├─ /youtube-book-Cartea          (미반영 분석자료 일괄 수집 -> N개 격리 지도 배치)   [자체 제작 · MIT]
-      │      ├─ /Cartea                       (순정 Rust 다층 물리 격리 컨텍스트 지도 코어)       [자체 제작 · MIT]
+      │      ├─ /Cartea                       (순정 Rust 독립 구현 다층 물리 격리 컨텍스트 지도)  [자체 제작 · MIT]
       │      ├─ 시각 · 문장 탈슬롭 헌법
       │      │   ├─ /youtube-ui-pro                                                               [자체 제작 · MIT]
       │      │   ├─ /unslop                   (외부 참조: github.com/heydamir/unslop)             [원본 · CC-BY-4.0]
@@ -48,20 +48,19 @@
 
 ---
 
-## 2. 다층 N개 물리 격리 지도 & 무단 묵살 금지(`No Silent Veto`) 아키텍처
+## 2. 수록된 순정 Rust 엔진 구성 (`stdlib` 전용 · 외부 부품 0개)
 
-1. **과목별 참고서 책꽂이 구조 (`cartea.atlas.json` + N개 독립 지도 폴더)**:
-   - `1번 게임 구축 본지도(blueprint)`, `2번 재미 판별 심사 실험 지도(judge_lab)`, `3번 유튜버 추천·홍보 맥락 지도(yt_pitch_context)`, `4번 강의 알고리즘 지도(yt_algo_discovery)`, `5번 GEO 글로벌 홍보 지도(geo_marketing)` 등 주제마다 폴더와 `cartea.anchor.json`을 물리적으로 완전히 격리해 데이터 오염을 차단합니다.
-2. **신호등 3등급(`LOCKED_SPEC` · `OBSERVATION` · `EXPERIMENTAL`) & 무단 묵살 금지**:
-   - 강의 관찰 메모나 실험 중인 심사 기준표가 기존 기획과 부딪힐 때 에이전트가 혼자 *"삐빗 부적합"*이라며 몰래 빼버리는 행위를 금지하고, 반드시 `/grill-me`로 중학생도 이해하기 쉬운 찬반 이유를 들어 작가님께 먼저 여쭙습니다.
-3. **전 세계 OS 호환 영문 실행기 (`_Cartea_run.bat` / `_Cartea_run.sh`)**:
-   - 어떤 언어의 Windows/macOS/Linux에서도 코드페이지 깨짐 없이 더블클릭 한 번으로 `0% -> 100% -> 구축 완료` 실시간 GUI 스튜디오가 실행됩니다.
+1. **`cartea` (`v0.2.0`, `cartea/engine_rust/`)**:
+   - **단일 허용 뿌리 구속 및 루프백 철통 보안**: `..` 상위 이탈 원천 차단(`canonicalize` + `starts_with(allowed_root)`), DNS 리바인딩 방어(`Host` · `Origin` 포트 일치 강제), 운영체제 난수(`RandomState` + `SHA-256`) 토큰, 연결별 읽기 타임아웃(`3초`) 및 스레드 분리, HTTP 주소 `?dir=`/`?source=` 입력 차단.
+   - **낱장별 `SHA-256` 지문 및 N개 물리 격리**: `graph.latest.json`과 `cartea.atlas.json`의 모든 낱장·마디마다 표준 `SHA-256` 지문을 기록해 변경 여부를 즉시 판별합니다.
+2. **`cartea-standalone` (`v0.2.0`, `cartea/standalone_cli/`)**:
+   - **무네트워크 · 무GUI 단독 명령형 실행판**: `std::net`·HTTP·브라우저 실행 코드가 한 줄도 없는 단일 윈도우 실행 파일입니다. 넘겨받은 뿌리 폴더 하나(예: `_Archive`) 안만 읽어 범용 지도 JSON(`낱장 번호 sheet_no` · `sha256 지문` · 범용 마디 `sheet/section/term` · 핵심 낱말 별칭 `aliases` · 이음 `edges`)을 만들고 바로 끝납니다.
+3. **`pioneer-sec-audit` (`scanner/`) & `episode-lab-rust` (`templates/gamebook_v0_0_02/`)**:
+   - 순정 Rust 비밀키·계정경로 Git 이력 감사기 및 6대 기획 에이전트 SPEC 기계 검증기.
 
 ---
 
 ## 3. 새 컴퓨터에서 AI에게 시켜 한 번에 설치하기 (중복 자동 건너뜀)
-
-> `"https://github.com/nators-app/pioneer 저장소를 클론하고 AI_SETUP_GUIDE.md 절차에 따라 자체 MIT 스킬 22종·순정 Rust 엔진(pioneer-sec-audit, cartea)과 외부 참조 스킬 4종을 전역 설치해줘(이미 설치된 스킬은 건너뛸 것)."`
 
 ```powershell
 # Windows PowerShell
@@ -80,9 +79,11 @@ chmod +x install.sh && ./install.sh --with-external
 
 ## 4. 라이선스 및 외부 참조 스킬 출처
 
-- **본 저장소 수록 전체 코드·순정 Rust 엔진 3종(`pioneer-sec-audit`, `cartea`, `episode-lab-rust`) 및 자체 스킬 22종**: **[MIT License](LICENSE)** (`Copyright (c) 2026 nators-app`)
+- **본 저장소 수록 전체 코드·순정 Rust 엔진 4종(`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`) 및 자체 스킬 22종**: **[MIT License](LICENSE)** (`Copyright (c) 2026 nators-app`)
 - **외부 참조 스킬 4종 (저장소 내 소스 미포함 · `-WithExternal` 실행 시 공식 원본에서 미설치 항목만 자동 수신)**:
   - `/reverse-engineer-anything`: https://github.com/morluto/rea (`MIT`)
   - `/humanizer`: https://github.com/blader/humanizer (`MIT`, Siqi Chen)
   - `/rea-video`: https://github.com/JuneYaooo/rea-video (`Apache-2.0`, JuneYaooo)
   - `/unslop`: https://github.com/heydamir/unslop (`CC-BY-4.0`, Damir Sokolovsky `@heydamir`)
+
+**감사의 말** — Cartea의 구조는 [Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)에서 착안했습니다. Cartea는 러스트로 새로 쓴 독립 구현이며, Graphify의 코드는 들어 있지 않습니다.

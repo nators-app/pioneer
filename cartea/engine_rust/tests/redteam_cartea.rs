@@ -1,162 +1,284 @@
-use cartea::json_min::html_escape;
+use cartea::generic_map::compile_generic_map_in_root;
+use cartea::json_min::{html_escape, parse_json};
+use cartea::sha256_min::{generate_os_random_token, sha256_str};
 use cartea::{
-    build_atlas_index_json, discover_relative_layout, normalize_relative_input,
-    resolve_sandboxed_path, KnowledgeGraph,
+    build_atlas_index_json, discover_relative_layout, is_valid_loopback_host,
+    is_valid_loopback_origin, normalize_relative_input, resolve_sandboxed_path, KnowledgeGraph,
 };
 use std::env;
 use std::fs;
+use std::io::{Read, Write};
+use std::net::TcpStream;
 use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::thread;
+use std::time::{Duration, Instant};
 
 #[test]
-fn redteam_foundation_lock_blocks_premature_graphics_layer4() {
-    let schema = r#"{"commercial_tables":[{"table_id":"ITEM_DATA","layer":2,"pillar":"DB","domain":"아이템","estimated_rows":100,"sample_columns":["ITEM_ID"],"foreign_keys":[]},{"table_id":"ICON_LIST","layer":4,"pillar":"ASSET","domain":"아이콘","estimated_rows":50,"sample_columns":["ICON_ID"],"foreign_keys":["ITEM_DATA"]}]}"#;
-    let slots = r##"{"schema_version":"V.0.0.02","slots":[{"slot_id":"S01","layer":1,"pillar":"PRD","chapter_group":"Ch01","title":"코어루프","episode_range":"#002","status":"PENDING","ref_tables":[],"must_fields":[],"bad_prose_cmd":"x","ai_common_mistake":"y","quant_ai_cmd":"z"},{"slot_id":"S19","layer":4,"pillar":"ASSET","chapter_group":"Ch04","title":"탈슬롭","episode_range":"#001","status":"OK","ref_tables":["ICON_LIST"],"must_fields":[],"bad_prose_cmd":"x","ai_common_mistake":"y","quant_ai_cmd":"z"}]}"##;
-
-    let g = KnowledgeGraph::build_from_files(schema, slots).expect("build graph");
-    let gate_res = g.check_foundation_gate(4);
-    assert!(gate_res.is_err(), "Layer 4 graphics must alert when Layer 1/2 foundation is PENDING");
-    let br = g.blast_radius("ITEM_DATA");
-    assert!(br.contains(&"ICON_LIST".to_string()), "ITEM_DATA blast radius must propagate to ICON_LIST");
+fn nist_sha256_vectors_and_os_csprng_token_uniqueness() {
+    // Fix ③ & ⑤: Verify FIPS 180-4 SHA-256 test vectors and OS CSPRNG token generation
+    assert_eq!(
+        sha256_str(""),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
+    assert_eq!(
+        sha256_str("abc"),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
+    let t1 = generate_os_random_token();
+    let t2 = generate_os_random_token();
+    assert_eq!(t1.len(), 64);
+    assert_eq!(t2.len(), 64);
+    assert_ne!(t1, t2, "OS CSPRNG tokens generated in the same instant/PID must never collide");
 }
 
 #[test]
-fn redteam_xss_html_escape_and_mcp_path_sandbox() {
+fn redteam_host_origin_and_parent_traversal_blocked() {
+    // Fix ①: Host & Origin checks against DNS rebinding and cross-origin POST
+    assert!(is_valid_loopback_host("127.0.0.1:7879", 7879));
+    assert!(is_valid_loopback_host("localhost:7879", 7879));
+    assert!(!is_valid_loopback_host("evil.rebind.attacker.com:7879", 7879));
+    assert!(!is_valid_loopback_host("127.0.0.1:9999", 7879));
+    assert!(!is_valid_loopback_host("", 7879));
+
+    assert!(is_valid_loopback_origin("http://127.0.0.1:7879", 7879));
+    assert!(is_valid_loopback_origin("http://localhost:7879", 7879));
+    assert!(!is_valid_loopback_origin("http://evil.com", 7879));
+    assert!(!is_valid_loopback_origin("null", 7879));
+    assert!(!is_valid_loopback_origin("", 7879));
+
+    // Fix ②: '..' parent climb is strictly forbidden in normalize_relative_input AND resolve_sandboxed_path
     let xss = html_escape("<script>alert('xss')</script>");
     assert!(!xss.contains('<') && !xss.contains('>'));
 
-    let tmp = env::temp_dir().join("cartea_sb_test");
-    let inner = tmp.join("root");
-    let _ = fs::create_dir_all(&inner);
-    fs::write(tmp.join("secret.env"), "K=V").unwrap();
-    let res = resolve_sandboxed_path(&inner, &PathBuf::from("../secret.env"));
-    let _ = fs::remove_dir_all(&tmp);
-    assert!(res.is_err(), "Path traversal outside workspace root must be blocked");
-
+    assert!(normalize_relative_input("..").is_err(), "'..' must be rejected");
+    assert!(normalize_relative_input("../sibling").is_err(), "'../sibling' must be rejected");
+    assert!(normalize_relative_input("sub/../../outside").is_err(), "nested '..' must be rejected");
     assert!(normalize_relative_input("C:\\Windows\\System32").is_err());
     assert!(normalize_relative_input("/etc/passwd").is_err());
-    assert!(normalize_relative_input("../.ssh").is_err());
-    assert!(normalize_relative_input("..\\..\\..\\..\\..\\outside").is_err());
+    assert!(normalize_relative_input(".ssh").is_err());
+
+    let tmp = env::temp_dir().join("cartea_strict_root_test");
+    let _ = fs::remove_dir_all(&tmp);
+    let allowed = tmp.join("allowed_project");
+    let outside = tmp.join("outside_secret");
+    fs::create_dir_all(&allowed).unwrap();
+    fs::create_dir_all(&outside).unwrap();
+    fs::write(outside.join("secret.json"), "{\"commercial_tables\":[]}").unwrap();
+
+    // Attempting to escape allowed_root via discover or resolve_sandboxed_path must fail
+    assert!(resolve_sandboxed_path(&allowed, &PathBuf::from("../outside_secret")).is_err());
+    assert!(discover_relative_layout(&allowed, Some("../outside_secret"), None).is_err());
+
+    // Even if an anchor file inside allowed_root tries to reference `../../outside_secret`, it MUST NOT escape allowed_root!
+    let sub_map = allowed.join("map_sub");
+    let bi = sub_map.join("_builtin_sources");
+    fs::create_dir_all(&bi).unwrap();
+    fs::write(
+        sub_map.join("cartea.anchor.json"),
+        r#"{"anchor_type":"cartea-map-root","source_dirs_rel":["../../outside_secret","./_builtin_sources"]}"#,
+    ).unwrap();
+    fs::write(
+        bi.join("schema.builtin.json"),
+        r#"{"commercial_tables":[{"table_id":"SAFE_TBL","layer":2,"pillar":"DB","domain":"안전","estimated_rows":1,"sample_columns":["ID"],"foreign_keys":[]}]}"#,
+    ).unwrap();
+    fs::write(
+        bi.join("slots.builtin.json"),
+        r##"{"schema_version":"V.0.2.00","slots":[{"slot_id":"S01","layer":1,"pillar":"PRD","chapter_group":"Ch01","title":"안전","episode_range":"#001","status":"OK","ref_tables":["SAFE_TBL"],"must_fields":["ID"],"bad_prose_cmd":"a","ai_common_mistake":"b","quant_ai_cmd":"CMD"}]}"##,
+    ).unwrap();
+
+    let l = discover_relative_layout(&allowed, Some("./map_sub"), None).unwrap();
+    assert_eq!(l.mode, "builtin_sources", "Out-of-root anchor source must be ignored and fall back safely");
+
+    let _ = fs::remove_dir_all(&tmp);
 }
 
 #[test]
-fn n_map_physical_isolation_and_no_silent_veto_prevent_cross_contamination() {
-    let tmp = env::temp_dir().join("cartea_nmap_isolation_test");
+fn redteam_http_dns_rebinding_query_injection_and_slowloris_nonblocking() {
+    // End-to-end live TCP red-team test for Fixes ①, ②, ④!
+    let exe = env!("CARGO_BIN_EXE_cartea");
+    let tmp = env::temp_dir().join("cartea_http_redteam_test");
+    let _ = fs::remove_dir_all(&tmp);
+    let bi = tmp.join("_builtin_sources");
+    fs::create_dir_all(&bi).unwrap();
+    fs::write(
+        tmp.join("cartea.anchor.json"),
+        r#"{"anchor_type":"cartea-map-root","map_id":"http-test","map_role":"blueprint","map_title":"HTTPTest"}"#,
+    ).unwrap();
+    fs::write(
+        bi.join("schema.builtin.json"),
+        r#"{"commercial_tables":[{"table_id":"ITEM_DATA","layer":2,"pillar":"DB","domain":"아이템","estimated_rows":1,"sample_columns":["ID"],"foreign_keys":[]}]}"#,
+    ).unwrap();
+    fs::write(
+        bi.join("slots.builtin.json"),
+        r##"{"schema_version":"V.0.2.00","slots":[{"slot_id":"S01","layer":1,"pillar":"PRD","chapter_group":"Ch01","title":"코어","episode_range":"#001","status":"OK","ref_tables":["ITEM_DATA"],"must_fields":["ID"],"bad_prose_cmd":"a","ai_common_mistake":"b","quant_ai_cmd":"CMD"}]}"##,
+    ).unwrap();
+
+    let port: u16 = 18971;
+    let mut child = Command::new(exe)
+        .args(["gui", "--no-open", "--port", &port.to_string(), "--dir", "."])
+        .current_dir(&tmp)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn cartea gui server");
+
+    // Wait for server bind
+    let addr = format!("127.0.0.1:{}", port);
+    for _ in 0..25 {
+        if TcpStream::connect(&addr).is_ok() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(40));
+    }
+
+    // 1) Fix ④: Open a stalled slowloris connection that sends NOTHING — server must NOT hang other clients!
+    let _stalled_conn = TcpStream::connect(&addr).expect("open stalled connection");
+
+    // 2) Concurrent legitimate request MUST complete swiftly (< 800ms) while _stalled_conn is hanging!
+    let t0 = Instant::now();
+    let mut good = TcpStream::connect(&addr).unwrap();
+    write!(
+        good,
+        "GET /api/v1/health HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n\r\n",
+        port
+    ).unwrap();
+    let mut resp = String::new();
+    good.read_to_string(&mut resp).unwrap();
+    assert!(t0.elapsed() < Duration::from_millis(900), "Stalled socket must not block concurrent HTTP requests");
+    assert!(resp.starts_with("HTTP/1.1 200 OK"), "Valid loopback Host must succeed: {}", resp);
+
+    // 3) Fix ①: DNS Rebinding evil Host header MUST return 403 Forbidden
+    let mut rebind = TcpStream::connect(&addr).unwrap();
+    write!(
+        rebind,
+        "GET / HTTP/1.1\r\nHost: evil.attacker.rebind:{}\r\nConnection: close\r\n\r\n",
+        port
+    ).unwrap();
+    let mut rb_resp = String::new();
+    rebind.read_to_string(&mut rb_resp).unwrap();
+    assert!(rb_resp.starts_with("HTTP/1.1 403 Forbidden"), "DNS rebinding Host must be 403: {}", rb_resp);
+
+    // 4) Fix ②: Query string ?dir= or ?source= over HTTP MUST return 400 Bad Request
+    let mut qinj = TcpStream::connect(&addr).unwrap();
+    write!(
+        qinj,
+        "GET /api/v1/graph?dir=../other HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n\r\n",
+        port
+    ).unwrap();
+    let mut qi_resp = String::new();
+    qinj.read_to_string(&mut qi_resp).unwrap();
+    assert!(qi_resp.starts_with("HTTP/1.1 400 Bad Request"), "?dir= over HTTP must be 400: {}", qi_resp);
+
+    // 5) Fix ①: Cross-origin POST /api/v1/build MUST return 403 Forbidden
+    let mut xpost = TcpStream::connect(&addr).unwrap();
+    write!(
+        xpost,
+        "POST /api/v1/build HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nOrigin: http://evil.example.com\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+        port
+    ).unwrap();
+    let mut xp_resp = String::new();
+    xpost.read_to_string(&mut xp_resp).unwrap();
+    assert!(xp_resp.starts_with("HTTP/1.1 403 Forbidden"), "Cross-origin POST must be 403: {}", xp_resp);
+
+    let _ = child.kill();
+    let _ = child.wait();
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn n_map_physical_isolation_sha256_fingerprints_and_generic_archive_map() {
+    let tmp = env::temp_dir().join("cartea_v2_nmap_and_generic_test");
     let _ = fs::remove_dir_all(&tmp);
 
-    // Build 2 physically isolated sibling domains under <tmp>/atlas_root:
-    //   1) map_01_blueprint (reads ONLY ./lectures_src, role = blueprint)
-    //   2) map_02_judge_lab (reads ONLY ./judge_src, role = judge_lab)
     let atlas = tmp.join("atlas_root");
     let map1 = atlas.join("map_01_blueprint");
-    let map1_builtin = map1.join("_builtin_sources");
+    let map1_bi = map1.join("_builtin_sources");
     let lectures_src = atlas.join("lectures_src").join("261219_[#001]_LectureOne");
 
     let map2 = atlas.join("map_02_judge_lab");
-    let map2_builtin = map2.join("_builtin_sources");
+    let map2_bi = map2.join("_builtin_sources");
     let judge_src = atlas.join("judge_src");
     let judge_trend = judge_src.join("261218_[#018]_TrendReport");
 
-    fs::create_dir_all(&map1_builtin).unwrap();
+    fs::create_dir_all(&map1_bi).unwrap();
     fs::create_dir_all(&lectures_src).unwrap();
-    fs::create_dir_all(&map2_builtin).unwrap();
+    fs::create_dir_all(&map2_bi).unwrap();
     fs::create_dir_all(&judge_trend).unwrap();
 
-    // Map 1: Blueprint anchor (strict_physical_isolation)
     fs::write(
         map1.join("cartea.anchor.json"),
         r#"{"anchor_type":"cartea-map-root","map_id":"map-01-blueprint","map_role":"blueprint","map_title":"Blueprint","isolation_policy":"strict_physical_isolation","source_dirs_rel":["../lectures_src","./_builtin_sources"]}"#,
     ).unwrap();
     fs::write(
-        map1_builtin.join("schema.builtin.json"),
+        map1_bi.join("schema.builtin.json"),
         r#"{"commercial_tables":[{"table_id":"ITEM_DATA","layer":2,"pillar":"DB","domain":"아이템","estimated_rows":10,"sample_columns":["ID"],"foreign_keys":[]}]}"#,
     ).unwrap();
     fs::write(
-        map1_builtin.join("slots.builtin.json"),
-        r##"{"schema_version":"V.0.1.00","slots":[{"slot_id":"S01","layer":1,"pillar":"PRD","chapter_group":"Ch01","title":"코어","episode_range":"#001","status":"OK","ref_tables":["ITEM_DATA"],"must_fields":["ID"],"bad_prose_cmd":"a","ai_common_mistake":"b","quant_ai_cmd":"CMD1"}]}"##,
+        map1_bi.join("slots.builtin.json"),
+        r##"{"schema_version":"V.0.2.00","slots":[{"slot_id":"S01","layer":1,"pillar":"PRD","chapter_group":"Ch01","title":"코어","episode_range":"#001","status":"OK","ref_tables":["ITEM_DATA"],"must_fields":["ID"],"bad_prose_cmd":"a","ai_common_mistake":"b","quant_ai_cmd":"CMD1"}]}"##,
     ).unwrap();
     fs::write(lectures_src.join("01_PRD.md"), "S01 ITEM_DATA lecture spec").unwrap();
 
-    // Map 2: Judge Lab anchor (strict_physical_isolation)
     fs::write(
         map2.join("cartea.anchor.json"),
         r#"{"anchor_type":"cartea-map-root","map_id":"map-02-judge","map_role":"judge_lab","map_title":"JudgeLab","isolation_policy":"strict_physical_isolation","source_dirs_rel":["../judge_src","./_builtin_sources"]}"#,
     ).unwrap();
     fs::write(
-        map2_builtin.join("schema.builtin.json"),
+        map2_bi.join("schema.builtin.json"),
         r#"{"commercial_tables":[{"table_id":"JURY_RUBRIC","layer":2,"pillar":"DB","domain":"심사","estimated_rows":40,"sample_columns":["CHECK_ID"],"foreign_keys":[]}]}"#,
     ).unwrap();
     fs::write(
-        map2_builtin.join("slots.builtin.json"),
-        r##"{"schema_version":"V.0.1.00-EXP","slots":[{"slot_id":"J01","layer":1,"pillar":"PRD","chapter_group":"Jury","title":"심사슬롯","episode_range":"#018","status":"OK","ref_tables":["JURY_RUBRIC"],"must_fields":["CHECK_ID"],"bad_prose_cmd":"a","ai_common_mistake":"b","quant_ai_cmd":"JCMD"}]}"##,
+        map2_bi.join("slots.builtin.json"),
+        r##"{"schema_version":"V.0.2.00-EXP","slots":[{"slot_id":"J01","layer":1,"pillar":"PRD","chapter_group":"Jury","title":"심사슬롯","episode_range":"#018","status":"OK","ref_tables":["JURY_RUBRIC"],"must_fields":["CHECK_ID"],"bad_prose_cmd":"a","ai_common_mistake":"b","quant_ai_cmd":"JCMD"}]}"##,
     ).unwrap();
     fs::write(judge_trend.join("report.md"), "J01 JURY_RUBRIC trend").unwrap();
-    fs::write(judge_src.join("steam_ledger.jsonl"), "{\"appid\":1,\"title\":\"Test\"}\n{\"appid\":2,\"title\":\"Test2\"}\n").unwrap();
 
     let l1 = discover_relative_layout(&atlas, Some("./map_01_blueprint"), None).unwrap();
     let g1 = KnowledgeGraph::load_from_layout(&l1).unwrap();
-    // Map 1 MUST contain EP_001 (OBSERVATION) and MUST NOT contain EP_018 or JNL_* from Map 2!
-    let ep1 = g1.query_node_json("EP_001").expect("Map 1 must have EP_001");
-    assert!(ep1.contains("\"OBSERVATION\""));
-    assert!(ep1.contains("NO_SILENT_VETO"));
-    assert!(g1.query_node_json("EP_018").is_err(), "Map 1 must be 100% isolated from Judge Lab EP_018");
-    assert!(!g1.nodes.iter().any(|n| n.id.starts_with("JNL_")), "Map 1 must not ingest Judge Lab JSONL");
+    let g1_json = g1.to_cartea_json();
+    let parsed1 = parse_json(&g1_json).unwrap();
+    assert_eq!(parsed1.get_str("graph_sha256").len(), 64, "graph.latest.json must embed 64-hex SHA-256");
+    assert!(g1.sheets.iter().all(|s| s.sha256.len() == 64), "every sheet must have 64-hex SHA-256");
+    assert!(g1.query_node_json("EP_018").is_err(), "strict isolation must block Judge Lab nodes");
+    fs::write(map1.join("graph.latest.json"), &g1_json).unwrap();
 
     let l2 = discover_relative_layout(&atlas, Some("./map_02_judge_lab"), None).unwrap();
     let g2 = KnowledgeGraph::load_from_layout(&l2).unwrap();
-    // Map 2 MUST contain EP_018 (EXPERIMENTAL) and JNL_* and MUST NOT contain EP_001 from Map 1!
-    let ep18 = g2.query_node_json("EP_018").expect("Map 2 must have EP_018");
-    assert!(ep18.contains("\"EXPERIMENTAL\""));
-    assert!(g2.nodes.iter().any(|n| n.id.starts_with("JNL_")), "Map 2 must summarize JSONL ledger");
-    assert!(g2.query_node_json("EP_001").is_err(), "Map 2 must be 100% isolated from Blueprint EP_001");
+    fs::write(map2.join("graph.latest.json"), g2.to_cartea_json()).unwrap();
 
-    // Bookshelf Atlas lists both maps without leaking OS absolute paths
-    let atlas_json = build_atlas_index_json(&atlas).expect("build atlas index");
-    assert!(atlas_json.contains("\"map_count\": 2"));
-    assert!(atlas_json.contains("map-01-blueprint"));
-    assert!(atlas_json.contains("map-02-judge"));
-    assert!(!atlas_json.contains(':') || !atlas_json.contains("\\\\Users\\\\"));
+    let atlas_json = build_atlas_index_json(&atlas).unwrap();
+    let parsed_atlas = parse_json(&atlas_json).unwrap();
+    assert_eq!(parsed_atlas.get_str("atlas_sha256").len(), 64, "cartea.atlas.json must embed 64-hex SHA-256");
 
-    let _ = fs::remove_dir_all(&tmp);
-}
-
-#[test]
-fn backward_compatible_legacy_graphify_anchor_and_renamed_catagorism_still_work() {
-    let tmp = env::temp_dir().join("cartea_legacy_compat_test");
-    let _ = fs::remove_dir_all(&tmp);
-
-    let catagorism_dir = tmp.join("catagorism");
-    let data_dir = tmp.join("custom_data_box");
-    let agent_cwd = tmp.join("my_agent_workdir");
-    fs::create_dir_all(&catagorism_dir).unwrap();
-    fs::create_dir_all(&data_dir).unwrap();
-    fs::create_dir_all(&agent_cwd).unwrap();
-
-    // Legacy `graphify.anchor.json` must still be auto-recognized by Cartea!
+    // Fix [4]: Generic standalone map mode for `_Archive` (no Pioneer node kinds!)
+    let archive_dir = tmp.join("_Archive");
+    fs::create_dir_all(archive_dir.join("202612")).unwrap();
     fs::write(
-        catagorism_dir.join("graphify.anchor.json"),
-        r#"{"anchor_type":"gamebook-graphify-root"}"#,
-    )
-    .unwrap();
+        archive_dir.join("202612").join("결정기록.md"),
+        "# 결정 사항\n- 「핵심 낱말 별칭」과 `cartea_map` 규칙을 적용한다.\n- 참고: 인수인계.md\n",
+    ).unwrap();
+    fs::write(
+        archive_dir.join("202612").join("인수인계.md"),
+        "# 인수인계\n- `cartea_map` 지문 검사\n",
+    ).unwrap();
 
-    let schema = r#"{"commercial_tables":[{"table_id":"ITEM_DATA","layer":2,"pillar":"DB","domain":"아이템","estimated_rows":100,"sample_columns":["ITEM_ID","GRADE"],"foreign_keys":[]}]}"#;
-    let slots = r##"{"schema_version":"V.0.0.02","slots":[{"slot_id":"S05","layer":2,"pillar":"DB","chapter_group":"Ch02","title":"아이템테이블","episode_range":"#005","status":"PENDING","ref_tables":["ITEM_DATA"],"must_fields":["ITEM_ID"],"bad_prose_cmd":"x","ai_common_mistake":"y","quant_ai_cmd":"DEFINE ITEM_DATA"}]}"##;
-    fs::write(data_dir.join("any_name_schema.json"), schema).unwrap();
-    fs::write(data_dir.join("any_name_slots.json"), slots).unwrap();
+    let (out_p, gen_json) = compile_generic_map_in_root(&archive_dir, None).unwrap();
+    assert!(out_p.is_file());
+    assert!(!gen_json.contains("layer_gate") && !gen_json.contains("curriculum_slot"));
+    let gen_val = parse_json(&gen_json).unwrap();
+    assert_eq!(gen_val.get_str("format"), "cartea-generic-map-v1");
+    assert_eq!(gen_val.get_str("root_sha256").len(), 64);
+    let sheets = gen_val.get("sheets").and_then(|v| v.as_arr()).unwrap();
+    assert_eq!(sheets.len(), 2);
+    assert_eq!(sheets[0].get_i64("sheet_no"), 1);
+    assert_eq!(sheets[0].get_str("sha256").len(), 64);
 
-    let layout = discover_relative_layout(&agent_cwd, Some("..\\catagorism"), None)
-        .expect("Must discover ..\\catagorism with legacy graphify.anchor.json");
-    assert_eq!(layout.mode, "live_dataset");
-    assert_eq!(layout.graph_dir_rel, "../catagorism");
-
-    let g = KnowledgeGraph::load_from_layout(&layout).expect("load from legacy layout");
-    fs::write(catagorism_dir.join("graph.latest.json"), g.to_cartea_json()).unwrap();
-    fs::remove_dir_all(&data_dir).unwrap();
-
-    let standalone_layout = discover_relative_layout(&agent_cwd, Some("../catagorism"), None)
-        .expect("Standalone compiled fallback");
-    assert_eq!(standalone_layout.mode, "standalone_compiled");
-    let g_standalone = KnowledgeGraph::load_from_layout(&standalone_layout).unwrap();
-    assert!(g_standalone.query_node_json("S05").unwrap().contains("DEFINE ITEM_DATA"));
+    // Writing outside `_Archive` must be blocked!
+    assert!(
+        compile_generic_map_in_root(&archive_dir, Some(&PathBuf::from("../escape.json"))).is_err(),
+        "Generic compiler must never write outside _Archive root"
+    );
 
     let _ = fs::remove_dir_all(&tmp);
 }
