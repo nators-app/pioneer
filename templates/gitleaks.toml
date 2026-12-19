@@ -1,0 +1,10 @@
+# Stage 1 & Stage 8 Git History Secret Leak Rules (gitleaks compatible)
+title = "Pioneer 9-Stage Security Gitleaks Policy"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "os-user-directory-leak"
+description = "Blocks hardcoded OS user account paths in source or docs"
+regex = '''(?i)(c:\\users\\[a-z0-9._-]{2,}|/users/[a-z0-9._-]{2,}|/home/[a-z0-9._-]{2,})'''

@@ -1,0 +1,21 @@
+# Pioneer Stage-1 Mandatory Security Ignore
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+*.pem
+*.key
+*.p12
+*.pfx
+*.map
+_secret/
+_Old/
+_Trash/
+target/
+scanner/target/
+.DS_Store
+Thumbs.db

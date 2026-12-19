@@ -1,0 +1,28 @@
+name: Pioneer 9-Stage Pure Rust Security Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  rust-redteam-and-secret-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Stage 1-7 Pure Rust Red-Team Tests
+        working-directory: scanner
+        run: cargo test --verbose
+
+      - name: Build & Run pioneer-sec-audit across full repo and git history
+        run: |
+          cargo build --release --manifest-path scanner/Cargo.toml
+          ./scanner/target/release/pioneer-sec-audit scan . --git-history
