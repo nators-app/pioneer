@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pioneer &amp; Cartea 라이브 시연 허브 (Interactive Demo)</title>
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --card: #FDFBF7;
+    --step: #EFECE4;
+    --ink: #1F1B16;
+    --sub: #5E554A;
+    --muted: #84796B;
+    --line: #DDD6CA;
+    --accent: #1E7A56;
+    --accent-soft: #E7F2ED;
+    --amber: #B76E14;
+    --amber-soft: #FBF3E4;
+    --font-sans: "Pretendard Variable", "Pretendard", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge.amber {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 6px;
+    transition: border-color 0.15s ease;
+  }
+  .nav-btn:hover { border-color: var(--ink); }
+  .nav-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FDFBF7;
+    font-weight: 600;
+  }
+  .wrap {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 22px 24px 36px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: 21px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .hero p {
+    font-size: 14px;
+    color: var(--sub);
+  }
+  .meta-box {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--sub);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .meta-row strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  .tab-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .tab-card {
+    appearance: none;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .tab-card:hover { border-color: var(--ink); }
+  .tab-card.active {
+    border: 2px solid var(--accent);
+    background: #F4FAF7;
+  }
+  .tab-kicker {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .tab-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .tab-desc {
+    font-size: 12.5px;
+    color: var(--sub);
+    line-height: 1.45;
+  }
+  .stage-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .stage-head {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--step);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .stage-label {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .demo-frame {
+    width: 100%;
+    height: 820px;
+    border: 0;
+    display: block;
+    background: var(--bg);
+  }
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; }
+    .tab-strip { grid-template-columns: 1fr; }
+    .demo-frame { height: 700px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-row">
+    <span class="badge">Pioneer · MIT Open Source</span>
+    <span class="badge amber">Cartea v0.2.0 · Pure Rust (stdlib)</span>
+    <strong style="font-size:15px;">바이브코딩 지식 지도 &amp; 9단계 보안 개발 라이브 시연</strong>
+  </div>
+  <nav class="nav-links">
+    <a class="nav-btn" href="https://github.com/nators-app/pioneer/blob/main/PRD.md" target="_blank" rel="noopener">PRD.md</a>
+    <a class="nav-btn" href="https://github.com/nators-app/pioneer/blob/main/retrospective.md" target="_blank" rel="noopener">회고록 (retrospective.md)</a>
+    <a class="nav-btn" href="https://github.com/nators-app/pioneer/blob/main/README.ko.md" target="_blank" rel="noopener">한국어 README</a>
+    <a class="nav-btn primary" href="https://github.com/nators-app/pioneer" target="_blank" rel="noopener">GitHub 저장소 열기</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Pioneer(배) · Cartea(지식 지도 본체) · 32종 스킬(크루) 웹 체험판</h1>
+      <p>별도 설치 없이 브라우저에서 바로 조작해 볼 수 있는 시연 페이지입니다. 아래 3개의 카드를 눌러 AI용 지식 지도 탐색기(Cartea Studio), 기초 선행 5계층 OX 개발 체크리스트, 화면 전환 스위치가 달린 인터랙티브 교재를 직접 클릭해 보세요.</p>
+    </div>
+    <div class="meta-box">
+      <div class="meta-row"><span>핵심 엔진</span><strong>Rust stdlib 전용 (외부 라이브러리 0개)</strong></div>
+      <div class="meta-row"><span>내장 지식 지도 규모</span><strong>114 노드 · 288 연결 · SHA-256 해시 검증</strong></div>
+      <div class="meta-row"><span>수록 크루 스킬</span><strong>자체 제작 32종 (게임·영상·음악·보안) + 외부 4종</strong></div>
+      <div class="meta-row"><span>지원 AI 코딩 도구</span><strong>Antigravity(Gemini) · Claude Code · Codex</strong></div>
+    </div>
+  </section>
+
+  <section class="tab-strip" role="tablist" aria-label="시연 화면 선택">
+    <button type="button" class="tab-card active" data-src="./cartea-studio.html" data-title="시연 1 · Cartea Studio v0.2.0 지식 지도 탐색기 (114 노드 · 288 연결)">
+      <div class="tab-kicker">DEMO 01 · CARTEA STUDIO v0.2.0</div>
+      <div class="tab-title">지식 지도 탐색 및 영향 범위 추적</div>
+      <div class="tab-desc">점(노드)을 클릭해 연결된 하위 테이블과 SHA-256 해시값을 확인하고, [지도 구축 실행] 버튼으로 5단계(0%~100%) 검증 과정을 체험합니다.</div>
+    </button>
+    <button type="button" class="tab-card" data-src="./ox-checklist.html" data-title="시연 2 · 5계층 기초 선행 OX 개발 진척도 보드 (25 슬롯)">
+      <div class="tab-kicker">DEMO 02 · FOUNDATION-FIRST OX BOARD</div>
+      <div class="tab-title">5계층 기초 선행 OX 개발 진척도 보드</div>
+      <div class="tab-desc">비개발자가 데이터 설계 전에 그래픽부터 만들다 실패하지 않도록 1~5계층 선행 상태를 O/X로 점검하고 정량 AI 명령어를 복사합니다.</div>
+    </button>
+    <button type="button" class="tab-card" data-src="./dual-switch-book.html" data-title="시연 3 · /youtube-book 듀얼 스위치 인터랙티브 교재">
+      <div class="tab-kicker">DEMO 03 · DUAL-SWITCH INTERACTIVE BOOK</div>
+      <div class="tab-title">[원본 영상 / 나노바나나] 스위치 본교재</div>
+      <div class="tab-desc">우측 상단 스위치(또는 키보드 V)로 원본 영상 분석과 재구축 일러스트를 전환하고, 4레이어 점등 시뮬레이터를 조작합니다.</div>
+    </button>
+  </section>
+
+  <section class="stage-card">
+    <div class="stage-head">
+      <span class="stage-label" id="activeStageLabel">시연 1 · Cartea Studio v0.2.0 지식 지도 탐색기 (114 노드 · 288 연결)</span>
+      <a class="nav-btn" id="openFullBtn" href="./cartea-studio.html" target="_blank" rel="noopener">새 탭에서 전체 화면으로 열기</a>
+    </div>
+    <iframe class="demo-frame" id="demoFrame" src="./cartea-studio.html" title="Pioneer Cartea Live Demo"></iframe>
+  </section>
+</main>
+
+<script>
+  const cards = document.querySelectorAll(".tab-card");
+  const frame = document.getElementById("demoFrame");
+  const label = document.getElementById("activeStageLabel");
+  const fullBtn = document.getElementById("openFullBtn");
+
+  cards.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      cards.forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      const src = btn.getAttribute("data-src");
+      const title = btn.getAttribute("data-title");
+      frame.setAttribute("src", src);
+      label.textContent = title;
+      fullBtn.setAttribute("href", src);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>게임 구축 기초선행 OX 진척도 보드 (V.0.0.01)</title>
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --surface: #FDFBF7;
+    --surface-alt: #EFEAE0;
+    --ink: #1F1B16;
+    --sub: #5E554A;
+    --line: #DDD6CA;
+    --accent: #1E7A56;
+    --accent-soft: #E5F0EB;
+    --warn: #C83E37;
+    --warn-soft: #F9E9E8;
+    --mono: "JetBrains Mono", "Consolas", monospace;
+    --sans: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.65;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3, h4, strong, th { font-weight: 600; font-style: normal; }
+  code, pre { font-family: var(--mono); font-size: 12.5px; }
+  .layout {
+    display: grid;
+    grid-template-columns: 264px 1fr;
+    min-height: 100vh;
+  }
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 24px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand-kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .brand-title {
+    font-size: 17px;
+    line-height: 1.35;
+    margin: 0 0 16px 0;
+  }
+  .stat-box {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--surface-alt);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+  .bar-fill.ai-bar {
+    background: #5E554A;
+  }
+  .nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+  }
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .nav-btn:hover { background: var(--surface-alt); }
+  .nav-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FDFBF7;
+  }
+  .btn-warn {
+    background: var(--warn-soft);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .main {
+    padding: 32px 40px 64px 40px;
+    max-width: 1060px;
+  }
+  .top-header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .top-header h1 {
+    margin: 4px 0 8px 0;
+    font-size: 24px;
+  }
+  .top-sub {
+    margin: 0;
+    color: var(--sub);
+    font-size: 14px;
+  }
+  .project-input {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    min-width: 240px;
+  }
+  .alert-banner {
+    display: none;
+    border: 1px solid var(--warn);
+    border-left: 4px solid var(--warn);
+    background: var(--warn-soft);
+    padding: 16px 20px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+  .alert-banner.visible { display: block; }
+  .alert-title {
+    color: var(--warn);
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 6px 0;
+  }
+  .alert-body {
+    margin: 0 0 10px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .layer-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .layer-pill {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 12px;
+    border-radius: 4px;
+  }
+  .layer-pill.locked {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .layer-pill-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--sub);
+  }
+  .layer-pill-pct {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    margin: 4px 0;
+  }
+  .slot-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .slot-card.user-done {
+    border-left: 4px solid var(--accent);
+  }
+  .slot-card.foundation-violation {
+    border-color: var(--warn);
+    border-left: 4px solid var(--warn);
+  }
+  .slot-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .badge-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--sub);
+  }
+  .badge-pillar {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .slot-title {
+    margin: 0 0 8px 0;
+    font-size: 16.5px;
+  }
+  .meta-tables {
+    font-size: 12.5px;
+    color: var(--sub);
+    margin-bottom: 12px;
+  }
+  .eval-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ox-group {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .ox-label {
+    font-size: 11.5px;
+    padding: 6px 10px;
+    color: var(--sub);
+    border-right: 1px solid var(--line);
+  }
+  .ox-toggle {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--sub);
+  }
+  .ox-toggle.active-o {
+    background: var(--accent);
+    color: #FDFBF7;
+  }
+  .ox-toggle.active-x {
+    background: var(--surface-alt);
+    color: var(--ink);
+  }
+  .note-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .note-input {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 3px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+  }
+  .cmd-drawer {
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    display: none;
+  }
+  .cmd-drawer.open { display: block; }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .cmp-box {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .cmp-box.bad {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .cmp-box.good {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cmp-head {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    background: var(--ink);
+    color: #FDFBF7;
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    display: none;
+  }
+  .toast.show { display: block; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    .layer-grid { grid-template-columns: repeat(2, 1fr); }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .sidebar, .tool-stack { display: none; }
+    .layout { display: block; }
+    .cmd-drawer { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand-kicker">FOUNDATION-FIRST OX</div>
+    <h2 class="brand-title">AI + 유저 이중평가<br>게임 구축 진척도 보드</h2>
+    <div class="stat-box">
+      <div class="stat-row"><span>유저 확정 진척도 (O)</span><strong id="userPctText">0% (0/25)</strong></div>
+      <div class="bar-track"><div class="bar-fill" id="userBar"></div></div>
+      <div class="stat-row"><span>AI 자체평가 (O)</span><span id="aiPctText">0% (0/25)</span></div>
+      <div class="bar-track"><div class="bar-fill ai-bar" id="aiBar"></div></div>
+    </div>
+    <ul class="nav-list" id="layerNav">
+      <li><button class="nav-btn active" data-filter="ALL"><span>전체 5계층 (25슬롯)</span><span id="cntALL">25</span></button></li>
+      <li><button class="nav-btn" data-filter="1"><span>1계층 뼈대 (PRD)</span><span id="cnt1">0/4</span></button></li>
+      <li><button class="nav-btn" data-filter="2"><span>2계층 두뇌 (DB)</span><span id="cnt2">0/7</span></button></li>
+      <li><button class="nav-btn" data-filter="3"><span>3계층 규칙 (GDD)</span><span id="cnt3">0/5</span></button></li>
+      <li><button class="nav-btn" data-filter="4"><span>4계층 외피 (ASSET)</span><span id="cnt4">0/5</span></button></li>
+      <li><button class="nav-btn" data-filter="5"><span>5계층 출시 (QA/보안)</span><span id="cnt5">0/4</span></button></li>
+    </ul>
+    <div class="tool-stack">
+      <button class="btn btn-primary" id="exportBtn">현재 OX 상태 JSON 내보내기</button>
+      <label class="btn" style="text-align:center;">
+        JSON 상태 불러오기
+        <input type="file" id="importInput" accept=".json" style="display:none;">
+      </label>
+      <button class="btn" id="expandAllBtn">전체 AI 개발 명령어 펼치기</button>
+      <button class="btn btn-warn" id="resetBtn">초기 상태로 되돌리기</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top-header">
+      <div>
+        <div class="brand-kicker">PRD · GDD · ASSET · DB (V.0.0.01)</div>
+        <h1>기초 선행형 게임 개발 OX 체크리스트</h1>
+        <p class="top-sub">1·2계층(코어루프와 상용 DB 테이블)을 유저 O로 먼저 잠근 뒤 3계층 로직과 4계층 그래픽으로 진입해 에셋 전량 폐기를 막습니다.</p>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--sub);display:block;margin-bottom:4px;">대상 프로젝트 식별명</label>
+        <input type="text" id="projectNameInput" class="project-input" value="신규_AI게임_프로젝트_초기원장">
+      </div>
+    </header>
+
+    <section class="alert-banner" id="foundationAlert" role="alert">
+      <div class="alert-title">[FOUNDATION_LOCK_ALERT] 기초(1·2계층) 미확정 상태에서 그래픽(4계층) 선행 감지</div>
+      <p class="alert-body" id="foundationAlertBody"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-warn" id="jumpFoundationBtn">미확정 1·2계층 필수 DB 슬롯 보기</button>
+      </div>
+    </section>
+
+    <section class="layer-grid" id="layerSummaryGrid"></section>
+    <section id="slotListContainer"></section>
+  </main>
+</div>
+<div class="toast" id="toastMsg"></div>
+
+<script>
+const INITIAL_STATE = {"schema_version": "V.0.0.01", "project_name": "신규_AI게임_프로젝트_초기원장", "foundation_lock_rule": "1계층(S01~S04)과 2계층(S05~S11) 항목의 user_ox가 모두 O가 되기 전에 4계층(S17~S21 그래픽·외피) 항목을 O로 전환하거나 착수하면 FOUNDATION_LOCK_ALERT를 발령한다.", "items": [{"slot_id": "S01", "layer": 1, "layer_title": "1계층 [뼈대] 코어루프 · 해금 · 스코프 (PRD)", "pillar": "PRD", "chapter_group": "Ch01_코어루프와스코프", "title": "단·중·장기 코어루프 및 플레이 타임 수식 확정", "curriculum_ref_status": "PENDING", "ref_tables": ["MODE_OPEN_CONDITION", "MODE_OPEN_LEVEL"], "must_fields": ["1회 세션 길이(초)", "핵심 행동->보상->성장 순환 고리", "In-Scope / Out-of-Scope 차단표"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "중독성 있고 재밌는 로그라이크 던전 게임 기획서 써줘", "ai_common_mistake": "추상적 미사여구만 3페이지 나열하고 재화 획득량·소모처·세션 종료 조건 숫자를 하나도 정하지 않아 코딩 단계에서 루프가 끊김", "quant_ai_cmd": "단기 루프(1회 15분 던전 진입->전투->마석 획득->귀환)와 중기 루프(거점 시설 해금 MODE_OPEN_LEVEL 기준표)를 입출력 재화 숫자와 In/Out Scope 표로만 작성해. 형용사 설명은 빼고 측정 가능한 완료 조건만 적어."}, {"slot_id": "S02", "layer": 1, "layer_title": "1계층 [뼈대] 코어루프 · 해금 · 스코프 (PRD)", "pillar": "PRD", "chapter_group": "Ch01_코어루프와스코프", "title": "콘텐츠 해금 조건 및 제한 규칙(Restriction) 테이블화", "curriculum_ref_status": "PENDING", "ref_tables": ["MODE_OPEN_CONDITION", "RESTRICTION_DATA"], "must_fields": ["MODE_ID", "OPEN_TYPE(레벨/스테이지/아이템)", "OPEN_VALUE", "LOCK_MSG_ID"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "초반엔 기본 기능만 열어주고 진행하면서 컨텐츠가 하나씩 자연스럽게 열리게 해줘", "ai_common_mistake": "UI 코드 곳곳에 if player.level >= 5 같은 매직넘버를 하드코딩해 나중에 해금 순서를 바꿀 때 전체 화면이 꼬임", "quant_ai_cmd": "MODE_OPEN_CONDITION 테이블(컬럼: MODE_ID, REQUIRE_STAGE_ID, REQUIRE_LV, LOCK_STRING_ID) 스키마를 먼저 JSON/SQLite로 정의하고, 모든 메뉴 진입부는 이 테이블만 조회해 잠금 상태를 판정하게 구현해."}, {"slot_id": "S03", "layer": 1, "layer_title": "1계층 [뼈대] 코어루프 · 해금 · 스코프 (PRD)", "pillar": "PRD", "chapter_group": "Ch01_코어루프와스코프", "title": "미션·출석·일일 순환 목표 데이터 구조", "curriculum_ref_status": "PENDING", "ref_tables": ["MISSION_DATA", "ATTEND_REWARD"], "must_fields": ["MISSION_ID", "CONDITION_TYPE", "TARGET_COUNT", "REWARD_ITEM_ID", "REWARD_QTY"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "유저가 매일 접속하게 출석체크랑 업적 시스템 넣어줘", "ai_common_mistake": "미션마다 별도 조건 함수를 짜서 미션 50개 추가 시 코드 50개를 새로 짜야 하는 구조로 만듦", "quant_ai_cmd": "이벤트 카운터 기반 MISSION_DATA 스키마(MISSION_ID, TRIGGER_EVENT_ENUM, TARGET_ID, GOAL_VALUE, REWARD_ID)를 설계하고 단일 이벤트 리스너가 진행도를 갱신하도록 작성해."}, {"slot_id": "S04", "layer": 1, "layer_title": "1계층 [뼈대] 코어루프 · 해금 · 스코프 (PRD)", "pillar": "PRD", "chapter_group": "Ch01_코어루프와스코프", "title": "7대 직군 역할 경계(PD·시스템·레벨·밸런스) 및 에이전트 권한 헌법", "curriculum_ref_status": "PENDING", "ref_tables": [], "must_fields": ["MUST / MUST NOT 경계", "단독 결정(MAY) vs 승인 필수(MUST ASK)", "충돌 시 상위 기준 문서"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "네가 알아서 기획자랑 개발자 역할 다 맡아서 게임 전체 다 고쳐줘", "ai_common_mistake": "UI 버그 하나 고치랬더니 밸런스 상수표와 세이브 파일 구조까지 임의로 갈아엎어 기존 빌드를 파손함", "quant_ai_cmd": "이번 작업의 역할은 [시스템 기획/백엔드]로 한정한다. DB 정의서의 컬럼명은 읽기만 하고 변경 금지(MUST NOT)이며, 수치가 비어 있으면 추측하지 말고 [NEEDS INPUT]으로 멈춰 보고해."}, {"slot_id": "S05", "layer": 2, "layer_title": "2계층 [두뇌] 상용 79종 DB 스키마 · 외래키 · 13대 수식 (DB)", "pillar": "DB", "chapter_group": "Ch02_상용DB스키마와수식", "title": "캐릭터 기본 능력치·성장 인자·환생/레벨업 테이블", "curriculum_ref_status": "PENDING", "ref_tables": ["CHARACTER_DATA", "CHARACTER_FACTOR_DATA", "LEVELUP_DATA", "LEVELUP_REBORN_DATA"], "must_fields": ["CLASS_ID", "BASE_HP/ATK/DEF", "MOVE_SPEED", "GROWTH_FACTOR", "REQ_EXP"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "전사, 궁수, 마법사 캐릭터 만들고 레벨업하면 강해지게 해줘", "ai_common_mistake": "클래스별 스탯을 코드 분기문으로 박아 넣고 레벨 30 이후 필요 경험치와 스탯 증가 곡선이 폭발해 밸런스가 붕괴함", "quant_ai_cmd": "CHARACTER_DATA(기본치), CHARACTER_FACTOR_DATA(성장계수), LEVELUP_DATA(레벨별 요구 EXP) 3개 테이블을 분리 정의하고, Base + (Level-1)*Factor + EquipBonus 합산 순서를 순수 함수로 먼저 구현하고 단위 테스트를 작성해."}, {"slot_id": "S06", "layer": 2, "layer_title": "2계층 [두뇌] 상용 79종 DB 스키마 · 외래키 · 13대 수식 (DB)", "pillar": "DB", "chapter_group": "Ch02_상용DB스키마와수식", "title": "스킬·속성·강화·버프/상태이상(Affect) 정규화 스키마", "curriculum_ref_status": "PENDING", "ref_tables": ["SKILL_DATA", "SKILL_ATTRIBUTE_DATA", "SKILL_ENCHANT_DATA", "AFFECT_DATA"], "must_fields": ["SKILL_CODE", "COOL_TIME", "REQUIRE_USE_STATE", "AFFECT_ID", "DURATION_MS", "STACK_RULE"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "불화살이랑 독구름, 기절 스킬 등 화려한 스킬 20개 만들어줘", "ai_common_mistake": "스킬 효과와 상태이상 중첩(갱신/합산/무시) 규칙이 없어 독 데미지가 무한 중첩되거나 기절이 영구 유지되는 버그 발생", "quant_ai_cmd": "스킬 발동 정의(SKILL_DATA)와 지속 상태이상 정의(AFFECT_DATA: AFFECT_ID, TICK_MS, VALUE_RATIO, STACK_POLICY[REPLACE|ADD|IGNORE])를 외래키로 분리 설계해. 아이콘이나 이펙트 그림은 아직 만들지 마."}, {"slot_id": "S07", "layer": 2, "layer_title": "2계층 [두뇌] 상용 79종 DB 스키마 · 외래키 · 13대 수식 (DB)", "pillar": "DB", "chapter_group": "Ch02_상용DB스키마와수식", "title": "아이템 원장·랜덤 옵션·세트 효과·소모품 테이블", "curriculum_ref_status": "PENDING", "ref_tables": ["ITEM_DATA", "ITEM_OPTION_DATA", "SET_ITEM_DATA", "POTION_DATA"], "must_fields": ["ITEM_ID", "ITEM_KIND", "GRADE", "STACK_COUNT", "OPTION_GROUP_ID", "SET_GROUP_ID"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "디아블로처럼 등급별로 랜덤 옵션 붙는 장비랑 세트 아이템 시스템 넣어줘", "ai_common_mistake": "아이템 원본 정의(ITEM_DATA)와 유저가 획득한 개체 인스턴스(InventoryRow)를 구분하지 않아 한 칼을 강화하면 도감 원본까지 바뀜", "quant_ai_cmd": "불변 마스터 테이블(ITEM_DATA, ITEM_OPTION_DATA, SET_ITEM_DATA)과 유저 보유 인스턴스 테이블(owner_id, instance_uuid, item_id, rolled_options_json)을 엄격히 분리해 Rust 구조체와 SQLite 스키마로 작성해."}, {"slot_id": "S08", "layer": 2, "layer_title": "2계층 [두뇌] 상용 79종 DB 스키마 · 외래키 · 13대 수식 (DB)", "pillar": "DB", "chapter_group": "Ch02_상용DB스키마와수식", "title": "아이템 경제 순환(강화·제작·합성·분해·소켓) 및 가격 계수", "curriculum_ref_status": "PENDING", "ref_tables": ["ITEM_LVUP_DATA", "ITEM_LV_PRICE_DATA", "ITEM_LV_UPGRADE_DATA", "ITEM_ENCHANT_DATA", "ITEM_MAKE_DATA", "ITEM_COMPOUND_DATA", "ITEM_DISMANTLE_DATA", "JEWEL_SOCKET_CHANGE_DATA"], "must_fields": ["TARGET_LV", "SUCCESS_RATE_BP(만분율)", "COST_GOLD", "MAT_ITEM_ID", "DISMANTLE_YIELD"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "대장간에서 장비 강화하고 남는 템은 분해해서 재료 얻게 만들어줘", "ai_common_mistake": "확률을 부동소수점(0.07)으로 대충 처리하고 분해 보상량이 제작 비용보다 커지는 무한 재화 복사(원가 역전) 구멍을 만듦", "quant_ai_cmd": "모든 확률은 정수 만분율(10000 = 100%)로 표기하고, 강화 비용(ITEM_LV_PRICE_DATA)과 분해 회수율(항상 투입 원가의 35% 이하 강제 CHECK)을 검증하는 경제 수지 단위 테스트를 먼저 작성해."}, {"slot_id": "S09", "layer": 2, "layer_title": "2계층 [두뇌] 상용 79종 DB 스키마 · 외래키 · 13대 수식 (DB)", "pillar": "DB", "chapter_group": "Ch02_상용DB스키마와수식", "title": "월드·맵·보스·몬스터(NPC)·드랍 테이블 외래키 결합", "curriculum_ref_status": "PENDING", "ref_tables": ["MAP_DATA", "MAP_FACTOR_DATA", "MAP_BOSS_INFO", "MAP_REWARD_INFO", "NPC_DATA", "NPC_FACTOR_DATA", "NPC_DROP_DATA", "DROP_DATA", "ITEM_DROP_DATA"], "must_fields": ["STAGE_INDEX", "NEXT_STAGE_INDEX", "NPC_ID", "DROP_GROUP_ID", "DROP_WEIGHT"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "던전 10개 스테이지 만들고 몬스터 잡으면 아이템 떨어지게 해줘", "ai_common_mistake": "몬스터 코드 안에 드랍 아이템 이름을 문자열로 직접 적어 오타로 존재하지 않는 아이템이 드랍되며 크래시가 남", "quant_ai_cmd": "MAP_DATA -> NPC_DATA -> NPC_DROP_DATA -> DROP_DATA -> ITEM_DATA로 이어지는 5단 외래키 참조 무결성 검사기를 작성해, 존재하지 않는 ITEM_ID가 드랍표에 1건이라도 있으면 빌드가 실패하게 잠가줘."}, {"slot_id": "S10", "layer": 2, "layer_title": "2계층 [두뇌] 상용 79종 DB 스키마 · 외래키 · 13대 수식 (DB)", "pillar": "DB", "chapter_group": "Ch02_상용DB스키마와수식", "title": "상점·패키지·가챠(RandomBox) 확률 및 가격 원장", "curriculum_ref_status": "PENDING", "ref_tables": ["PRICE_DATA", "SHOP_DATA", "SHOPITEM_LV_UP_FACTOR_DATA", "RANDOMBOX_DATA", "TOTAL_RANDOMBOX_DATA"], "must_fields": ["SHOP_ID", "CURRENCY_TYPE", "PRICE", "BUY_LIMIT", "WEIGHT_SUM_CHECK"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "마을 상점이랑 보물상자 뽑기 만들어줘", "ai_common_mistake": "가중치 합산 검증과 구매 횟수 제한(BUY_LIMIT) 트랜잭션 잠금이 빠져 동시 클릭 시 한정 상품을 중복 구매함", "quant_ai_cmd": "SHOP_DATA와 RANDOMBOX_DATA 스키마를 정의하고, 박스 내 가중치 합계 자동 검증 함수와 단일 트랜잭션 차감 로직(잔액 부족 및 한도 초과 방어 포함)을 순정 Rust로 구현해."}, {"slot_id": "S11", "layer": 2, "layer_title": "2계층 [두뇌] 상용 79종 DB 스키마 · 외래키 · 13대 수식 (DB)", "pillar": "DB", "chapter_group": "Ch02_상용DB스키마와수식", "title": "명중·대미지·어그로·능력치 합산 13대 표준 전투 공식", "curriculum_ref_status": "PENDING", "ref_tables": ["CHARACTER_FACTOR_DATA", "SKILL_DATA"], "must_fields": ["명중 판정식", "방어 감쇄식(0 나눗셈 방어)", "치명타 배율 상한", "위협수치(Aggro) 가중치"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "공격력에서 방어력 빼서 데미지 들어가게 전투 계산 짜줘", "ai_common_mistake": "단순 뺄셈(ATK - DEF)으로 짜서 방어력이 조금만 높아도 데미지가 0이나 음수(오히려 회복!)가 되는 고전적 참사 발생", "quant_ai_cmd": "데미지 공식을 ATK * (100 / (100 + DEF.max(0))) * SkillRatio 형태로 명문화하고, 최소 보장 데미지(1)와 극단치(ATK=0, DEF=999999) 경계값 테스트 10종을 통과시켜."}, {"slot_id": "S12", "layer": 3, "layer_title": "3계층 [규칙] 전투 상태머신 · 적AI 17패턴 · 기능 와이어프레임 (GDD)", "pillar": "GDD", "chapter_group": "Ch03_전투상태머신과AI", "title": "캐릭터 자세(Stance)·콤보·소환수 전투 상태머신(FSM)", "curriculum_ref_status": "PENDING", "ref_tables": ["STANCE_DATA", "ATTACK_COMBO_SET", "SUMMON_DATA", "SUMMON_ACTIONGUIDE_DATA"], "must_fields": ["STATE_ENUM(Idle/Cast/Hit/Dead)", "전이 허용 매트릭스", "선입력/캔슬 가능 구간(ms)"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "평타 3연타 콤보랑 구르기 회피 부드럽게 이어지게 만들어줘", "ai_common_mistake": "불리언 변수(isAttacking, isRolling, isStunned) 8개를 뒤섞어 기절 중인데 공격이 나가거나 영원히 움직이지 못하는 상태 교착 발생", "quant_ai_cmd": "불리언 플래그 대신 단일 Rust enum CombatState와 상태 전이 허용표(현재 상태 x 입력 이벤트 -> 다음 상태)를 먼저 표와 코드로 정의해."}, {"slot_id": "S13", "layer": 3, "layer_title": "3계층 [규칙] 전투 상태머신 · 적AI 17패턴 · 기능 와이어프레임 (GDD)", "pillar": "GDD", "chapter_group": "Ch03_전투상태머신과AI", "title": "적 AI 17대 '조건 -> 행동' 패턴 및 소환 페이즈 트리거", "curriculum_ref_status": "PENDING", "ref_tables": ["PATTERN_DATA", "PATTERN_SUMMON_DATA", "PATTERN_NEWSUMMON_DATA"], "must_fields": ["PRIORITY", "TRIGGER_COND(HP%/거리/쿨타임)", "ACTION_SKILL_ID", "TARGET_RULE"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "보스가 체력 줄어들면 광폭화하고 쫄 소환하면서 똑똑하게 싸우게 해줘", "ai_common_mistake": "매 프레임 조건문이 무한 발동해 1초에 쫄 몬스터 60마리를 소환하며 프레임이 멈춤", "quant_ai_cmd": "PATTERN_DATA(PRIORITY, COND_TYPE, COND_VAL, ACTION_ID, COOLDOWN_MS, MAX_TRIGGER_COUNT) 데이터 구동형 패턴 평가기를 짜서 보스 페이즈 전환이 정확히 1회만 발동함을 헤드리스 시뮬레이터로 검증해."}, {"slot_id": "S14", "layer": 3, "layer_title": "3계층 [규칙] 전투 상태머신 · 적AI 17패턴 · 기능 와이어프레임 (GDD)", "pillar": "GDD", "chapter_group": "Ch03_전투상태머신과AI", "title": "맵·시간·대화·시나리오 이벤트 트리거 플로우차트", "curriculum_ref_status": "PENDING", "ref_tables": ["EVENT_MAP_DATA", "EVENT_TRIGGER", "TIME_TRIGER_DATA", "SCENE_EVENT", "SCENARIO_DATA", "TALK_EVENT"], "must_fields": ["TRIGGER_ID", "PRE_FLAG", "SET_FLAG", "TALK_SCRIPT_ID", "SKIP_POLICY"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "던전 중간에 NPC 만나서 대화 이벤트 나오고 퀘스트 이어지게 해줘", "ai_common_mistake": "대사 문자열을 씬 코드 안에 직접 박고 스킵/재진입 처리가 없어 죽고 다시 오면 같은 컷신이 무한 재생됨", "quant_ai_cmd": "EVENT_TRIGGER(선행 플래그·완료 플래그)와 TALK_EVENT(화자 ID·스트링 키 참조)를 분리하고, 스킵 시에도 보상·플래그 결과가 100% 동일하게 귀결되는 상태 전이표를 작성해."}, {"slot_id": "S15", "layer": 3, "layer_title": "3계층 [규칙] 전투 상태머신 · 적AI 17패턴 · 기능 와이어프레임 (GDD)", "pillar": "GDD", "chapter_group": "Ch03_전투상태머신과AI", "title": "UI 화면 목록·진입 이탈 동선·무장식 기능 와이어프레임", "curriculum_ref_status": "PENDING", "ref_tables": ["TEXT_DATA", "TEXT_LOCALIZING"], "must_fields": ["화면 ID", "진입/복귀 라우트", "표시할 DB 필드 바인딩 목록", "빈 상태/오류 팝업 규칙"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "예쁘고 세련된 다크 판타지 인벤토리랑 상점 UI 디자인부터 그려줘", "ai_common_mistake": "DB 아이템 필드가 확정되기도 전에 화려한 카드 프레임부터 그려 정작 쿨타임·중첩 수량·비교 수치를 넣을 자리가 없어 UI를 통째로 폐기함", "quant_ai_cmd": "색상과 그래픽 장식은 전부 빼고(회색 선 상자만 사용), ITEM_DATA와 SHOP_DATA의 어느 컬럼이 화면 어느 칸에 바인딩되는지와 버튼 클릭 시 상태 변화만 담은 기능 와이어프레임 명세부터 작성해."}, {"slot_id": "S16", "layer": 3, "layer_title": "3계층 [규칙] 전투 상태머신 · 적AI 17패턴 · 기능 와이어프레임 (GDD)", "pillar": "GDD", "chapter_group": "Ch03_전투상태머신과AI", "title": "헤드리스(화면 없는) 수십 년/수천 판 코어 밸런스 시뮬레이터", "curriculum_ref_status": "PENDING", "ref_tables": ["DIFFICULTY_DATA", "REWARD_STAGE_DATA"], "must_fields": ["전략별 승률 분포", "시간당 재화 획득/소모 수지", "교착(Soft-lock) 발생 0건"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "직접 켜서 몇 판 해보고 밸런스 적당히 맞춰줘", "ai_common_mistake": "초반 5분만 손으로 테스트하고 넘어가 중반 이후 골드 인플레이션이나 진행 불가 구간을 출시 후에야 발견함", "quant_ai_cmd": "렌더링 화면 없이 순정 Rust 코어 로직만으로 플레이어 성향 4종을 1,000회 자동 시뮬레이션하는 시험기를 먼저 돌려 클리어율과 재화 잔고 추이를 CSV/표로 보고해."}, {"slot_id": "S17", "layer": 4, "layer_title": "4계층 [외피] 리소스 원장 · AI 3단계 탈슬롭 · 플랫 벡터 UI (ASSET)", "pillar": "ASSET", "chapter_group": "Ch04_리소스원장과AI탈슬롭", "title": "리소스 경로·파일명 명명 정책 및 DB 외래키 바인딩 원장", "curriculum_ref_status": "PENDING", "ref_tables": ["ICON_LIST", "ITEM_MODEL_LIST", "NPC_MODEL_LIST", "TIP_LOADING"], "must_fields": ["RESOURCE_ID", "REL_PATH", "FORMAT(PNG/SVG)", "FALLBACK_PLACEHOLDER_ID"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "폴더에 그림 파일들 넣어뒀으니까 이름 대충 맞춰서 불러와줘", "ai_common_mistake": "한글·공백·대소문자가 섞인 파일명을 코드에 직접 적어 OS별 배포 시 리소스 누락 크래시 발생", "quant_ai_cmd": "2계층 DB 테이블의 ICON_ID·MODEL_ID와 1:1 매핑되는 리소스 경로 원장(소문자 스네이크케이스 규칙)과 누락 에셋 자동 검사기를 먼저 구축해."}, {"slot_id": "S18", "layer": 4, "layer_title": "4계층 [외피] 리소스 원장 · AI 3단계 탈슬롭 · 플랫 벡터 UI (ASSET)", "pillar": "ASSET", "chapter_group": "Ch04_리소스원장과AI탈슬롭", "title": "애니메이션·투사체·이펙트 크기 및 히트박스 동기화 명세", "curriculum_ref_status": "PENDING", "ref_tables": ["ANIMATION_LIST", "PROJECTILE_LIST", "EFFECT_LIST", "EFFECT_SIZE"], "must_fields": ["ANIM_ID", "DURATION_MS", "HIT_FRAME_MS", "EFFECT_SCALE_RATIO"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "검 휘두르는 이펙트 크게 멋있게 터지게 넣어줘", "ai_common_mistake": "시각 이펙트 크기(EFFECT_SIZE)와 3계층 실제 타격 판정 범위가 따로 놀아 눈으로는 맞았는데 안 맞거나 허공에 맞는 불쾌감 유발", "quant_ai_cmd": "SKILL_DATA의 판정 반경(px)과 EFFECT_SIZE 배율을 수식으로 직결하고, 타격 프레임(HIT_FRAME_MS) 타임라인을 표로 동기화해."}, {"slot_id": "S19", "layer": 4, "layer_title": "4계층 [외피] 리소스 원장 · AI 3단계 탈슬롭 · 플랫 벡터 UI (ASSET)", "pillar": "ASSET", "chapter_group": "Ch04_리소스원장과AI탈슬롭", "title": "스팀 0.5초 즉사선 방어: AI 원화 2톤 셀 재설계 · OKLab 27색 세탁 · 3색 벡터 UI", "curriculum_ref_status": "OK", "ref_tables": ["ICON_LIST", "NPC_MODEL_LIST"], "must_fields": ["1광원+여백 40%", "고정 HEX+#FF00FF 분리", "OKLab <=32색(Δ=0)", "32px 파비콘 3색 SVG", "Godot 4레이어+25줄 쉐이더"], "ai_self_eval": "O", "ai_self_note": "[#001] 강의 기준 레퍼런스 파이프라인 검증됨 (새 게임 적용 시 유저 O 확정 필요)", "user_ox": "X", "bad_prose_cmd": "에픽하고 하이퍼 디테일하고 반짝이는 다크 판타지 던전이랑 멋진 3D 금테 로고 뽑아줘", "ai_common_mistake": "10광원 과잉 묘사·184,347색 점묘 노이즈·268,633색 바이러스형 3D 로고가 생성되어 흑백·12% 축소·32px 파비콘에서 즉사하고 상점 이탈 발생", "quant_ai_cmd": "금지어 5종(epic, hyper-detailed, glowing, glossy, cinematic lighting)을 삭제하고 좌상단 1광원·굵은 먹선·2톤 셀·코어 HEX 5색으로 배경 후 #FF00FF 무그림자 스프라이트를 연속 생성한 뒤, OKLab Endesga-32 세탁(<=32색)과 3컬러 플랫 SVG UI 및 엔진 4레이어 마감 쉐이더를 적용해."}, {"slot_id": "S20", "layer": 4, "layer_title": "4계층 [외피] 리소스 원장 · AI 3단계 탈슬롭 · 플랫 벡터 UI (ASSET)", "pillar": "ASSET", "chapter_group": "Ch04_리소스원장과AI탈슬롭", "title": "사운드·효과음·성우 루프 음압(-15.8 LUFS) 및 라이선스 세탁 원장", "curriculum_ref_status": "PENDING", "ref_tables": ["SOUND_LIST"], "must_fields": ["SOUND_ID", "BUS_TYPE(BGM/SFX/VOICE)", "TARGET_LUFS", "LICENSE_PROOF"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "타격음이랑 배경음악 적당히 다운받아서 넣어줘", "ai_common_mistake": "효과음마다 음량이 제각각이라 귀가 아프고 비디오/생성 AI 내장 잡음이나 상업 라이선스 불명 음원이 섞여 출시 심사에서 반려됨", "quant_ai_cmd": "SOUND_LIST 원장에 이벤트 ID, 목표 음압(LUFS), 동시 재생 상한(Polyphony), 상업 라이선스 증빙 구분을 먼저 기록하고 정규화 파이프라인을 적용해."}, {"slot_id": "S21", "layer": 4, "layer_title": "4계층 [외피] 리소스 원장 · AI 3단계 탈슬롭 · 플랫 벡터 UI (ASSET)", "pillar": "ASSET", "chapter_group": "Ch04_리소스원장과AI탈슬롭", "title": "다국어 스트링 테이블 분리 및 역번역·줄바꿈(UI 넘침) 검수", "curriculum_ref_status": "PENDING", "ref_tables": ["TEXT_DATA", "TEXT_LOCALIZING"], "must_fields": ["STRING_KEY", "KO / EN / JA / DE", "MAX_CHAR_LIMIT", "역번역 의미 일치"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "게임 안에 있는 한글 텍스트 전부 영어로 번역해서 바꿔치기해줘", "ai_common_mistake": "코드 안에 하드코딩된 문자열을 직접 치환하다가 포맷 변수({0})를 깨뜨리고 독일어·영어 긴 단어가 버튼 밖으로 삐져나감", "quant_ai_cmd": "모든 UI·대사 문구를 코드에서 분리해 TEXT_LOCALIZING(STRING_KEY, MAX_LEN, KO, EN, JA)으로 옮기고 글자수 상한 초과 시 자동 경고하는 검수기를 돌려."}, {"slot_id": "S22", "layer": 5, "layer_title": "5계층 [출시] 밸런스 검증 · 27종 로그 · 레드팀 보안 · 스팀 고지 (QA)", "pillar": "PRD", "chapter_group": "Ch05_출시검수와라이브운영", "title": "레이드·콜로세움·리그·주간 보상 등 장기 리텐션 순환 구조", "curriculum_ref_status": "PENDING", "ref_tables": ["RAID_STATE_DATA", "RAID_REWARD_DATA", "PVP_DATA", "PVP_COLOSSEUM_DATA", "PVP_LEAGUE_DATA", "REWARD_CHAPTER_DATA"], "must_fields": ["시즌 주기", "보상 티어 상한", "어뷰징/매칭 방어 규칙"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "엔드컨텐츠로 레이드랑 랭킹전 추가해줘", "ai_common_mistake": "초기 코어루프 재화와 레이드 보상이 충돌해 기존 던전 파밍 가치가 하루 만에 0이 됨", "quant_ai_cmd": "엔드콘텐츠 보상은 코어루프 장비를 대체하지 않고 보조 슬롯(인장/소울스톤 등)만 성장시키도록 재화 격리 표를 먼저 검증해."}, {"slot_id": "S23", "layer": 5, "layer_title": "5계층 [출시] 밸런스 검증 · 27종 로그 · 레드팀 보안 · 스팀 고지 (QA)", "pillar": "DB", "chapter_group": "Ch05_출시검수와라이브운영", "title": "27종 플레이·경제·이탈 텔레메트리 로그 정의 및 KPI 대조", "curriculum_ref_status": "PENDING", "ref_tables": [], "must_fields": ["LOG_EVENT_ID", "발생 시점", "필수 파라미터", "연결 KPI(D1/D7·사망구간·재화수지)"], "ai_self_eval": "X", "ai_self_note": "상용 테이블 스키마 및 필수 컬럼 확정 대기 중", "user_ox": "X", "bad_prose_cmd": "출시하고 유저들이 어디서 막히는지 대충 피드백 받아보자", "ai_common_mistake": "사망 위치와 재화 획득/소모 로그 없이 출시해 환불이 쏟아져도 몇 스테이지 어느 패턴이 원인인지 찾지 못함", "quant_ai_cmd": "개인식별정보를 뺀 27종 익명 게임플레이 이벤트 로그(스테이지 진입/사망 원인 패턴 ID/재화 변동 전후 값) 스키마를 정의해."}, {"slot_id": "S24", "layer": 5, "layer_title": "5계층 [출시] 밸런스 검증 · 27종 로그 · 레드팀 보안 · 스팀 고지 (QA)", "pillar": "PRD", "chapter_group": "Ch05_출시검수와라이브운영", "title": "순정 Rust 보안 7단계 레드팀 점검 (세이브 변조·키 무노출·일괄탈취 봉쇄)", "curriculum_ref_status": "OK", "ref_tables": [], "must_fields": ["앞단 키 0글자", ".gitignore/.env 격리", "릴리즈 strip=true", "pioneer-sec-audit PASS"], "ai_self_eval": "O", "ai_self_note": "[#001] 강의 기준 레퍼런스 파이프라인 검증됨 (새 게임 적용 시 유저 O 확정 필요)", "user_ox": "X", "bad_prose_cmd": "클라이언트 코드에 API 키 넣어서 바로 서버랑 통신하게 빌드해줘", "ai_common_mistake": "배포 바이너리나 웹 번들에 API 키·DB 원본·OS 계정 경로가 그대로 박혀 출시 당일 크롤링 및 키 도용 피해 발생", "quant_ai_cmd": "/program-maker 1~8단계 규칙에 따라 모든 비밀키를 서버 환경변수로 격리하고 pioneer-sec-audit --git-history 스캔 0건을 통과시켜."}, {"slot_id": "S25", "layer": 5, "layer_title": "5계층 [출시] 밸런스 검증 · 27종 로그 · 레드팀 보안 · 스팀 고지 (QA)", "pillar": "PRD", "chapter_group": "Ch05_출시검수와라이브운영", "title": "스팀 상점 90:10 간판 수제 마감 및 Content Survey AI 정직 고지", "curriculum_ref_status": "OK", "ref_tables": [], "must_fields": ["캡슐·주인공·핵심UI 10% 수제 마감", "Pre-Generated 정직 고지", "상점 스샷=실게임 일치"], "ai_self_eval": "O", "ai_self_note": "[#001] 강의 기준 레퍼런스 파이프라인 검증됨 (새 게임 적용 시 유저 O 확정 필요)", "user_ox": "X", "bad_prose_cmd": "쇠맛 좀 뺐으니까 스팀 설문에 AI 안 썼다고 체크하고 빨리 출시하자", "ai_common_mistake": "10~15% 잔존 AI 결이 유저 확대 검수에 적발되고 약관 위반으로 상점 퇴출 및 신뢰 파탄 발생", "quant_ai_cmd": "db_ledger.json의 ai_assisted=true 에셋 명부를 집계해 Steamworks Content Survey의 Pre-Generated 항목 고지문을 사실대로 생성하고 간판 3종 수작업 리터칭 완료 여부를 체크해."}]};
+const STORAGE_KEY = "gamebook_ox_board_v0_0_01";
+
+let state = loadState();
+let activeFilter = "ALL";
+let allExpanded = false;
+let forcedAlertMessage = "";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items) && parsed.items.length === INITIAL_STATE.items.length) {
+        return parsed;
+      }
+    }
+  } catch (_e) {}
+  return JSON.parse(JSON.stringify(INITIAL_STATE));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (_e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastMsg");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function getUnfinishedFoundation() {
+  return state.items.filter(it => (it.layer === 1 || it.layer === 2) && it.user_ox !== "O");
+}
+
+function renderSummary() {
+  const total = state.items.length;
+  const userDone = state.items.filter(i => i.user_ox === "O").length;
+  const aiDone = state.items.filter(i => i.ai_self_eval === "O").length;
+  const userPct = Math.round((userDone / total) * 100);
+  const aiPct = Math.round((aiDone / total) * 100);
+
+  document.getElementById("userPctText").textContent = userPct + "% (" + userDone + "/" + total + ")";
+  document.getElementById("aiPctText").textContent = aiPct + "% (" + aiDone + "/" + total + ")";
+  document.getElementById("userBar").style.width = userPct + "%";
+  document.getElementById("aiBar").style.width = aiPct + "%";
+  document.getElementById("projectNameInput").value = state.project_name || "";
+
+  const layerTitlesShort = {
+    1: "코어루프 (PRD)",
+    2: "상용 스키마 (DB)",
+    3: "상태·규칙 (GDD)",
+    4: "외피·탈슬롭 (ASSET)",
+    5: "출시·보안 (QA)"
+  };
+
+  const unfinishedFoundation = getUnfinishedFoundation();
+  const layer4Started = state.items.some(i => i.layer === 4 && i.user_ox === "O");
+
+  const grid = document.getElementById("layerSummaryGrid");
+  grid.innerHTML = "";
+  for (let l = 1; l <= 5; l++) {
+    const lItems = state.items.filter(i => i.layer === l);
+    const lDone = lItems.filter(i => i.user_ox === "O").length;
+    const lPct = Math.round((lDone / lItems.length) * 100);
+    document.getElementById("cnt" + l).textContent = lDone + "/" + lItems.length;
+
+    const pill = document.createElement("div");
+    pill.className = "layer-pill" + ((l === 4 && unfinishedFoundation.length > 0 && layer4Started) ? " locked" : "");
+    const numEl = document.createElement("div");
+    numEl.className = "layer-pill-num";
+    numEl.textContent = "LAYER 0" + l;
+    const pctEl = document.createElement("div");
+    pctEl.className = "layer-pill-pct";
+    pctEl.textContent = lPct + "%";
+    const descEl = document.createElement("div");
+    descEl.style.fontSize = "12px";
+    descEl.style.color = "var(--sub)";
+    descEl.textContent = layerTitlesShort[l] + " (" + lDone + "/" + lItems.length + ")";
+    pill.appendChild(numEl);
+    pill.appendChild(pctEl);
+    pill.appendChild(descEl);
+    grid.appendChild(pill);
+  }
+
+  const alertEl = document.getElementById("foundationAlert");
+  const alertBody = document.getElementById("foundationAlertBody");
+  if ((layer4Started && unfinishedFoundation.length > 0) || forcedAlertMessage) {
+    const missingPreview = unfinishedFoundation.slice(0, 5).map(m => m.slot_id + "(" + (m.ref_tables[0] || m.pillar) + ")").join(", ");
+    alertBody.textContent = forcedAlertMessage || (
+      "현재 1·2계층 선행 슬롯 " + unfinishedFoundation.length + "개가 미확정(X)입니다 [" + missingPreview +
+      " 등]. 참조할 캐릭터·아이템·스킬 테이블 컬럼 없이 4계층 원화와 UI부터 제작하면 데이터 규격 불일치로 그래픽을 다시 찍어야 합니다."
+    );
+    alertEl.classList.add("visible");
+  } else {
+    alertEl.classList.remove("visible");
+  }
+}
+
+function renderCards() {
+  const container = document.getElementById("slotListContainer");
+  container.innerHTML = "";
+  const unfinishedFoundation = getUnfinishedFoundation();
+
+  const visible = state.items.filter(it => activeFilter === "ALL" || String(it.layer) === activeFilter);
+  visible.forEach(item => {
+    const isViolation = (item.layer === 4 && item.user_ox === "O" && unfinishedFoundation.length > 0);
+    const card = document.createElement("article");
+    card.className = "slot-card" + (item.user_ox === "O" ? " user-done" : "") + (isViolation ? " foundation-violation" : "");
+
+    const top = document.createElement("div");
+    top.className = "slot-top";
+
+    const left = document.createElement("div");
+    left.style.flex = "1";
+    left.style.minWidth = "260px";
+
+    const badges = document.createElement("div");
+    badges.className = "badge-row";
+    const bId = document.createElement("span");
+    bId.className = "badge";
+    bId.textContent = item.slot_id + " · L" + item.layer;
+    const bPillar = document.createElement("span");
+    bPillar.className = "badge badge-pillar";
+    bPillar.textContent = item.pillar;
+    const bCh = document.createElement("span");
+    bCh.className = "badge";
+    bCh.textContent = item.chapter_group;
+    badges.appendChild(bId);
+    badges.appendChild(bPillar);
+    badges.appendChild(bCh);
+
+    const title = document.createElement("h3");
+    title.className = "slot-title";
+    title.textContent = item.title;
+
+    const meta = document.createElement("div");
+    meta.className = "meta-tables";
+    meta.textContent = "참조 상용 테이블: " + item.ref_tables.join(", ") + " | 필수 컬럼: " + item.must_fields.join(" · ");
+
+    left.appendChild(badges);
+    left.appendChild(title);
+    left.appendChild(meta);
+
+    const controls = document.createElement("div");
+    controls.className = "eval-controls";
+
+    // AI self-eval group
+    const aiGroup = document.createElement("div");
+    aiGroup.className = "ox-group";
+    const aiLbl = document.createElement("span");
+    aiLbl.className = "ox-label";
+    aiLbl.textContent = "AI 자체평가";
+    const aiBtnO = document.createElement("button");
+    aiBtnO.className = "ox-toggle" + (item.ai_self_eval === "O" ? " active-o" : "");
+    aiBtnO.textContent = "O";
+    aiBtnO.onclick = () => { item.ai_self_eval = "O"; saveState(); renderAll(); };
+    const aiBtnX = document.createElement("button");
+    aiBtnX.className = "ox-toggle" + (item.ai_self_eval !== "O" ? " active-x" : "");
+    aiBtnX.textContent = "X";
+    aiBtnX.onclick = () => { item.ai_self_eval = "X"; saveState(); renderAll(); };
+    aiGroup.appendChild(aiLbl);
+    aiGroup.appendChild(aiBtnO);
+    aiGroup.appendChild(aiBtnX);
+
+    // User final OX group
+    const userGroup = document.createElement("div");
+    userGroup.className = "ox-group";
+    const uLbl = document.createElement("span");
+    uLbl.className = "ox-label";
+    uLbl.textContent = "유저 최종 확정";
+    const uBtnO = document.createElement("button");
+    uBtnO.className = "ox-toggle" + (item.user_ox === "O" ? " active-o" : "");
+    uBtnO.textContent = "O";
+    uBtnO.onclick = () => {
+      const missing = getUnfinishedFoundation();
+      if (item.layer === 4 && missing.length > 0) {
+        forcedAlertMessage = "[" + item.slot_id + " " + item.title + "] 그래픽 작업 착수 전 1·2계층 미확정 슬롯 " +
+          missing.length + "개(" + missing.slice(0, 4).map(m => m.slot_id).join(", ") + " 등)의 데이터 스키마를 먼저 확정하세요.";
+      } else {
+        forcedAlertMessage = "";
+      }
+      item.user_ox = "O";
+      saveState();
+      renderAll();
+    };
+    const uBtnX = document.createElement("button");
+    uBtnX.className = "ox-toggle" + (item.user_ox !== "O" ? " active-x" : "");
+    uBtnX.textContent = "X";
+    uBtnX.onclick = () => {
+      forcedAlertMessage = "";
+      item.user_ox = "X";
+      saveState();
+      renderAll();
+    };
+    userGroup.appendChild(uLbl);
+    userGroup.appendChild(uBtnO);
+    userGroup.appendChild(uBtnX);
+
+    controls.appendChild(aiGroup);
+    controls.appendChild(userGroup);
+
+    top.appendChild(left);
+    top.appendChild(controls);
+    card.appendChild(top);
+
+    const noteRow = document.createElement("div");
+    noteRow.className = "note-row";
+    const noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.className = "note-input";
+    noteInput.value = item.ai_self_note || "";
+    noteInput.placeholder = "AI 검증 근거 또는 유저 점검 메모";
+    noteInput.onchange = (e) => { item.ai_self_note = e.target.value; saveState(); };
+
+    const drawerBtn = document.createElement("button");
+    drawerBtn.className = "btn";
+    drawerBtn.textContent = "정량 AI 명령어 보기";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "btn btn-primary";
+    copyBtn.textContent = "명령어 복사";
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(item.quant_ai_cmd).then(() => {
+        showToast(item.slot_id + " 데이터 직결 AI 명령어를 복사했습니다.");
+      });
+    };
+
+    noteRow.appendChild(noteInput);
+    noteRow.appendChild(drawerBtn);
+    noteRow.appendChild(copyBtn);
+    card.appendChild(noteRow);
+
+    const drawer = document.createElement("div");
+    drawer.className = "cmd-drawer" + (allExpanded ? " open" : "");
+    drawerBtn.onclick = () => drawer.classList.toggle("open");
+
+    const cmpGrid = document.createElement("div");
+    cmpGrid.className = "compare-grid";
+
+    const badBox = document.createElement("div");
+    badBox.className = "cmp-box bad";
+    const badHead = document.createElement("div");
+    badHead.className = "cmp-head";
+    badHead.textContent = "[금지] 실패하는 비개발자 산문 지시 및 AI 단골 실수";
+    const badText = document.createElement("div");
+    badText.textContent = '산문 지시: "' + item.bad_prose_cmd + '" / 발생 사고: ' + item.ai_common_mistake;
+    badBox.appendChild(badHead);
+    badBox.appendChild(badText);
+
+    const goodBox = document.createElement("div");
+    goodBox.className = "cmp-box good";
+    const goodHead = document.createElement("div");
+    goodHead.className = "cmp-head";
+    goodHead.textContent = "[권장] 상용 79종 데이터셋 직결 정량 AI 개발 명령";
+    const goodText = document.createElement("div");
+    goodText.textContent = item.quant_ai_cmd;
+    goodBox.appendChild(goodHead);
+    goodBox.appendChild(goodText);
+
+    cmpGrid.appendChild(badBox);
+    cmpGrid.appendChild(goodBox);
+    drawer.appendChild(cmpGrid);
+    card.appendChild(drawer);
+
+    container.appendChild(card);
+  });
+}
+
+function renderAll() {
+  renderSummary();
+  renderCards();
+}
+
+document.querySelectorAll("#layerNav .nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#layerNav .nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.getAttribute("data-filter");
+    renderAll();
+  });
+});
+
+document.getElementById("projectNameInput").addEventListener("change", (e) => {
+  state.project_name = e.target.value;
+  saveState();
+});
+
+document.getElementById("jumpFoundationBtn").addEventListener("click", () => {
+  activeFilter = "2";
+  document.querySelectorAll("#layerNav .nav-btn").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-filter") === "2");
+  });
+  renderAll();
+});
+
+document.getElementById("expandAllBtn").addEventListener("click", () => {
+  allExpanded = !allExpanded;
+  document.getElementById("expandAllBtn").textContent = allExpanded ? "전체 AI 개발 명령어 접기" : "전체 AI 개발 명령어 펼치기";
+  renderCards();
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "project_ox_state_V.0.0.01.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("project_ox_state_V.0.0.01.json 파일을 내보냈습니다.");
+});
+
+document.getElementById("importInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const loaded = JSON.parse(ev.target.result);
+      if (loaded && Array.isArray(loaded.items)) {
+        state = loaded;
+        saveState();
+        renderAll();
+        showToast("OX 상태 JSON을 불러왔습니다.");
+      }
+    } catch (_err) {
+      showToast("유효한 OX JSON 형식이 아닙니다.");
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state = JSON.parse(JSON.stringify(INITIAL_STATE));
+  forcedAlertMessage = "";
+  saveState();
+  renderAll();
+  showToast("초기 OX 원장 상태로 되돌렸습니다.");
+});
+
+renderAll();
+</script>
+</body>
+</html>

@@ -23,9 +23,10 @@ jobs:
           cargo test --manifest-path scanner/Cargo.toml
           cargo build --release --manifest-path scanner/Cargo.toml
 
-      - name: Test gamebook-graphify Pure Rust context-map engine
+      - name: Test Cartea Pure Rust knowledge-map engine & standalone CLI
         run: |
-          cargo test --manifest-path gamebook-graphify/engine_rust/Cargo.toml
+          cargo test --manifest-path cartea/engine_rust/Cargo.toml
+          cargo test --manifest-path cartea/standalone_cli/Cargo.toml
 
       - name: Test 6-Agent Game Planner SPEC Pure Rust validator
         run: |

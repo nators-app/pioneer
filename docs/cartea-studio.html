@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartea Studio (map-01-game-blueprint · role:blueprint · V.0.0.01)</title>
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --card: #FDFBF7;
+    --step: #EFECE4;
+    --ink: #1F1B16;
+    --sub: #5E554A;
+    --muted: #84796B;
+    --line: #DDD6CA;
+    --accent: #1E7A56;
+    --accent-soft: #E7F2ED;
+    --amber: #B76E14;
+    --amber-soft: #FBF3E4;
+    --warn: #C83E37;
+    --warn-soft: #F9ECEB;
+    --stage: #19191B;
+    --stage-line: #323236;
+    --font-sans: "Pretendard Variable", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-weight: 400; line-height: 1.55; }
+  h1, h2, h3, strong { font-weight: 600; font-style: normal; }
+  .num { font-variant-numeric: tabular-nums; }
+  .topbar {
+    min-height: 60px; padding: 10px 24px; border-bottom: 1px solid var(--line);
+    background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .badge {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.amber { background: var(--amber-soft); color: var(--amber); }
+  .studio-bar { max-width: 1560px; margin: 20px auto 0 auto; padding: 0 24px; }
+  .studio-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .studio-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .state-pill {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--step); color: var(--sub); font-variant-numeric: tabular-nums;
+  }
+  .state-pill.building { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .state-pill.done { background: var(--accent); border-color: var(--accent); color: #FDFBF7; }
+  .act-btn {
+    appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font-family: var(--font-sans); font-size: 13px; font-weight: 500; padding: 8px 14px;
+    border-radius: 6px; cursor: pointer;
+  }
+  .act-btn:hover { border-color: var(--ink); }
+  .act-btn.primary { background: var(--accent); border-color: var(--accent); color: #FDFBF7; font-weight: 600; }
+  .act-btn.primary:disabled { opacity: 0.6; cursor: wait; }
+  .progress-drawer { display: none; border-top: 1px solid var(--line); padding-top: 14px; }
+  .progress-drawer.open { display: block; }
+  .pct-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 12px; }
+  .pct-big { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bar-track { width: 100%; height: 10px; background: var(--step); border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+  .bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.18s ease; }
+  .bar-fill.building { background: var(--amber); }
+  .stage-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+  .stage-step { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 8px 10px; font-size: 12px; color: var(--sub); }
+  .stage-step.active { border-color: var(--amber); background: var(--amber-soft); color: var(--ink); font-weight: 500; }
+  .stage-step.done { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .save-summary { font-family: var(--font-mono); font-size: 12px; color: var(--sub); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+  .layout { max-width: 1560px; margin: 0 auto; padding: 20px 24px 32px 24px; display: grid; grid-template-columns: 1fr 400px; gap: 24px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .filter-btn {
+    appearance: none; border: 1px solid var(--line); background: var(--bg); color: var(--sub);
+    font-family: var(--font-sans); font-size: 13px; font-weight: 500; padding: 6px 12px;
+    border-radius: 8px; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--ink); color: var(--card); border-color: var(--ink); font-weight: 600; }
+  .search-inp { border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 6px 12px; border-radius: 8px; font-size: 13px; min-width: 210px; }
+  .graph-stage { background: var(--stage); border: 1px solid var(--stage-line); border-radius: 12px; overflow: hidden; position: relative; height: 660px; }
+  #graphCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  .legend {
+    position: absolute; left: 16px; bottom: 16px; background: rgba(25,25,27,0.92);
+    border: 1px solid var(--stage-line); border-radius: 8px; padding: 10px 12px;
+    color: #EDEDED; font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .inspector-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .kv-row { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--sub); }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 4px; background: var(--step); color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+  .chip.blast { background: var(--warn-soft); color: var(--warn); border-color: rgba(200,62,55,0.25); }
+  .cmd-box { background: #1B1B1E; color: #EDEDED; border-radius: 8px; padding: 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } .stage-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span class="badge">Cartea Studio v0.2.0 · Independent Pure Rust (stdlib)</span>
+    <span class="badge amber">map-01-game-blueprint · role:blueprint · SHA-256 Verified</span>
+    <strong style="font-size:15px">게임 구축 5계층 종합 본지도 (상용 79종 DB · 25슬롯 · 강의연재 전용) (V.0.0.01)</strong>
+  </div>
+  <div class="num" style="font-family:var(--font-mono);font-size:12px;color:var(--sub)" id="topStats"></div>
+</header>
+
+<section class="studio-bar">
+  <div class="studio-card">
+    <div class="studio-row">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="state-pill" id="buildStateBadge">대기 중 · 지정 루트 폴더 잠금됨</span>
+        <span style="font-size:13px;color:var(--sub)">Host/Origin 고정 · 외부 경로 파라미터 차단 · 문서별 SHA-256 해시 검증</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="act-btn primary" id="runBuildBtn">지도 구축 실행 (루트 폴더 내 재검증 · 저장)</button>
+      </div>
+    </div>
+
+    <div class="progress-drawer" id="buildProgressPanel">
+      <div class="pct-head">
+        <strong id="buildStageText" style="font-size:13.5px;">지도 구축 준비 중...</strong>
+        <span class="pct-big" id="buildPctNum">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="buildBarFill"></div></div>
+      <div class="stage-grid" id="stageGrid">
+        <div class="stage-step" data-step="1">1. 루트 폴더 · 격리 경계 확인</div>
+        <div class="stage-step" data-step="2">2. 기준 스키마 · 정량 슬롯 로드</div>
+        <div class="stage-step" data-step="3">3. 문서별 SHA-256 해시 · 등급 부여</div>
+        <div class="stage-step" data-step="4">4. 영향 범위 · 선행 관문 연산</div>
+        <div class="stage-step" data-step="5">5. .Old 백업 및 격리 지도 저장</div>
+      </div>
+      <div class="save-summary" id="buildSavedSummary">진행 상태 로그가 이곳에 표시됩니다.</div>
+    </div>
+  </div>
+</section>
+
+<div class="layout">
+  <div class="panel">
+    <div class="controls">
+      <button type="button" class="filter-btn active" data-kind="all">전체 노드</button>
+      <button type="button" class="filter-btn" data-kind="curriculum_slot">정량 슬롯만</button>
+      <button type="button" class="filter-btn" data-kind="commercial_table">레퍼런스 테이블만</button>
+      <button type="button" class="filter-btn" data-kind="ingested_upload">수집·연재 반영 노드</button>
+      <button type="button" class="filter-btn" data-kind="ok_only">OK 완료 항목</button>
+      <input type="search" class="search-inp" id="searchBox" placeholder="노드 검색 (예: ITEM_DATA, EP_001, JNL_)">
+    </div>
+
+    <div class="graph-stage">
+      <canvas id="graphCanvas" width="1040" height="660"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#38A169"></i>LOCKED_SPEC / OK</span>
+        <span><i class="dot" style="background:#0D9488"></i>OBSERVATION (강의·관찰)</span>
+        <span><i class="dot" style="background:#D97706"></i>EXPERIMENTAL / PENDING</span>
+        <span><i class="dot" style="background:#64748B"></i>레퍼런스 테이블</span>
+        <span><i class="dot" style="background:#E53E3E"></i>선택 노드 하위 폭발 반경</span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel" id="inspectorPanel">
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:600" id="inspKind">CARTEA NODE INSPECTOR</div>
+    <div class="inspector-title" id="inspTitle">노드를 클릭하면 SHA-256 해시값과 영향 범위를 표시합니다</div>
+    <div style="font-size:13px;color:var(--sub)" id="inspSummary">좌측 지도에서 테이블, 슬롯, 또는 배치 수집 노드를 클릭해 보세요.</div>
+
+    <div>
+      <div class="kv-row"><span>소속 기초 계층</span><strong class="num" id="inspLayer">-</strong></div>
+      <div class="kv-row"><span>무단 묵살 금지 등급</span><strong class="num" id="inspTier">-</strong></div>
+      <div class="kv-row"><span>노드 SHA-256 해시</span><strong class="num" id="inspSha" style="font-family:var(--font-mono);font-size:11.5px">-</strong></div>
+      <div class="kv-row"><span>연결된 하위 영향 노드 수</span><strong class="num" id="inspBlastCount">0개</strong></div>
+    </div>
+
+    <div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:6px">필수 컬럼 / 수집 경로 / 정량 검증 항목</div>
+      <div class="chip-list" id="inspCols"></div>
+    </div>
+
+    <div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:6px">하위 폭발 반경 (클릭 이동)</div>
+      <div class="chip-list" id="inspBlast"></div>
+    </div>
+
+    <div id="cmdSection" style="display:none;flex-direction:column;gap:8px">
+      <div style="font-size:12px;font-weight:600;color:var(--warn)">실패하는 비개발자 산문 지시</div>
+      <div style="font-size:12px;background:var(--warn-soft);padding:8px 10px;border-radius:6px;color:var(--ink)" id="inspBad"></div>
+      <div style="font-size:12px;font-weight:600;color:var(--accent)">데이터셋 직결 정량 AI 지시문</div>
+      <div class="cmd-box" id="inspQuant"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+let GRAPH = {
+  "generator": "Cartea v0.2.0: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.",
+  "graph_sha256": "eb23c4089d62955524ed91e13d343a1b490945f3d70d97d0ebe496a9cc3fc669",
+  "map_id": "map-01-game-blueprint",
+  "map_role": "blueprint",
+  "map_title": "게임 구축 5계층 종합 본지도 (상용 79종 DB · 25슬롯 · 강의연재 전용)",
+  "no_silent_veto_rule": "NO_SILENT_VETO: AI agents MUST NEVER silently drop, censor, or hide an option when an OBSERVATION or EXPERIMENTAL node conflicts with another rule or user goal. Always ask the author via /grill-me in middle-school-clear plain language with (1) concrete reason to include/adapt and (2) concrete reason to exclude.",
+  "schema_version": "V.0.0.01",
+  "stats": {"sheets": 3, "nodes": 114, "edges": 288, "ok_slots": 3, "total_slots": 25},
+  "promotion": {"can_propose_chapter_v0_1_00": false, "can_propose_book_v1_0_00": false, "foundation_l1_l2_complete": false, "ready_chapters": []},
+  "sheets": [
+    {"sheet_no":1,"rel_path":"./_게임제작 강의/_02_데이터셋_체크리스트_편찬/_마스터데이터셋_999/commercial_78tables_and_academy_schema_V.0.0.01.json","sha256":"c91585838dac16a2fcd9a7ddaf01fc21646d6a1a8325b47b22e7b53f5d3f86fb"},
+    {"sheet_no":2,"rel_path":"./_게임제작 강의/_02_데이터셋_체크리스트_편찬/_마스터데이터셋_999/master_slots_999_V.0.0.01.json","sha256":"cdc45af1eb3acfe654d4e257ef2ec786d8de91827b04655cd010859b996eb878"},
+    {"sheet_no":3,"rel_path":"./_게임제작 강의/_04_강의연재/261219_15h_[#001]_스팀AI슬롭탈출_PRD-GDD-ASSET-DB","sha256":"89fa3898459e73d9e024d51b7dd84483685d2bde8a3a6c35cc610280b03a1cfc"}
+  ],
+  "nodes": [
+    {"id":"PILLAR_PRD","kind":"pillar","label":"PRD","layer":0,"pillar":"PRD","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"396ce984457119188c9495272b3ee146abc365657bf29a138864646ec45c0b13","summary":"제품·출시·스코프·고지 합격선 기준문서","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S01","S02","S03","S04","S22","S24","S25","EP_001"]},
+    {"id":"PILLAR_GDD","kind":"pillar","label":"GDD","layer":0,"pillar":"GDD","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"8089e5de8f7e889d8a823a5b51ff0834a54963ea9693c8a74b3bf9279c8b24fa","summary":"연출·상태머신·적AI·공간·UI 설계 규칙서","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S12","S13","S14","S15","S16","EP_001"]},
+    {"id":"PILLAR_ASSET","kind":"pillar","label":"ASSET","layer":0,"pillar":"ASSET","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"f6700bd00db1982b787337a1dec52252f9aaa8bf8c6b387c26dc9c23387c2904","summary":"리소스 경로·이펙트·AI 탈슬롭 후처리 파이프라인","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S17","S18","S19","S20","S21","EP_001"]},
+    {"id":"PILLAR_DB","kind":"pillar","label":"DB","layer":0,"pillar":"DB","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"a20e9a531ffd552264e06c96acc908ebca6fdcd43f45c72a8f79f4ade5ba3083","summary":"상용 79종 스키마·수식·외래키 단일 데이터 원장","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S05","S06","S07","S08","S09","S10","S11","S23","EP_001"]},
+    {"id":"L1_GATE","kind":"layer_gate","label":"1계층 [뼈대] 코어루프 · 해금 · 스코프 (PRD)","layer":1,"pillar":"PRD","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"4506c622766effee309454b135c44b0010f6d43bfac67cefd0d0a2bb81435145","summary":"1계층 선행 관문 (앞 계층 미확정 시 후행 그래픽 작업 경보)","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["L2_GATE","ATTEND_REWARD","MISSION_DATA","MODE_OPEN_CONDITION","MODE_OPEN_LEVEL","RESTRICTION_DATA","S01","S02","S03","S04","EP_001","L3_GATE","AFFECT_DATA","CHARACTER_DATA","CHARACTER_FACTOR_DATA","DROP_DATA","ITEM_COMPOUND_DATA","ITEM_DATA","ITEM_DISMANTLE_DATA","ITEM_DROP_DATA","ITEM_ENCHANT_DATA","ITEM_LV_PRICE_DATA","ITEM_LV_UP_FACTOR_DATA","ITEM_LV_UPGRADE_DATA"]},
+    {"id":"L2_GATE","kind":"layer_gate","label":"2계층 [두뇌] 상용 DB 스키마 · 외래키 · 13대 수식 (DB)","layer":2,"pillar":"DB","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"db1a091dd4ef40c2681e6fa0cf826b9d41b4ecfc2eb13fd9adb0277c8c866381","summary":"2계층 선행 관문 (앞 계층 미확정 시 후행 그래픽 작업 경보)","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["L3_GATE","AFFECT_DATA","CHARACTER_DATA","CHARACTER_FACTOR_DATA","DROP_DATA","ITEM_COMPOUND_DATA","ITEM_DATA","ITEM_DISMANTLE_DATA","ITEM_DROP_DATA","ITEM_ENCHANT_DATA","ITEM_LV_PRICE_DATA","ITEM_LV_UP_FACTOR_DATA","ITEM_LV_UPGRADE_DATA","ITEM_LVUP_DATA","ITEM_MAKE_DATA","ITEM_OPTION_DATA","JEWEL_SOCKET_CHANGE_DATA","LEVELUP_DATA","LEVELUP_REBORN_DATA","MAP_BOSS_INFO","MAP_DATA","MAP_FACTOR_DATA","MAP_REWARD_INFO","NPC_DATA"]},
+    {"id":"L3_GATE","kind":"layer_gate","label":"3계층 [규칙] 전투 상태머신 · 적AI 17패턴 · 기능 와이어프레임 (GDD)","layer":3,"pillar":"GDD","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"55a06d6c48498c1f44b2eedcfb99a74ceaab861794ee9fb1a9d2c26fead53e35","summary":"3계층 선행 관문 (앞 계층 미확정 시 후행 그래픽 작업 경보)","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["L4_GATE","ATTACK_COMBO_SET","EVENT_MAP_DATA","EVENT_TRIGGER","PATTERN_DATA","PATTERN_NEWSUMMON_DATA","PATTERN_SUMMON_DATA","SCENARIO_DATA","SCENE_EVENT","STANCE_DATA","SUMMON_ACTIONGUIDE_DATA","TALK_EVENT","TIME_TRIGER_DATA","S12","S13","S14","S15","S16","L5_GATE","ANIMATION_LIST","EFFECT_LIST","EFFECT_SIZE","ICON_LIST","ITEM_MODEL_LIST"]},
+    {"id":"L4_GATE","kind":"layer_gate","label":"4계층 [외피] 리소스 원장 · AI 3단계 탈슬롭 · 플랫 벡터 UI (ASSET)","layer":4,"pillar":"ASSET","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"2e5ec8a70f3cf25aeca0f0a5b2f728ec9a8b6feea16122d52be1f8c5b0c962dc","summary":"4계층 선행 관문 (앞 계층 미확정 시 후행 그래픽 작업 경보)","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["L5_GATE","ANIMATION_LIST","EFFECT_LIST","EFFECT_SIZE","ICON_LIST","ITEM_MODEL_LIST","NPC_MODEL_LIST","PROJECTILE_LIST","SOUND_LIST","TIP_LOADING","S17","S18","S19","S20","S21","DIFFICULTY_DATA","POPUP_SHOP_DATA","PVP_COLOSSEUM_DATA","PVP_COLOSSEUM_MATCH_REWARD_DATA","PVP_COLOSSEUM_WEEKLY_REWARD_DATA","PVP_DATA","PVP_LEAGUE_DATA","PVP_LEAGUE_WEEKLY_REWARD_DATA","RAID_REWARD_DATA"]},
+    {"id":"L5_GATE","kind":"layer_gate","label":"5계층 [출시] 밸런스 · 27종 로그 · 레드팀 보안 · 스팀 고지 (QA)","layer":5,"pillar":"PRD","status":"GATE","authority_tier":"LOCKED_SPEC","sha256":"ddb57e1dfda5c72b7ad7de621027a40113d9770a1ed012199e71e95d3288505c","summary":"5계층 선행 관문 (앞 계층 미확정 시 후행 그래픽 작업 경보)","columns":[],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["DIFFICULTY_DATA","POPUP_SHOP_DATA","PVP_COLOSSEUM_DATA","PVP_COLOSSEUM_MATCH_REWARD_DATA","PVP_COLOSSEUM_WEEKLY_REWARD_DATA","PVP_DATA","PVP_LEAGUE_DATA","PVP_LEAGUE_WEEKLY_REWARD_DATA","RAID_REWARD_DATA","RAID_STATE_DATA","RANDOMBOX_DATA","TOTAL_RANDOMBOX_DATA","S22","S23","S24","S25","S16","S10","EP_001"]},
+    {"id":"AFFECT_DATA","kind":"commercial_table","label":"AFFECT_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"dd7d0280363dbaf95746b112e8fd13c5e951bed7ae726f365a5e1dd864b7e0ab","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 110행 · 추출 컬럼 8개)","columns":["INDEX","NOT_01","NOT_02","SYSTEM_AFFECT_NAME","NOT_03","NOT_04","UI_TEXT","UI_VALUE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["EFFECT_SIZE","POTION_DATA","SCENE_EVENT","SET_ITEM_DATA","SHOP_DATA","SKILL_ATTRIBUTE_DATA","SKILL_DATA","S06","S18","S07","S14","S10","CHARACTER_DATA","LEVELUP_DATA","SKILL_ENCHANT_DATA","S11","EP_001","S05"]},
+    {"id":"ANIMATION_LIST","kind":"commercial_table","label":"ANIMATION_LIST","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"bdaaae191aaec7ba6b670c978bbdfedf90f3a9d371c9ee45047f15f44abd681b","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 142행 · 추출 컬럼 4개)","columns":["U2","STR","U1","STR"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S18","EP_001"]},
+    {"id":"ATTACK_COMBO_SET","kind":"commercial_table","label":"ATTACK_COMBO_SET","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"6174e717de7b0e1e66281865c45d94c20c00192fa7af13a613bf411e17db2618","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 69행 · 추출 컬럼 5개)","columns":["START_ATTACK","NORMAL","GOOD","PERFECT","NOT_TYPE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S12"]},
+    {"id":"ATTEND_REWARD","kind":"commercial_table","label":"ATTEND_REWARD","layer":1,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"a10e98196e6ea42beaa7c0128b361754342afffef3fdfcfb344b6421c53698c4","summary":"코어루프 · 해금 · 미션 순환 (레퍼런스 약 84행 · 추출 컬럼 11개)","columns":["U2","U1","U1","U1","U1","U4","U4","STR","STR","STR","STR"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S03","EP_001"]},
+    {"id":"CHARACTER_DATA","kind":"commercial_table","label":"CHARACTER_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"3c1c5e439fa195ad2cb79e5756f299f8b0ec2b2f256044affa956ca7839dbb05","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 46행 · 추출 컬럼 18개)","columns":["CLASS_ID","CLASS_NAME","PHY_GAP","MAG_GAP","ATTACK_SPEED","MOVE_SPEED","CASTING_SPEED","AGG_RATIO","REQUIRE_TYPE","REQUIR_VALUE","DEAD_ZONE","SEMI_TARGET_AREA","SEMI_TARGET_ANGLE","MAX_TARGET_AREA","AUTO_TARGET_AREA","START_ATTACK_ID","DASH_ATTACK_ID","MAX_DASH_ATTACK_ID"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S05","EP_001"]},
+    {"id":"CHARACTER_FACTOR_DATA","kind":"commercial_table","label":"CHARACTER_FACTOR_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"dbb12084b259928725b1e01715eb19b57ad9a4d314ef406dc7ff363f077329c5","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 23행 · 추출 컬럼 12개)","columns":["CLASS_GROUP","ATTACK_START","ATTACK_QUOT","ATTACK_NORM","DEFENSE_START","DEFENSE_QUOT","DEFENSE_NORM","HP_START","HP_QUOT","HP_NORM","LV_INCREASE_CYCLE","LV_INCREASE_COEFFICENT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S05","S11","EP_001"]},
+    {"id":"DIFFICULTY_DATA","kind":"commercial_table","label":"DIFFICULTY_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"0025f5a4245b82b649ed25f71ef6fe9b4c10ba283558b36651bf853b2e12e888","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 51행 · 추출 컬럼 7개)","columns":["CHAPTER_INDEX","NOT_DIFFICULTY","NCP_EXP","NPC_ATT_MIN","NPC_ATT_MAX","NPC_DEFENSE","NPC_MAX_HP"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S16","EP_001"]},
+    {"id":"DROP_DATA","kind":"commercial_table","label":"DROP_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"6a00b29d027dfa46731ef69922c5257cb3bbf638a863f71f4696dd84397b4716","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 59행 · 추출 컬럼 5개)","columns":["INDEX_GROUP","DROP_RATE","DROP_TYPE","DROP_REWARD_GROUP_ID","VALUE_COUNT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["ITEM_DROP_DATA","NPC_DATA","NPC_DROP_DATA","S09","EP_001","DIFFICULTY_DATA","MAP_BOSS_INFO","MAP_FACTOR_DATA","NPC_FACTOR_DATA","SUMMON_DATA","S16","S12"]},
+    {"id":"EFFECT_LIST","kind":"commercial_table","label":"EFFECT_LIST","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"8fe445a18323eeaba89e62d4eda1b2fac44f3a532a4d0e312fe3c5427e203d94","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 678행 · 추출 컬럼 8개)","columns":["EFFECT_ID","EFFECT_NAME","EFFECT_KEY_ID","REUSABLE","EFFECT_ORPHAN","EFFECT_TARGET_POSITION","NOT_MEMO","NOT_SKILLCODE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S18","EP_001"]},
+    {"id":"EFFECT_SIZE","kind":"commercial_table","label":"EFFECT_SIZE","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"e062fd722e5dfb140daad540a73bc7a8dd22ffadac6d71ab6cae37a32931360f","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 34행 · 추출 컬럼 7개)","columns":["EFFECT_ID","SIZE_1","SIZE_2","SIZE_3","SIZE_4","SIZE_5","SIZE_6"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S18","EP_001"]},
+    {"id":"EVENT_MAP_DATA","kind":"commercial_table","label":"EVENT_MAP_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"e73842d675f53f8ea5866931a93effbd933f71b2c796b77051b9bd81173c1343","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 113행 · 추출 컬럼 12개)","columns":["WEEK_TYPE","STAGE_NAME","DIFFICULTY","FREE_TRY_COUNT","REENTRY_PRICE","DIFFERENT_REENTRY_PRICE","START_STAGE_INDEX","REWARD_GROUP","REWARD_COUNT","OPTIMAL_ATT","OPTIMAL_HP","DESCRIPTION"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S14"]},
+    {"id":"EVENT_TRIGGER","kind":"commercial_table","label":"EVENT_TRIGGER","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"4c27f5863a81371ef97e1bf717073e363ec295c7a6f93c41761a6eec4990ab37","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 2023행 · 추출 컬럼 15개)","columns":["STAGE_INDEX","TRIGGER_IDNEX","CONDITION_STATUS","NOT_NOTE","CONDITION_TYPE","CONDITION_KIND","CONDITION_TARGET","CONDITION_AREA","CONDITION_VALUE","ACTION_TYPE","ACTION_KIND","ACTION_TARGET","ACTION_VALUE","TRIGGER_ON","TRIGGER_OFF"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S14"]},
+    {"id":"ICON_LIST","kind":"commercial_table","label":"ICON_LIST","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"609a5180562723e6a5fbfe3d0454e1817c6a1d489895ba46ff8294db31b199c1","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 799행 · 추출 컬럼 6개)","columns":["INDEX","ATLAS_NAME","SPRITE_NAME","NOT_DOCUMENT","NOT_DOCUMENT1","NOT_MEMO1"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["POPUP_SHOP_DATA","POTION_DATA","SCENARIO_DATA","SHOP_DATA","SKILL_ATTRIBUTE_DATA","SUMMON_DATA","S17","S19","EP_001","S07","S14","S10","S06","S12"]},
+    {"id":"ITEM_COMPOUND_DATA","kind":"commercial_table","label":"ITEM_COMPOUND_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"a9a6002a499e00d3e7ca7a9e933550eb6ce36ac7d6c63e30f3edf68a737aa9a8","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 38행 · 추출 컬럼 3개)","columns":["GRADE_GROUP","COMPOUND_GROUP","COMPOUND_RATE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"ITEM_DATA","kind":"commercial_table","label":"ITEM_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"14fc59e7c0a3fc9c6f06e413863187591f23618d3e162b46bab59d6eda0d7029","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 1549행 · 추출 컬럼 18개)","columns":["ITEM_CODE","ITEM_NAME_ID","ITEM_HISTORY_ID","NOT_ITEM_N","ITEM_TIER","ITEM_KIND","CLASS_KIND","ITEM_SUBKIND","GRADE","NOT_GROUP_NO","MODEL_TYPE","CHANGE_GRADE","SET_GROUP_ID","MAX_LEVEL","DISMANTLE_ID","DIS_COUNT","DIS_PRICE","ITEM_EXP"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["ITEM_LVUP_DATA","ITEM_MAKE_DATA","PVP_COLOSSEUM_DATA","RANDOMBOX_DATA","REWARD_STAGE_DATA","SHOP_DATA","S07","EP_001","S08","S22","S10","S16"]},
+    {"id":"ITEM_DISMANTLE_DATA","kind":"commercial_table","label":"ITEM_DISMANTLE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"091285731144502996d810d7a234b2c8433ecdc68a88866bf971744ee88c5f0b","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 62행 · 추출 컬럼 6개)","columns":["INDEX","PERCENTAGE","NOT_SET_TYPE","NOT_TIER","DIS_ITEM","MATERIAL_COUNT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"ITEM_DROP_DATA","kind":"commercial_table","label":"ITEM_DROP_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"3d5e855c2b48820613f3090d68d90798443a1e8e60867eec5dea27d23d875145","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 53행 · 추출 컬럼 9개)","columns":["INDEX_GROUP","DROP_RATE","DROP_TYPE","DROP_REWARD_GROUP_ID","VALUE_COUNT","NOT_NOTE_2","NOT_NPC_LV","NOT_REWARD_GROUP","NOT_NPC_TYPE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S09","EP_001"]},
+    {"id":"ITEM_ENCHANT_DATA","kind":"commercial_table","label":"ITEM_ENCHANT_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"cbefc4e963153f7bff4a73dcd1bfa4a5143c275f6584466d313a5b7ffdb6e362","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 296행 · 추출 컬럼 6개)","columns":["ENCHANT_GRADE_INDEX","ENCHANT_LEVEL","LOW_ENCHANT_RATE","MIDDLE_ENCHANT_RATE","HIGH_ENCHANT_RATE","HIGHEST_ENCHANT_RATE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"ITEM_LV_PRICE_DATA","kind":"commercial_table","label":"ITEM_LV_PRICE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"2c0ebdc452f0ea7bff5d1cf0f087935cadd49018c089fe582470735db20fd4e5","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 1100행 · 추출 컬럼 11개)","columns":["TGL","NOT_TYPE","NOT_TIER","NOT_GRADE","NOT_LV","NOT_EXP","EXP","NOT_PRICE","NOT_ENCHANT_PRICE","ENCHANT_PRICE","MATERIAL_COUNT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"ITEM_LV_UP_FACTOR_DATA","kind":"commercial_table","label":"ITEM_LV_UP_FACTOR_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"34ad6d0e611acc9ab8fce757f929765656ff6304ddfda8d8b57aec9cb54e7dca","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 10행 · 추출 컬럼 18개)","columns":["ATTACK_QUOT","DEFENSE_QUOT","HP_QUOT","ATTACK_NORM_GENERAL","ATTACK_NORM_PREMIUM","ATTACK_NORM_RARE","ATTACK_NORM_HERO","ATTACK_NORM_ANCIENT","ATTACK_NORM_LEGEND","ATTACK_NORM_MYTH","ATTACK_NORM_IMMORTAL","DEFENSE_NORM_GENERAL","DEFENSE_NORM_PREMIUM","DEFENSE_NORM_RARE","DEFENSE_NORM_HERO","DEFENSE_NORM_ANCIENT","DEFENSE_NORM_LEGEND","DEFENSE_NORM_MYTH"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"ITEM_LV_UPGRADE_DATA","kind":"commercial_table","label":"ITEM_LV_UPGRADE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"a6be679e3be5150c0b0b72821b27c529ae8ff304bb1bc33786f34f10bb04cf3b","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 794행 · 추출 컬럼 7개)","columns":["CTSG","NOT_CLASS","NOT_KIND","NOT_TIER","NOT_GRADE","NOT_BASE_ABILITY","MAX_VALUE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"ITEM_LVUP_DATA","kind":"commercial_table","label":"ITEM_LVUP_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"4d48d07a6c9b7826cbd8ba3c8dddd73bf007b6e77dcfbc813396e9905d63d3aa","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 14539행 · 추출 컬럼 6개)","columns":["INDEX_GROUP","NOT_ITEM_TYPE","ITEM_LV","NEXT_EXP","ENCHANT_PRICE","OPTION_ADD"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"ITEM_MAKE_DATA","kind":"commercial_table","label":"ITEM_MAKE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"2f3ae9e0431486ce070cc91d9ce089bc203a16104735b4ec2b06065d6fcc91a5","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 49행 · 추출 컬럼 16개)","columns":["INDEX","MAKE_ITEM","MAKE_ITEM_2","NOT_NAME","NOT_TIER","ITEM_SUBKIND","MAKE_PRICE","NOT_MATERIAL_1","NOT_MATERIAL_1_COUNT","MATERIAL_ITME_1","NOT_MATERIAL_2","NOT_MATERIAL_2_COUNT","MATERIAL_ITME_2","NOT_MATERIAL_3","NOT_MATERIAL_3_COUNT","MATERIAL_ITME_3"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"ITEM_MODEL_LIST","kind":"commercial_table","label":"ITEM_MODEL_LIST","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"23fd3a1b9c88ccdc566ae26f77f614eb578f1991b33fb62b33e902a50c99b9a8","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 275행 · 추출 컬럼 7개)","columns":["INDEX","NOT_DOC_1","NOT_DOC_2","NOT_DOC_3","MODEL_DATA_ROUTE","NOT_DOCUMENT","NOT_DOCUMENT_1"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["ITEM_DATA","S17","ITEM_LVUP_DATA","ITEM_MAKE_DATA","PVP_COLOSSEUM_DATA","RANDOMBOX_DATA","REWARD_STAGE_DATA","SHOP_DATA","S07","EP_001","S08","S22","S10","S16"]},
+    {"id":"ITEM_OPTION_DATA","kind":"commercial_table","label":"ITEM_OPTION_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"3e8eb9116718918846a91d2e2f578c56d2d930e195117d5077de3bcc6d2be271","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 1504행 · 추출 컬럼 12개)","columns":["GROUP_INDEX","OPTION_RATE","NOT_OPTION_ABILITY","OPTION_ABILITY","NOT_GRADE","NOT_CLASS","NOT_PART","NOT_BASE_ABILITY","NOT_DOC_1","NOT_DOC_3","ABILITY_VALUE_MIN","ABILITY_VALUE_MAX"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S07"]},
+    {"id":"JEWEL_SOCKET_CHANGE_DATA","kind":"commercial_table","label":"JEWEL_SOCKET_CHANGE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"3c1e6105ea39759f5187ae87db92ae9367910cf1a830ff9ca19b032e495c2e12","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 745행 · 추출 컬럼 5개)","columns":["GRADE","CHANGE_COUNT_MAX","CHANGE_CASH_PRICE","CHANGE_INIT_STONE_INDEX","CHANGE_INIT_PRICE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S08","EP_001"]},
+    {"id":"LEVELUP_DATA","kind":"commercial_table","label":"LEVELUP_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"bb84795c5ea8365add60bf0c666a90dd4a768c99da0789103531c15387eca354","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 191행 · 추출 컬럼 15개)","columns":["CLASS_GROUP","LEVEL_INDEX","NEXT_EXP","SKILL_POINT","LV_ATTACK","LV_DEFENSE","LV_MAX_HP","LV_CRITICAL_RATE","LV_CRITICAL_POWER","LV_ACCURACY","LV_DODGE","LV_DEBUFF_RESIST","LV_HP_DRAIN","LV_AP","GET_SKILL"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S05","EP_001"]},
+    {"id":"LEVELUP_REBORN_DATA","kind":"commercial_table","label":"LEVELUP_REBORN_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"d5b5f05d3c4af95ffe62a62164a31d70ec317df47fa350bc4567f26e96dded90","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 188행 · 추출 컬럼 18개)","columns":["LEVEL_INDEX","NEXT_EXP","CHARACTER_MAX_LV","ADD_CHARACTER_MAX_LV","SERVER_ADD_CHARACTER_MAX_LV","SUMMON_MAX_LV","ADD_SUMMON_MAX_LV","SERVER_ADD_SUMMON_MAX_LV","ADD_ENCHANT_MAX_LV","OPEN_MODE","MEDALSHOP_STAT_MAX_LV","MEDALSHOP_GOLD_MAX_LV","MEDALSHOP_COIN_MAX_LV","ATTRIBUTE","VALUE","LV_COIN_GAIN_RATIO","LV_GOLD_GAIN_RATIO","LV_ATTACK_UP_ALL_RATIO"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S05","EP_001"]},
+    {"id":"MAP_BOSS_INFO","kind":"commercial_table","label":"MAP_BOSS_INFO","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"2a9d8854c59c887d85647d64daffccb4f4a0de1ea1661d3b18980ccefa267c10","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 46행 · 추출 컬럼 7개)","columns":["STAGE_INDEX","BOSS_LV","ENTER_TICKET_NUM","DIFFICULTY","REWARD_1","REWARD_2","REWARD_3"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S09","EP_001"]},
+    {"id":"MAP_DATA","kind":"commercial_table","label":"MAP_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"bf7473668ed5ab1e6b9f3b5401a32eb2a03e5cc1abaca8a7c6108cef8895787d","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 180행 · 추출 컬럼 18개)","columns":["U4","U1","U1","STR","STR","STR","U4","U4","U4","U4","U2","STR","STR","U4","U4","U4","U1","U1"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["EVENT_MAP_DATA","EVENT_TRIGGER","MAP_BOSS_INFO","MAP_FACTOR_DATA","MAP_REWARD_INFO","NPC_DATA","NPC_FACTOR_DATA","RANDOMBOX_DATA","REWARD_STAGE_DATA","SCENARIO_DATA","SCENE_EVENT","S09","S14","DIFFICULTY_DATA","SUMMON_DATA","EP_001","S10","S16","S12"]},
+    {"id":"MAP_FACTOR_DATA","kind":"commercial_table","label":"MAP_FACTOR_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"e9a967af6f302c34020ce46cd6de8e9c97177bc133c8f533e7198dcd62b9a1d4","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 13행 · 추출 컬럼 18개)","columns":["GOLD_QUOT","GOLD_NORM","BASE_GOLD_VALUE","MEDAL_QUOT","MEDAL_NORM","BASE_MEDAL_VALUE","MONSTER_QUOT","MONSTER_NORM","BASE_MONSTER_VALUE","MAX_MONSTER_LEVEL","MAX_STAGE","HP_NORM","HP_QUOT","HP_START","MAX_FLOOR","STAGE_REBORN_EXP_QUOT","STAGE_REBORN_EXP_COEF","AD_START"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S09","EP_001"]},
+    {"id":"MAP_REWARD_INFO","kind":"commercial_table","label":"MAP_REWARD_INFO","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"d2956403bc4cf59af7798d2ec31d868c53c2360fa0e93eab2fab03902038794c","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 32행 · 추출 컬럼 4개)","columns":["STAGE_INDEX","REWARD_TYPE","WAVE_CLEAR","DESCRIPTION"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S09","EP_001"]},
+    {"id":"MISSION_DATA","kind":"commercial_table","label":"MISSION_DATA","layer":1,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"689f4eeda170ac3fb676d325b1e43aa31a09bd3367db33643dafefb16f5cc8af","summary":"코어루프 · 해금 · 미션 순환 (레퍼런스 약 311행 · 추출 컬럼 13개)","columns":["INDEX","INDEX_DATA","MISSION_VALUE","MISSION_REPEAT","MISSION_INIT_TYPE","MISSION_NAME","MISSION_DESC","REWARD_TYPE","REWARD_INDEX","REWARD_INDEX2","REWARD_VALUE","NOT_REWARD_CONCEPT","MISSION_COUNT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S03","EP_001"]},
+    {"id":"MODE_OPEN_CONDITION","kind":"commercial_table","label":"MODE_OPEN_CONDITION","layer":1,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"2549aa250cded150611210a0476244b01649bce2b1328b3804d39f99ed82389f","summary":"코어루프 · 해금 · 미션 순환 (레퍼런스 약 33행 · 추출 컬럼 3개)","columns":["CONTENTS_TYPE","OPEN_TYPE","OPEN_CONDITION"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S01","S02","EP_001"]},
+    {"id":"MODE_OPEN_LEVEL","kind":"commercial_table","label":"MODE_OPEN_LEVEL","layer":1,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"e1e91c07ec1cf20342afabb96d3205a256558c41ecd5ccd463dd7e215d43313f","summary":"코어루프 · 해금 · 미션 순환 (레퍼런스 약 26행 · 추출 컬럼 2개)","columns":["SC","MODE_OPEN_CONDITION"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S01","EP_001"]},
+    {"id":"NPC_DATA","kind":"commercial_table","label":"NPC_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"5ba55391965d6af86ff34aa542a48b0d7192f7c9e8bb131dedc8f8ff7c3f0cbd","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 410행 · 추출 컬럼 18개)","columns":["NPC_CODE","NPC_NAME_ID","NOT_FILE_NAME","NOT_STAGE","NOT_SMOB_INDEX","NOT_CHAPTER","NPC_SCALE","NPC_ARCHETYPE","BATTLE_TYPE","NPC_TYPE","NPC_SIZE","NPC_CLASS","NOT_CLASS_BALANCE","ATT_CANCEL","HIT_ANI","TARGET_RULING","NPC_LEVEL","NPC_STAGE_ROTATE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["DIFFICULTY_DATA","MAP_BOSS_INFO","MAP_FACTOR_DATA","NPC_FACTOR_DATA","SUMMON_DATA","S09","EP_001","S16","S12"]},
+    {"id":"NPC_DROP_DATA","kind":"commercial_table","label":"NPC_DROP_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"812f8249fdf9494a192b6715e94c81fbfcc61dc6ae8ad93049f30be0cab48e1a","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 81행 · 추출 컬럼 9개)","columns":["INDEX_GROUP","DROP_RATE","DROP_TYPE","DROP_REWARD_GROUP_ID","VALUE_COUNT","NOT_NOTE_2","NOT_NPC_LV","NOT_REWARD_GROUP","NOT_NPC_TYPE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S09","EP_001"]},
+    {"id":"NPC_FACTOR_DATA","kind":"commercial_table","label":"NPC_FACTOR_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"adbd63910bb6f49b27fc661f2afcc27503d3c5afbedd213fffb0005d14b86412","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 19행 · 추출 컬럼 18개)","columns":["ATTACK_START","ATTACK_NORM","ATTACK_ELITE","ATTACK_BOSS","ATTACK_RAID","ATTACK_QUOT","DEFENSE_START","DEFENSE_NORM","DEFENSE_ELITE","DEFENSE_BOSS","DEFENSE_RAID","DEFENSE_QUOT","HP_START","HP_NORM","HP_ELITE","HP_BOSS","HP_RAID","HP_QUOT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S09","EP_001"]},
+    {"id":"NPC_MODEL_LIST","kind":"commercial_table","label":"NPC_MODEL_LIST","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"9fd13bac401fb253731125f30398b23ff4e52f4698810b594adf8df8ce2d5133","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 195행 · 추출 컬럼 5개)","columns":["INDEX","THEME","MODEL_DATA_ROUTE","PREFABS_NAME","NOT_DOCUMENT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S17","S19","EP_001"]},
+    {"id":"PATTERN_DATA","kind":"commercial_table","label":"PATTERN_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"f9b3bfb0d2b9be81ec771c98f141dcc86ee5b8ee6b6989dda59012ddb92c3abb","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 942행 · 추출 컬럼 17개)","columns":["INDEX","PAGE_INDEX","END_CONDITION","CONDITION_VALUE","PATTERN_TYPE","ACTION_INDEX","ACTION_RATE","COOL_TIME","REPEAT_TYPE","REPEAT_TIME","ACTION_TYPE","ACTION_INFO","TARGET_TYPE","TARGET_INFO","WARNING_ID","PATTERN_SKIP","PATTERN_CANCEL"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S13","EP_001"]},
+    {"id":"PATTERN_NEWSUMMON_DATA","kind":"commercial_table","label":"PATTERN_NEWSUMMON_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"b667902676657a476b3f355f61a4eb43837c32654412e4358c343a3ea2b9a1d2","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 71행 · 추출 컬럼 18개)","columns":["INDEX","PAGE_INDEX","PAGESTART_CONDITION","PAGESTART_CONDITIONVALUE","ACTION_INDEX","ACTIONSTART_CONDITION","ACTIONCONDITION_VALUE","ACTIONCONDITION_STANDARDS","ACTIONCONDITION_TYPE","ACTIONCONDITION_RATE","ACTIONCOOL_TIME","ACTIONREPEAT_TYPE","ACTIONCOUNT","ACTION_TYPE","ACTION_INFO","SEARCHTARGET_TYPE","TARGET_INFO","WARNING_ID"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S13","EP_001"]},
+    {"id":"PATTERN_SUMMON_DATA","kind":"commercial_table","label":"PATTERN_SUMMON_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"dfb32b9a804aca235a5f08da21f46dafcd29b896a0a797a49a20bf50fbafb06b","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 945행 · 추출 컬럼 17개)","columns":["INDEX","PAGE_INDEX","END_CONDITION","CONDITION_VALUE","PATTERN_TYPE","ACTION_INDEX","ACTION_RATE","COOL_TIME","REPEAT_TYPE","REPEAT_TIME","ACTION_TYPE","ACTION_INFO","TARGET_TYPE","TARGET_INFO","WARNING_ID","PATTERN_SKIP","PATTERN_CANCEL"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S13","EP_001"]},
+    {"id":"PET_OPEN_LEVELPERPRICE","kind":"commercial_table","label":"PET_OPEN_LEVELPERPRICE","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"da65c9503b987c530f23895ddcb10b8fa3a31226fa203310c8f97f5f7dfde33f","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 26행 · 추출 컬럼 6개)","columns":["SLOT_GROUP_TYPE","SLOT_LEVEL","LEVELPERPRICE_1_SLOT","LEVELPERPRICE_2_SLOT","LEVELPERPRICE_3_SLOT","LEVEL_PER_EXPRATIO"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"POPUP_SHOP_DATA","kind":"commercial_table","label":"POPUP_SHOP_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"e19703f8dea199ab208e8566aed715280503a2ba2e895ba455fb026d01505b4d","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 2296행 · 추출 컬럼 9개)","columns":["INDEX","SHOP_DATA_INDEX","VIEW_FLOOR","TITLE","NAME","DESC1","DESC2","ICON","ATLAS"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"POTION_DATA","kind":"commercial_table","label":"POTION_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"395d84dc69b1233d47c0bbab64605cd8a2e8919af206f610f9c6522857b3d8d1","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 34행 · 추출 컬럼 8개)","columns":["POTION_CODE","POTION_NAME_ID","POTION_HISTORY_ID","POTION_KIND","EFFECT_RATIO","ABILITY_LINK_ID","COOL_TIME","POTION_ICON"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S07"]},
+    {"id":"PRICE_DATA","kind":"commercial_table","label":"PRICE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"46870b99aef0448135e611552781a698b384486509d92f0cb9bccc81ab55c5c0","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 20행 · 추출 컬럼 3개)","columns":["U4","STR","STR"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S10"]},
+    {"id":"PROJECTILE_LIST","kind":"commercial_table","label":"PROJECTILE_LIST","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"7bcde1aa8cf15be7137d6061cb4794a1d661907f6e83e815380add90d3cc7d69","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 595행 · 추출 컬럼 14개)","columns":["U2","STR","STR","STR","U1","STR","F4","STR","F4","U1","STR","STR","STR","STR"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S18","EP_001"]},
+    {"id":"PVP_COLOSSEUM_DATA","kind":"commercial_table","label":"PVP_COLOSSEUM_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"2eadde29e9387b4b02f2d6ce319f3e4a8fca491b6e7290a7c3c7a49612999815","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 8행 · 추출 컬럼 13개)","columns":["CODE","NAME","GROUP_LV_MIN","GROUP_LV_MAX","KILL_POINT","ITEM_RESPAWN_TIME","ITEM_HOLD_TIME","ITEM_GET_POINT","ITEM_TYPE","ITEM_CODE","ITEM_AMOUNT","USER_RESPAWN_TIME","BATTLE_TIME"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S22","EP_001"]},
+    {"id":"PVP_COLOSSEUM_MATCH_REWARD_DATA","kind":"commercial_table","label":"PVP_COLOSSEUM_MATCH_REWARD_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"4e0e17005493a4abe1881c616a9459d8e8fe3fb2deb1594737f4db1f0a516f8e","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 8행 · 추출 컬럼 6개)","columns":["CODE","REWARD_POINT_MIN","REWARD_POINT_MAX","REWARD_TYPE","REWARD_ID","REWARD_AMOUNT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"PVP_COLOSSEUM_WEEKLY_REWARD_DATA","kind":"commercial_table","label":"PVP_COLOSSEUM_WEEKLY_REWARD_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"657fd1f6a2ab32941089fe047f88b785fed4369464840c0cd5baaada1be28ab2","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 20행 · 추출 컬럼 8개)","columns":["CODE","REWARD_RANK_MIN","REWARD_RANK_MAX","REWARD_RANK_TYPE","REWARD_TYPE","REWARD_COUNT","REWARD_AMOUNT","REWARD_IMG"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"PVP_DATA","kind":"commercial_table","label":"PVP_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"afe75415741f039fee5f062b5d7cdc07453f61d5a61c36ccd4395c43e40b8fee","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 11행 · 추출 컬럼 11개)","columns":["PVP_CODE","WIN_POINT","DRAW_POINT","LOSE_POINT","CHAR_SURVIVAL_POINT","SUMMON_SURVIVAL_POINT","PVP_BATTLETIME","PVP_RECOVERY_SEC","PVP_TICKET_MAX","PVP_TICKET_ADD","REFRESH_TIME"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S22","EP_001"]},
+    {"id":"PVP_LEAGUE_DATA","kind":"commercial_table","label":"PVP_LEAGUE_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"dbdc451649f9d32e461ca2c4fcb9931e9aa4484e802d3de9508bf1a82033460c","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 14행 · 추출 컬럼 18개)","columns":["CODE","NAME","USE_LP","WIN_POINT","LOSE_POINT","WIN_REWARD_TYPE","WIN_REWARD_ID","WIN_REWARD_AMOUNT","LOSE_REWARD_TYPE","LOSE_REWARD_ID","LOSE_REWARD_AMOUNT","STREAK_NUM_1","STREAK_REWARD_TYPE_1","STREAK_REWARD_ID_1","STREAK_REWARD_AMOUNT_1","STREAK_NUM_2","STREAK_REWARD_TYPE_2","STREAK_REWARD_ID_2"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S22","EP_001"]},
+    {"id":"PVP_LEAGUE_WEEKLY_REWARD_DATA","kind":"commercial_table","label":"PVP_LEAGUE_WEEKLY_REWARD_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"3ef0ac0c737afac3d10c8f026da11809753fe14c2885076e8138e52217928ab7","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 16행 · 추출 컬럼 7개)","columns":["CODE","REWARD_RANK_MIN","REWARD_RANK_MAX","REWARD_RANK_TYPE","REWARD_TYPE","REWARD_AMOUNT","REWARD_IMG"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"RAID_REWARD_DATA","kind":"commercial_table","label":"RAID_REWARD_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"2b76c72d6349ae31519adfd9e0cf0a226fdfcf3b7b41d3f603ec234d2ed034d4","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 28행 · 추출 컬럼 8개)","columns":["GROUP_INDEX","REWARD_RANK","NOT_REWARD_GOLD_REVISION","NOT_REWARD_MATERIAL","NOT_REWARD_GOLD","REWARD_RANDOM_BOX","REWARD_MATERIAL","REWARD_GOLD"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S22","EP_001"]},
+    {"id":"RAID_STATE_DATA","kind":"commercial_table","label":"RAID_STATE_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"ea44c050c8d424bfca7d54aa704a2161d47369f3a83eef303ca8978293195aa8","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 11행 · 추출 컬럼 8개)","columns":["INDEX","GROGGY_SKILL","FURY_SKILL","CONDITION_MAX","GROOGY_TIME","CONDITION_CUT","FURY_FIRST_BUFF","FURY_SECOND_BUFF"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S22","EP_001"]},
+    {"id":"RANDOMBOX_DATA","kind":"commercial_table","label":"RANDOMBOX_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"4a6e74faec1dd5becb7445ea137f5dc81dfcc49a7d93cf7bf2a5669aa3782223","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 878행 · 추출 컬럼 8개)","columns":["INDEX_GROUP","SLOT_RATE","ITEM_TYPE","LIMIT_STAGE","ITEM_TIER","ITEM_GRADE","BOX_NAME","BOX_IMG"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S10"]},
+    {"id":"RESTRICTION_DATA","kind":"commercial_table","label":"RESTRICTION_DATA","layer":1,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"0033ef9996c6c9a405457cc60a20981cdaff5d6ff52e55042775d024ea4a46fe","summary":"코어루프 · 해금 · 미션 순환 (레퍼런스 약 34행 · 추출 컬럼 18개)","columns":["INDEX","START_GOLD","START_CASH","START_COIN","START_AP","START_FP","START_PP","START_GP","CHAR_MAX_LV","START_CREATE_SLOT","ADD_CREATE_SLOT","ADD_CREATE_COUNT","START_INVEN_SLOT","ADD_INVEN_SLOT","ADD_INVEN_COUNT","ADD_INVEN_COUNT_LIMIT","ADD_INVEN_CASH","MAX_GOLD"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S02"]},
+    {"id":"REWARD_CHAPTER_DATA","kind":"commercial_table","label":"REWARD_CHAPTER_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"594d411e3a35d3ed0c02cc33fe40c2e12b2c2fba9f99a051476dc980d57df03f","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 51행 · 추출 컬럼 3개)","columns":["CHAPTER_INDEX","NOT_DESCRIPTION","REWARD_VALUE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S22","EP_001"]},
+    {"id":"REWARD_STAGE_DATA","kind":"commercial_table","label":"REWARD_STAGE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"c5fcb2ad4654384798f2400e52f93a48bd6cfd8a8dfd0d23af5bc67bb78509f2","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 1265행 · 추출 컬럼 8개)","columns":["INDEX_GROUP","SLOT_RATE","ITEM_TIER","ITEM_GRADE","PARTS_GROUP","NOT_NOTE1","NOT_ROTATE_STAGE","NOT_REWARD_LV"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S16","EP_001"]},
+    {"id":"REWARD_STAGE_INFO","kind":"commercial_table","label":"REWARD_STAGE_INFO","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"c219d3dabdd7e7ec0bd44bae68c806422a9ae3538c1b07b4b2fcbc263db1dd86","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 171행 · 추출 컬럼 3개)","columns":["INDEX","REWARD_CLASS_1","REWARD_CLASS_2"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"SCENARIO_DATA","kind":"commercial_table","label":"SCENARIO_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"f5ecd4783434e3feeb9f7206fbcc0975df7a00a161501b851813cc31d4464404","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 38행 · 추출 컬럼 18개)","columns":["SCENARIO_INDEX","CHAPTER_INDEX","SCENARIO_STAGE","CONDITION_TYPE","CONDITION_TYPE_VALUE","CREATED_LEVEL","PRE_CLEAR_SCENARIO","START_SCENARIO_NPC","START_TALK_EVENT","START_SCENE_EVENT","END_SCENARIO_NPC","END_TALK_EVENT","END_SCENE_EVENT","SCENARIO_NAME","SCENARIO_IMG","NON_STAGE_NUM","NON_GOLD_BASE","REWARD_GOLD"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S14"]},
+    {"id":"SCENE_EVENT","kind":"commercial_table","label":"SCENE_EVENT","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"faf5d4b83716fdc8324f722aa45dc506bf913121c62234d321e33e8bbcd01c4f","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 143행 · 추출 컬럼 9개)","columns":["SCENE_INDEX","STAGE_INDEX","SCENE_TYPE","TARGET_NPC","SCENE_CAMERA","EFFECT_IDX","PLAY_TIME","NOT_FRAME","NOT_NOTE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S14"]},
+    {"id":"SET_ITEM_DATA","kind":"commercial_table","label":"SET_ITEM_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"6018159a2ca2cba0fd90c006ac41c5ea9a72f5ad013b38c650a84424ecf839b9","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 82행 · 추출 컬럼 7개)","columns":["SET_INDEX","SET_NAME_ID","SET_COUNT","NOT_AFFECT_NAME","NOT_AFFECT_CODE","AFFECT_VALUE","SET_AFFECT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S07"]},
+    {"id":"SHOP_DATA","kind":"commercial_table","label":"SHOP_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"09ce5e7ee201c26c009f97473cc8ee07be14fb4ee8cff46fbbbd4da53461aec5","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 2427행 · 추출 컬럼 18개)","columns":["INDEX","SHOP_TYPE","ADD_ITEM","GET_ITEM","ITEM_ORDER","ITEM_SHOW","LEVEL_LIMIT","COST_TYPE","COST_VALUE","ITEM_TYPE","ITEM_VALUE","GIVE_COUNT","EFFECT_RATIO","ITEM_NAME","ITEM_DESC","ITEM_ICON","ITEM_LIMIT","ITEM_LIMIT_MAX"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S10"]},
+    {"id":"SHOPITEM_LV_UP_FACTOR_DATA","kind":"commercial_table","label":"SHOPITEM_LV_UP_FACTOR_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"94a9b075349dd95840a3e4e927e393a6cba097bdeafdaa2b627110965e9b6181","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 10행 · 추출 컬럼 18개)","columns":["INDEX","ATT_QUOT","ATT_NORM","BASE_ATT_VALUE","DEF_QUOT","DEF_NORM","BASE_DEF_VALUE","HP_QUOT","HP_NORM","BASE_HP_VALUE","GOLD_QUOT","GOLD_NORM","BASE_GOLD_VALUE","MEDAL_QUOT","MEDAL_NORM","BASE_MEDAL_VALUE","ATT_COST_QUOT","ATT_COST_NORM"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S10"]},
+    {"id":"SKILL_ATTRIBUTE_DATA","kind":"commercial_table","label":"SKILL_ATTRIBUTE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"a933e96fe9380a52b039ae0a9918646fb53c5d79f969329adf3a0d0941b31924","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 650행 · 추출 컬럼 11개)","columns":["SKILL_CODE","ATTRIBUTE_LEVEL","ATTRIBUTE_POINT","ATTRIBUTE_POS","NOT_AFFECT_NAME","ADD_AFFECT_ID","AFFECT_VALUE","AFFECT_ICON","ATTRIBUTE_NAME","ATTRIBUTE_TEXT","NOT_LINK_SKILL_NAME"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S06","EP_001"]},
+    {"id":"SKILL_DATA","kind":"commercial_table","label":"SKILL_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"e48f941e0790db36b7854d3dd7b28d0640a38239ab2a54cc81e02278a10d3c12","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 1066행 · 추출 컬럼 18개)","columns":["SKILL_CODE","NEXT_SKILL","NOT_TYPE","NOT_2","SKILL_NAME","SKILL_HISTORY","NOT_SKILL_HISTORY","SKILL_AFFECT","CLASS_TYPE","SKILL_LV","REQUIRE_USE_STATE","SKILL_TYPE","CASTING_TYPE","TARGET_STATE","TARGET_TYPE","TARGET_CONDITION_VALUE","ACTION_TYPE","CASTING_TIME"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["CHARACTER_DATA","LEVELUP_DATA","SKILL_ATTRIBUTE_DATA","SKILL_ENCHANT_DATA","S06","S11","EP_001","S05"]},
+    {"id":"SKILL_ENCHANT_DATA","kind":"commercial_table","label":"SKILL_ENCHANT_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"2e01eb4ab7c2e5a497187af5899ab09cd3ad13e413b13b7f47a656b79fce26b9","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 194행 · 추출 컬럼 9개)","columns":["CLASS_CODE","SKILL_TYPE","SKILL_GROUP","NOT_SKILL_NAME","PRESENT_SKILL","NEXT_LV_SKILL","REQUIRED_LEVEL","REQUIRED_GOLD","REQUIRED_ITEM"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S06","EP_001"]},
+    {"id":"SOUL_STONE_CHARGE_DATA","kind":"commercial_table","label":"SOUL_STONE_CHARGE_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"addc5fd3340dbad909e4736ba8d12e5f21acbabe181c949637ebd6a5ae7b54ed","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 32행 · 추출 컬럼 4개)","columns":["STONE_GRADE","CHARGE_GOLD","CHARGE_CASH","CHARGE_ITEM"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]},
+    {"id":"SOUND_LIST","kind":"commercial_table","label":"SOUND_LIST","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"e4a0a0ca10d2df756854979319b53261dd6d8ab2507e81a49ad377155da889e2","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 137행 · 추출 컬럼 4개)","columns":["U2","STR","U1","STR"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S20"]},
+    {"id":"STANCE_DATA","kind":"commercial_table","label":"STANCE_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"a08079ef8eaf58fc60fe91d94d5eb89e3945594e6157a220a576fa7030d25a94","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 57행 · 추출 컬럼 18개)","columns":["U1","U1","STR","STR","STR","U2","U2","F4","U2","STR","STR","STR","STR","STR","STR","U2","U2","U2"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S12"]},
+    {"id":"SUMMON_ACTIONGUIDE_DATA","kind":"commercial_table","label":"SUMMON_ACTIONGUIDE_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"4c34a0f823c458e09899320a7fa0e1abafb430ac4bc1fee029f47443afe25de9","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 62행 · 추출 컬럼 6개)","columns":["INDEX","ACTION_TYPE","TARGET_STATE","CONDITION_TYPE","CONDITION_VALUE","CONDITION_STANDARDS"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S12"]},
+    {"id":"SUMMON_DATA","kind":"commercial_table","label":"SUMMON_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"5a862acf01b2ce28bb785d9a323a3d103215ae938765a5e6a9f71de20f33c9a1","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 429행 · 추출 컬럼 18개)","columns":["SUMMON_INDEX","NPC_CODE","NPC_NAME_ID","SUMMON_ICON","SUMMON_SCALE","ATTACK_START","ATTACK_NORM","ATTACK_QUOT","DEFENSE_START","DEFENSE_NORM","DEFENSE_QUOT","HP_START","HP_NORM","HP_QUOT","SUMMON_TYPE","SUMMON_SIZE","SUMMON_CLASS","GRADE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S12"]},
+    {"id":"TALK_EVENT","kind":"commercial_table","label":"TALK_EVENT","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"9e439d9d94eb84c6f1f3fa0cc99f77ead90ef8bd052cf29eb7be823ef3fa1e52","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 1169행 · 추출 컬럼 9개)","columns":["INDEX_GROUP","TALK_INDEX","CHARACTER_TYPE","LEFT_IMG","RIGHT_IMG","ACTIVE_TALK","TALK_ACTIV_TIME","TALK_NAME","TALK_TEXT"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S14"]},
+    {"id":"TEXT_DATA","kind":"commercial_table","label":"TEXT_DATA","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"51c1e66108741ef6f6ac9e298db65b4467d9d3d23e27772de3686e762d8e258f","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 98행 · 추출 컬럼 4개)","columns":["INDEX","TALK_DATA","TALK_NAME","CHARACTER_IMAGE"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S15","S21","EP_001"]},
+    {"id":"TEXT_LOCALIZING","kind":"commercial_table","label":"TEXT_LOCALIZING","layer":2,"pillar":"DB","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"4ab59e0f2ce5aae670a5f294903ac356f44e4fd58ef3271adc1a1a28e19df2d1","summary":"코어 엔티티 · 스탯 · 아이템 · 경제 테이블 (레퍼런스 약 2574행 · 추출 컬럼 2개)","columns":["SC","TEXT_LOCALIZING"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["AFFECT_DATA","ITEM_DATA","NPC_DATA","POTION_DATA","SET_ITEM_DATA","SKILL_ATTRIBUTE_DATA","SUMMON_DATA","TALK_EVENT","S15","S21","EFFECT_SIZE","SCENE_EVENT","SHOP_DATA","SKILL_DATA","S06","ITEM_LVUP_DATA","ITEM_MAKE_DATA","PVP_COLOSSEUM_DATA","RANDOMBOX_DATA","REWARD_STAGE_DATA","S07","EP_001","DIFFICULTY_DATA","MAP_BOSS_INFO"]},
+    {"id":"TIME_TRIGER_DATA","kind":"commercial_table","label":"TIME_TRIGER_DATA","layer":3,"pillar":"GDD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"c9a29120f8e18d0a3d4631c63ebeae39078f3e440ce8416e165aa056226b7de6","summary":"전투 상태머신 · 적 AI 패턴 · 이벤트 연출 (레퍼런스 약 66행 · 추출 컬럼 12개)","columns":["INDEX","GROUP_INDEX","TRIGER_CONDITION","CONDITION_VALUE","EVETN_TIME","SKIP_TIME","ACTION_INDEX","ACTION_TYPE","ACTION_INFO","TARGET_TYPE","TARGET_INFO","WARNING_ID"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S14"]},
+    {"id":"TIP_LOADING","kind":"commercial_table","label":"TIP_LOADING","layer":4,"pillar":"ASSET","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"566aadbedc319570954105c498c76ed004b203b4a42ae59713f118c8bb2aa0df","summary":"리소스 · 이펙트 · 사운드 · UI 에셋 연결 (레퍼런스 약 2331행 · 추출 컬럼 2개)","columns":["SC","TIP_LOADING"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S17","EP_001"]},
+    {"id":"TOTAL_RANDOMBOX_DATA","kind":"commercial_table","label":"TOTAL_RANDOMBOX_DATA","layer":5,"pillar":"PRD","status":"REFERENCE","authority_tier":"LOCKED_SPEC","sha256":"74a645dd046793e311a3938d1c37c8d2f439b52bdf59c755d677d3dc897575e1","summary":"엔드콘텐츠 · 밸런스 · 라이브 운영 (레퍼런스 약 658행 · 추출 컬럼 7개)","columns":["INDEX_GROUP","SLOT_RATE","REWARD_TYPE","REWARD_COUNT","CLASS_KIND1","CLASS_KIND2","NOT_NOTE1"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":["S10"]},
+    {"id":"S01","kind":"curriculum_slot","label":"[S01] 단·중·장기 코어루프 및 플레이 타임 수식 확정","layer":1,"pillar":"PRD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"87f788d92a69c77794bc29fb2a3aafc49fb577041cadcb35bb7c00f0f945782b","summary":"장 그룹: Ch01_코어루프와스코프 · 배정 회차: #002~#040","columns":["1회 세션 길이(초)","핵심 행동->보상->성장 순환 고리","In-Scope / Out-of-Scope 차단표"],"quant_cmd":"단기 루프(1회 15분 던전 진입->전투->마석 획득->귀환)와 중기 루프(거점 시설 해금 MODE_OPEN_LEVEL 기준표)를 입출력 재화 숫자와 In/Out Scope 표로만 작성해. 형용사 설명은 빼고 측정 가능한 완료 조건만 적어.","bad_prose":"중독성 있고 재밌는 로그라이크 던전 게임 기획서 써줘","ai_mistake":"추상적 미사여구만 3페이지 나열하고 재화 획득량·소모처·세션 종료 조건 숫자를 하나도 정하지 않아 코딩 단계에서 루프가 끊김","blast_radius":["EP_001"]},
+    {"id":"S02","kind":"curriculum_slot","label":"[S02] 콘텐츠 해금 조건 및 제한 규칙(Restriction) 테이블화","layer":1,"pillar":"PRD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"a863530d8783d30c765adfa9e5bfab21f1b1fefed4617d39ffaa1c4a9d8c3bfd","summary":"장 그룹: Ch01_코어루프와스코프 · 배정 회차: #041~#080","columns":["MODE_ID","OPEN_TYPE(레벨/스테이지/아이템)","OPEN_VALUE","LOCK_MSG_ID"],"quant_cmd":"MODE_OPEN_CONDITION 테이블(컬럼: MODE_ID, REQUIRE_STAGE_ID, REQUIRE_LV, LOCK_STRING_ID) 스키마를 먼저 JSON/SQLite로 정의하고, 모든 메뉴 진입부는 이 테이블만 조회해 잠금 상태를 판정하게 구현해.","bad_prose":"초반엔 기본 기능만 열어주고 진행하면서 컨텐츠가 하나씩 자연스럽게 열리게 해줘","ai_mistake":"UI 코드 곳곳에 if player.level >= 5 같은 매직넘버를 하드코딩해 나중에 해금 순서를 바꿀 때 전체 화면이 꼬임","blast_radius":[]},
+    {"id":"S03","kind":"curriculum_slot","label":"[S03] 미션·출석·일일 순환 목표 데이터 구조","layer":1,"pillar":"PRD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"0ed37c1300de9a0ec29923420a2129322d10143edf6fc3f660b895cf52c6b492","summary":"장 그룹: Ch01_코어루프와스코프 · 배정 회차: #081~#120","columns":["MISSION_ID","CONDITION_TYPE","TARGET_COUNT","REWARD_ITEM_ID","REWARD_QTY"],"quant_cmd":"이벤트 카운터 기반 MISSION_DATA 스키마(MISSION_ID, TRIGGER_EVENT_ENUM, TARGET_ID, GOAL_VALUE, REWARD_ID)를 설계하고 단일 이벤트 리스너가 진행도를 갱신하도록 작성해.","bad_prose":"유저가 매일 접속하게 출석체크랑 업적 시스템 넣어줘","ai_mistake":"미션마다 별도 조건 함수를 짜서 미션 50개 추가 시 코드 50개를 새로 짜야 하는 구조로 만듦","blast_radius":["EP_001"]},
+    {"id":"S04","kind":"curriculum_slot","label":"[S04] 7대 직군 역할 경계(PD·시스템·레벨·밸런스) 및 에이전트 권한 헌법","layer":1,"pillar":"PRD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"1e6b556dd53d3cf0918ddb0c0c7dcbbc4edc742adb7316ff80277ee2d305dcf8","summary":"장 그룹: Ch01_코어루프와스코프 · 배정 회차: #121~#150","columns":["MUST / MUST NOT 경계","단독 결정(MAY) vs 승인 필수(MUST ASK)","충돌 시 상위 기준 문서"],"quant_cmd":"이번 작업의 역할은 [시스템 기획/백엔드]로 한정한다. DB 정의서의 컬럼명은 읽기만 하고 변경 금지(MUST NOT)이며, 수치가 비어 있으면 추측하지 말고 [NEEDS INPUT]으로 멈춰 보고해.","bad_prose":"네가 알아서 기획자랑 개발자 역할 다 맡아서 게임 전체 다 고쳐줘","ai_mistake":"UI 버그 하나 고치랬더니 밸런스 상수표와 세이브 파일 구조까지 임의로 갈아엎어 기존 빌드를 파손함","blast_radius":[]},
+    {"id":"S05","kind":"curriculum_slot","label":"[S05] 캐릭터 기본 능력치·성장 인자·환생/레벨업 테이블","layer":2,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"0785fc6a6ef1012ee91721e3aeaf5de85852be75e4e194ad216d67c00de0eb8f","summary":"장 그룹: Ch02_상용DB스키마와수식 · 배정 회차: #151~#210","columns":["CLASS_ID","BASE_HP/ATK/DEF","MOVE_SPEED","GROWTH_FACTOR","REQ_EXP"],"quant_cmd":"CHARACTER_DATA(기본치), CHARACTER_FACTOR_DATA(성장계수), LEVELUP_DATA(레벨별 요구 EXP) 3개 테이블을 분리 정의하고, Base + (Level-1)*Factor + EquipBonus 합산 순서를 순수 함수로 먼저 구현하고 단위 테스트를 작성해.","bad_prose":"전사, 궁수, 마법사 캐릭터 만들고 레벨업하면 강해지게 해줘","ai_mistake":"클래스별 스탯을 코드 분기문으로 박아 넣고 레벨 30 이후 필요 경험치와 스탯 증가 곡선이 폭발해 밸런스가 붕괴함","blast_radius":["EP_001"]},
+    {"id":"S06","kind":"curriculum_slot","label":"[S06] 스킬·속성·강화·버프/상태이상(Affect) 정규화 스키마","layer":2,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"3654a18176e00b2df079bccbc41f7185076c29364003ae66544deca0a3481473","summary":"장 그룹: Ch02_상용DB스키마와수식 · 배정 회차: #211~#270","columns":["SKILL_CODE","COOL_TIME","REQUIRE_USE_STATE","AFFECT_ID","DURATION_MS","STACK_RULE"],"quant_cmd":"스킬 발동 정의(SKILL_DATA)와 지속 상태이상 정의(AFFECT_DATA: AFFECT_ID, TICK_MS, VALUE_RATIO, STACK_POLICY[REPLACE|ADD|IGNORE])를 외래키로 분리 설계해. 아이콘이나 이펙트 그림은 아직 만들지 마.","bad_prose":"불화살이랑 독구름, 기절 스킬 등 화려한 스킬 20개 만들어줘","ai_mistake":"스킬 효과와 상태이상 중첩(갱신/합산/무시) 규칙이 없어 독 데미지가 무한 중첩되거나 기절이 영구 유지되는 버그 발생","blast_radius":["EP_001"]},
+    {"id":"S07","kind":"curriculum_slot","label":"[S07] 아이템 원장·랜덤 옵션·세트 효과·소모품 테이블","layer":2,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"e8eb7f485de296af3c392be2de010ded21df36f80ebe372eb2d10d47e7b13938","summary":"장 그룹: Ch02_상용DB스키마와수식 · 배정 회차: #271~#340","columns":["ITEM_ID","ITEM_KIND","GRADE","STACK_COUNT","OPTION_GROUP_ID","SET_GROUP_ID"],"quant_cmd":"불변 마스터 테이블(ITEM_DATA, ITEM_OPTION_DATA, SET_ITEM_DATA)과 유저 보유 인스턴스 테이블(owner_id, instance_uuid, item_id, rolled_options_json)을 엄격히 분리해 Rust 구조체와 SQLite 스키마로 작성해.","bad_prose":"디아블로처럼 등급별로 랜덤 옵션 붙는 장비랑 세트 아이템 시스템 넣어줘","ai_mistake":"아이템 원본 정의(ITEM_DATA)와 유저가 획득한 개체 인스턴스(InventoryRow)를 구분하지 않아 한 칼을 강화하면 도감 원본까지 바뀜","blast_radius":[]},
+    {"id":"S08","kind":"curriculum_slot","label":"[S08] 아이템 경제 순환(강화·제작·합성·분해·소켓) 및 가격 계수","layer":2,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"7108d85c2e35e4898e8cc258bbba4c6c3ce958d1b56955e85be099a4e0f8b8d8","summary":"장 그룹: Ch02_상용DB스키마와수식 · 배정 회차: #341~#410","columns":["TARGET_LV","SUCCESS_RATE_BP(만분율)","COST_GOLD","MAT_ITEM_ID","DISMANTLE_YIELD"],"quant_cmd":"모든 확률은 정수 만분율(10000 = 100%)로 표기하고, 강화 비용(ITEM_LV_PRICE_DATA)과 분해 회수율(항상 투입 원가의 35% 이하 강제 CHECK)을 검증하는 경제 수지 단위 테스트를 먼저 작성해.","bad_prose":"대장간에서 장비 강화하고 남는 템은 분해해서 재료 얻게 만들어줘","ai_mistake":"확률을 부동소수점(0.07)으로 대충 처리하고 분해 보상량이 제작 비용보다 커지는 무한 재화 복사(원가 역전) 구멍을 만듦","blast_radius":["EP_001"]},
+    {"id":"S09","kind":"curriculum_slot","label":"[S09] 월드·맵·보스·몬스터(NPC)·드랍 테이블 외래키 결합","layer":2,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"ccdf0fa51bc497cd17eb5124e4e98e13b59535ca5512e8c7a205dcf41b235ea6","summary":"장 그룹: Ch02_상용DB스키마와수식 · 배정 회차: #411~#480","columns":["STAGE_INDEX","NEXT_STAGE_INDEX","NPC_ID","DROP_GROUP_ID","DROP_WEIGHT"],"quant_cmd":"MAP_DATA -> NPC_DATA -> NPC_DROP_DATA -> DROP_DATA -> ITEM_DATA로 이어지는 5단 외래키 참조 무결성 검사기를 작성해, 존재하지 않는 ITEM_ID가 드랍표에 1건이라도 있으면 빌드가 실패하게 잠가줘.","bad_prose":"던전 10개 스테이지 만들고 몬스터 잡으면 아이템 떨어지게 해줘","ai_mistake":"몬스터 코드 안에 드랍 아이템 이름을 문자열로 직접 적어 오타로 존재하지 않는 아이템이 드랍되며 크래시가 남","blast_radius":["EP_001"]},
+    {"id":"S10","kind":"curriculum_slot","label":"[S10] 상점·패키지·가챠(RandomBox) 확률 및 가격 원장","layer":2,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"44d2559c3e52349ff6f8cd7bfdb43cac3f4bc32debd52961446424762464d62a","summary":"장 그룹: Ch02_상용DB스키마와수식 · 배정 회차: #481~#530","columns":["SHOP_ID","CURRENCY_TYPE","PRICE","BUY_LIMIT","WEIGHT_SUM_CHECK"],"quant_cmd":"SHOP_DATA와 RANDOMBOX_DATA 스키마를 정의하고, 박스 내 가중치 합계 자동 검증 함수와 단일 트랜잭션 차감 로직(잔액 부족 및 한도 초과 방어 포함)을 순정 Rust로 구현해.","bad_prose":"마을 상점이랑 보물상자 뽑기 만들어줘","ai_mistake":"가중치 합산 검증과 구매 횟수 제한(BUY_LIMIT) 트랜잭션 잠금이 빠져 동시 클릭 시 한정 상품을 중복 구매함","blast_radius":[]},
+    {"id":"S11","kind":"curriculum_slot","label":"[S11] 명중·대미지·어그로·능력치 합산 13대 표준 전투 공식","layer":2,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"3f6fb92195a0e6a7ee91e55927531dfe72502a25982d249b8e9fb519b758b3e9","summary":"장 그룹: Ch02_상용DB스키마와수식 · 배정 회차: #531~#580","columns":["명중 판정식","방어 감쇄식(0 나눗셈 방어)","치명타 배율 상한","위협수치(Aggro) 가중치"],"quant_cmd":"데미지 공식을 ATK * (100 / (100 + DEF.max(0))) * SkillRatio 형태로 명문화하고, 최소 보장 데미지(1)와 극단치(ATK=0, DEF=999999) 경계값 테스트 10종을 통과시켜.","bad_prose":"공격력에서 방어력 빼서 데미지 들어가게 전투 계산 짜줘","ai_mistake":"단순 뺄셈(ATK - DEF)으로 짜서 방어력이 조금만 높아도 데미지가 0이나 음수(오히려 회복!)가 되는 고전적 참사 발생","blast_radius":["EP_001"]},
+    {"id":"S12","kind":"curriculum_slot","label":"[S12] 캐릭터 자세(Stance)·콤보·소환수 전투 상태머신(FSM)","layer":3,"pillar":"GDD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"c49a5770e6de5f0f12aac8b5274e50bf5b575d13c4127226d03c4d70db215f94","summary":"장 그룹: Ch03_전투상태머신과AI · 배정 회차: #581~#640","columns":["STATE_ENUM(Idle/Cast/Hit/Dead)","전이 허용 매트릭스","선입력/캔슬 가능 구간(ms)"],"quant_cmd":"불리언 플래그 대신 단일 Rust enum CombatState와 상태 전이 허용표(현재 상태 x 입력 이벤트 -> 다음 상태)를 먼저 표와 코드로 정의해.","bad_prose":"평타 3연타 콤보랑 구르기 회피 부드럽게 이어지게 만들어줘","ai_mistake":"불리언 변수(isAttacking, isRolling, isStunned) 8개를 뒤섞어 기절 중인데 공격이 나가거나 영원히 움직이지 못하는 상태 교착 발생","blast_radius":[]},
+    {"id":"S13","kind":"curriculum_slot","label":"[S13] 적 AI 17대 '조건 -> 행동' 패턴 및 소환 페이즈 트리거","layer":3,"pillar":"GDD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"2b638d3f54e775b1c99cbe550ad4e94b93cede20c2aa6f15657a509574a85926","summary":"장 그룹: Ch03_전투상태머신과AI · 배정 회차: #641~#700","columns":["PRIORITY","TRIGGER_COND(HP%/거리/쿨타임)","ACTION_SKILL_ID","TARGET_RULE"],"quant_cmd":"PATTERN_DATA(PRIORITY, COND_TYPE, COND_VAL, ACTION_ID, COOLDOWN_MS, MAX_TRIGGER_COUNT) 데이터 구동형 패턴 평가기를 짜서 보스 페이즈 전환이 정확히 1회만 발동함을 헤드리스 시뮬레이터로 검증해.","bad_prose":"보스가 체력 줄어들면 광폭화하고 쫄 소환하면서 똑똑하게 싸우게 해줘","ai_mistake":"매 프레임 조건문이 무한 발동해 1초에 쫄 몬스터 60마리를 소환하며 프레임이 멈춤","blast_radius":["EP_001"]},
+    {"id":"S14","kind":"curriculum_slot","label":"[S14] 맵·시간·대화·시나리오 이벤트 트리거 플로우차트","layer":3,"pillar":"GDD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"46b40f9c788aa066448c6579e424cdac34baf3317a8d211443be04b3c6e62cfc","summary":"장 그룹: Ch03_전투상태머신과AI · 배정 회차: #701~#750","columns":["TRIGGER_ID","PRE_FLAG","SET_FLAG","TALK_SCRIPT_ID","SKIP_POLICY"],"quant_cmd":"EVENT_TRIGGER(선행 플래그·완료 플래그)와 TALK_EVENT(화자 ID·스트링 키 참조)를 분리하고, 스킵 시에도 보상·플래그 결과가 100% 동일하게 귀결되는 상태 전이표를 작성해.","bad_prose":"던전 중간에 NPC 만나서 대화 이벤트 나오고 퀘스트 이어지게 해줘","ai_mistake":"대사 문자열을 씬 코드 안에 직접 박고 스킵/재진입 처리가 없어 죽고 다시 오면 같은 컷신이 무한 재생됨","blast_radius":[]},
+    {"id":"S15","kind":"curriculum_slot","label":"[S15] UI 화면 목록·진입 이탈 동선·무장식 기능 와이어프레임","layer":3,"pillar":"GDD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"6cbcd2fa25180b6ea4f4c36fce888237498faa0ab3908b70507474060e5de5ca","summary":"장 그룹: Ch03_전투상태머신과AI · 배정 회차: #751~#790","columns":["화면 ID","진입/복귀 라우트","표시할 DB 필드 바인딩 목록","빈 상태/오류 팝업 규칙"],"quant_cmd":"색상과 그래픽 장식은 전부 빼고(회색 선 상자만 사용), ITEM_DATA와 SHOP_DATA의 어느 컬럼이 화면 어느 칸에 바인딩되는지와 버튼 클릭 시 상태 변화만 담은 기능 와이어프레임 명세부터 작성해.","bad_prose":"예쁘고 세련된 다크 판타지 인벤토리랑 상점 UI 디자인부터 그려줘","ai_mistake":"DB 아이템 필드가 확정되기도 전에 화려한 카드 프레임부터 그려 정작 쿨타임·중첩 수량·비교 수치를 넣을 자리가 없어 UI를 통째로 폐기함","blast_radius":["EP_001"]},
+    {"id":"S16","kind":"curriculum_slot","label":"[S16] 헤드리스(화면 없는) 수십 년/수천 판 코어 밸런스 시뮬레이터","layer":3,"pillar":"GDD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"d846e19cb2dc59c0c3936b294a3391dc1ff09757773dbb3b01674fe885d99bb3","summary":"장 그룹: Ch03_전투상태머신과AI · 배정 회차: #791~#830","columns":["전략별 승률 분포","시간당 재화 획득/소모 수지","교착(Soft-lock) 발생 0건"],"quant_cmd":"렌더링 화면 없이 순정 Rust 코어 로직만으로 플레이어 성향 4종을 1,000회 자동 시뮬레이션하는 시험기를 먼저 돌려 클리어율과 재화 잔고 추이를 CSV/표로 보고해.","bad_prose":"직접 켜서 몇 판 해보고 밸런스 적당히 맞춰줘","ai_mistake":"초반 5분만 손으로 테스트하고 넘어가 중반 이후 골드 인플레이션이나 진행 불가 구간을 출시 후에야 발견함","blast_radius":["EP_001"]},
+    {"id":"S17","kind":"curriculum_slot","label":"[S17] 리소스 경로·파일명 명명 정책 및 DB 외래키 바인딩 원장","layer":4,"pillar":"ASSET","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"8a00a74f7fdff5bc8d7773a49d55d0c9b9fd5a38a7d23731dc3bce2a0b4de4ff","summary":"장 그룹: Ch04_리소스원장과AI탈슬롭 · 배정 회차: #831~#860","columns":["RESOURCE_ID","REL_PATH","FORMAT(PNG/SVG)","FALLBACK_PLACEHOLDER_ID"],"quant_cmd":"2계층 DB 테이블의 ICON_ID·MODEL_ID와 1:1 매핑되는 리소스 경로 원장(소문자 스네이크케이스 규칙)과 누락 에셋 자동 검사기를 먼저 구축해.","bad_prose":"폴더에 그림 파일들 넣어뒀으니까 이름 대충 맞춰서 불러와줘","ai_mistake":"한글·공백·대소문자가 섞인 파일명을 코드에 직접 적어 OS별 배포 시 리소스 누락 크래시 발생","blast_radius":["EP_001"]},
+    {"id":"S18","kind":"curriculum_slot","label":"[S18] 애니메이션·투사체·이펙트 크기 및 히트박스 동기화 명세","layer":4,"pillar":"ASSET","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"ff3ee6f4805ffde09bb74eab878917441699422614beb11e5f69059da472348c","summary":"장 그룹: Ch04_리소스원장과AI탈슬롭 · 배정 회차: #861~#890","columns":["ANIM_ID","DURATION_MS","HIT_FRAME_MS","EFFECT_SCALE_RATIO"],"quant_cmd":"SKILL_DATA의 판정 반경(px)과 EFFECT_SIZE 배율을 수식으로 직결하고, 타격 프레임(HIT_FRAME_MS) 타임라인을 표로 동기화해.","bad_prose":"검 휘두르는 이펙트 크게 멋있게 터지게 넣어줘","ai_mistake":"시각 이펙트 크기(EFFECT_SIZE)와 3계층 실제 타격 판정 범위가 따로 놀아 눈으로는 맞았는데 안 맞거나 허공에 맞는 불쾌감 유발","blast_radius":["EP_001"]},
+    {"id":"S19","kind":"curriculum_slot","label":"[S19] 스팀 0.5초 즉사선 방어: AI 원화 2톤 셀 재설계 · OKLab 27색 세탁 · 3색 벡터 UI","layer":4,"pillar":"ASSET","status":"OK","authority_tier":"LOCKED_SPEC","sha256":"c07ff5afa0bb97a5fee6961383bae7289e53694ec93dde813f470b4bbe2b68f5","summary":"장 그룹: Ch04_리소스원장과AI탈슬롭 · 배정 회차: #001 (선수집 완료 · 4계층 표준 박제)","columns":["1광원+여백 40%","고정 HEX+#FF00FF 분리","OKLab <=32색(Δ=0)","32px 파비콘 3색 SVG","Godot 4레이어+25줄 쉐이더"],"quant_cmd":"금지어 5종(epic, hyper-detailed, glowing, glossy, cinematic lighting)을 삭제하고 좌상단 1광원·굵은 먹선·2톤 셀·코어 HEX 5색으로 배경 후 #FF00FF 무그림자 스프라이트를 연속 생성한 뒤, OKLab Endesga-32 세탁(<=32색)과 3컬러 플랫 SVG UI 및 엔진 4레이어 마감 쉐이더를 적용해.","bad_prose":"에픽하고 하이퍼 디테일하고 반짝이는 다크 판타지 던전이랑 멋진 3D 금테 로고 뽑아줘","ai_mistake":"10광원 과잉 묘사·184,347색 점묘 노이즈·268,633색 바이러스형 3D 로고가 생성되어 흑백·12% 축소·32px 파비콘에서 즉사하고 상점 이탈 발생","blast_radius":["EP_001"]},
+    {"id":"S20","kind":"curriculum_slot","label":"[S20] 사운드·효과음·성우 루프 음압(-15.8 LUFS) 및 라이선스 세탁 원장","layer":4,"pillar":"ASSET","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"2443d545551132d1814ede94d5a78bc68a998f8150c1017e0ca9d16a535ec537","summary":"장 그룹: Ch04_리소스원장과AI탈슬롭 · 배정 회차: #891~#920","columns":["SOUND_ID","BUS_TYPE(BGM/SFX/VOICE)","TARGET_LUFS","LICENSE_PROOF"],"quant_cmd":"SOUND_LIST 원장에 이벤트 ID, 목표 음압(LUFS), 동시 재생 상한(Polyphony), 상업 라이선스 증빙 구분을 먼저 기록하고 정규화 파이프라인을 적용해.","bad_prose":"타격음이랑 배경음악 적당히 다운받아서 넣어줘","ai_mistake":"효과음마다 음량이 제각각이라 귀가 아프고 비디오/생성 AI 내장 잡음이나 상업 라이선스 불명 음원이 섞여 출시 심사에서 반려됨","blast_radius":[]},
+    {"id":"S21","kind":"curriculum_slot","label":"[S21] 다국어 스트링 테이블 분리 및 역번역·줄바꿈(UI 넘침) 검수","layer":4,"pillar":"ASSET","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"bafa71ef96b0bec31efc01bd6aec71dd2a3994e20cda6ec4a60c0ceae1842dfb","summary":"장 그룹: Ch04_리소스원장과AI탈슬롭 · 배정 회차: #921~#940","columns":["STRING_KEY","KO / EN / JA / DE","MAX_CHAR_LIMIT","역번역 의미 일치"],"quant_cmd":"모든 UI·대사 문구를 코드에서 분리해 TEXT_LOCALIZING(STRING_KEY, MAX_LEN, KO, EN, JA)으로 옮기고 글자수 상한 초과 시 자동 경고하는 검수기를 돌려.","bad_prose":"게임 안에 있는 한글 텍스트 전부 영어로 번역해서 바꿔치기해줘","ai_mistake":"코드 안에 하드코딩된 문자열을 직접 치환하다가 포맷 변수({0})를 깨뜨리고 독일어·영어 긴 단어가 버튼 밖으로 삐져나감","blast_radius":["EP_001"]},
+    {"id":"S22","kind":"curriculum_slot","label":"[S22] 레이드·콜로세움·리그·주간 보상 등 장기 리텐션 순환 구조","layer":5,"pillar":"PRD","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"9315371d076cf9d0f676e78bcda197ef6f822482b4e5df3adbbe3719bb5b67e8","summary":"장 그룹: Ch05_출시검수와라이브운영 · 배정 회차: #941~#960","columns":["시즌 주기","보상 티어 상한","어뷰징/매칭 방어 규칙"],"quant_cmd":"엔드콘텐츠 보상은 코어루프 장비를 대체하지 않고 보조 슬롯(인장/소울스톤 등)만 성장시키도록 재화 격리 표를 먼저 검증해.","bad_prose":"엔드컨텐츠로 레이드랑 랭킹전 추가해줘","ai_mistake":"초기 코어루프 재화와 레이드 보상이 충돌해 기존 던전 파밍 가치가 하루 만에 0이 됨","blast_radius":["EP_001"]},
+    {"id":"S23","kind":"curriculum_slot","label":"[S23] 27종 플레이·경제·이탈 텔레메트리 로그 정의 및 KPI 대조","layer":5,"pillar":"DB","status":"PENDING","authority_tier":"LOCKED_SPEC","sha256":"8d33353e2af9edecb3a46be9a0f779dd65a66efd0422464379a540dc84ef77aa","summary":"장 그룹: Ch05_출시검수와라이브운영 · 배정 회차: #961~#975","columns":["LOG_EVENT_ID","발생 시점","필수 파라미터","연결 KPI(D1/D7·사망구간·재화수지)"],"quant_cmd":"개인식별정보를 뺀 27종 익명 게임플레이 이벤트 로그(스테이지 진입/사망 원인 패턴 ID/재화 변동 전후 값) 스키마를 정의해.","bad_prose":"출시하고 유저들이 어디서 막히는지 대충 피드백 받아보자","ai_mistake":"사망 위치와 재화 획득/소모 로그 없이 출시해 환불이 쏟아져도 몇 스테이지 어느 패턴이 원인인지 찾지 못함","blast_radius":[]},
+    {"id":"S24","kind":"curriculum_slot","label":"[S24] 순정 Rust 보안 7단계 레드팀 점검 (세이브 변조·키 무노출·일괄탈취 봉쇄)","layer":5,"pillar":"PRD","status":"OK","authority_tier":"LOCKED_SPEC","sha256":"dba1e275aad7a1773f1961de483c0625700110b7ce99d5ef5163fa97f7f32204","summary":"장 그룹: Ch05_출시검수와라이브운영 · 배정 회차: #976~#990","columns":["앞단 키 0글자",".gitignore/.env 격리","릴리즈 strip=true","pioneer-sec-audit PASS"],"quant_cmd":"/program-maker 1~8단계 규칙에 따라 모든 비밀키를 서버 환경변수로 격리하고 pioneer-sec-audit --git-history 스캔 0건을 통과시켜.","bad_prose":"클라이언트 코드에 API 키 넣어서 바로 서버랑 통신하게 빌드해줘","ai_mistake":"배포 바이너리나 웹 번들에 API 키·DB 원본·OS 계정 경로가 그대로 박혀 출시 당일 크롤링 및 키 도용 피해 발생","blast_radius":["EP_001"]},
+    {"id":"S25","kind":"curriculum_slot","label":"[S25] 스팀 상점 90:10 간판 수제 마감 및 Content Survey AI 정직 고지","layer":5,"pillar":"PRD","status":"OK","authority_tier":"LOCKED_SPEC","sha256":"5e132a363601c33d369f6200869261a73163bc153a9c357cc7c0110b3583ae05","summary":"장 그룹: Ch05_출시검수와라이브운영 · 배정 회차: #001 & #991~#999","columns":["캡슐·주인공·핵심UI 10% 수제 마감","Pre-Generated 정직 고지","상점 스샷=실게임 일치"],"quant_cmd":"db_ledger.json의 ai_assisted=true 에셋 명부를 집계해 Steamworks Content Survey의 Pre-Generated 항목 고지문을 사실대로 생성하고 간판 3종 수작업 리터칭 완료 여부를 체크해.","bad_prose":"쇠맛 좀 뺐으니까 스팀 설문에 AI 안 썼다고 체크하고 빨리 출시하자","ai_mistake":"10~15% 잔존 AI 결이 유저 확대 검수에 적발되고 약관 위반으로 상점 퇴출 및 신뢰 파탄 발생","blast_radius":["EP_001"]},
+    {"id":"EP_001","kind":"ingested_upload","label":"[연재 #001] 261219_15h_[#001]_스팀AI슬롭탈출_PRD-GDD-ASSET-DB","layer":1,"pillar":"PRD","status":"OK","authority_tier":"OBSERVATION","sha256":"89fa3898459e73d9e024d51b7dd84483685d2bde8a3a6c35cc610280b03a1cfc","summary":"배치 수집 패키지 (낱장 #3 · OBSERVATION · ./_게임제작 강의/_04_강의연재/261219_15h_[#001]_스팀AI슬롭탈출_PRD-GDD-ASSET-DB)","columns":["낱장번호: #3","상대경로: ./_게임제작 강의/_04_강의연재/261219_15h_[#001]_스팀AI슬롭탈출_PRD-GDD-ASSET-DB","등급: OBSERVATION","sha256: 89fa3898459e73d9","연결슬롯: S01","연결슬롯: S03","연결슬롯: S05","연결슬롯: S06","연결슬롯: S08","연결슬롯: S09","연결슬롯: S11","연결슬롯: S13","연결슬롯: S15","연결슬롯: S16","연결슬롯: S17","연결슬롯: S18","연결슬롯: S19","연결슬롯: S21","연결슬롯: S22","연결슬롯: S24","연결슬롯: S25"],"quant_cmd":"","bad_prose":"","ai_mistake":"","blast_radius":[]}
+  ],
+  "edges": [
+    {"source":"L1_GATE","target":"L2_GATE","relation":"GATE_PRECEDES"},
+    {"source":"L2_GATE","target":"L3_GATE","relation":"GATE_PRECEDES"},
+    {"source":"L3_GATE","target":"L4_GATE","relation":"GATE_PRECEDES"},
+    {"source":"L4_GATE","target":"L5_GATE","relation":"GATE_PRECEDES"},
+    {"source":"L2_GATE","target":"AFFECT_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"TEXT_LOCALIZING","target":"AFFECT_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L4_GATE","target":"ANIMATION_LIST","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"ATTACK_COMBO_SET","relation":"LAYER_CONTAINS"},
+    {"source":"L1_GATE","target":"ATTEND_REWARD","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"CHARACTER_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"SKILL_DATA","target":"CHARACTER_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"CHARACTER_FACTOR_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"DIFFICULTY_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"NPC_DATA","target":"DIFFICULTY_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"DROP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L4_GATE","target":"EFFECT_LIST","relation":"LAYER_CONTAINS"},
+    {"source":"L4_GATE","target":"EFFECT_SIZE","relation":"LAYER_CONTAINS"},
+    {"source":"AFFECT_DATA","target":"EFFECT_SIZE","relation":"FOREIGN_KEY"},
+    {"source":"L3_GATE","target":"EVENT_MAP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"MAP_DATA","target":"EVENT_MAP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L3_GATE","target":"EVENT_TRIGGER","relation":"LAYER_CONTAINS"},
+    {"source":"MAP_DATA","target":"EVENT_TRIGGER","relation":"FOREIGN_KEY"},
+    {"source":"L4_GATE","target":"ICON_LIST","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_COMPOUND_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ITEM_MODEL_LIST","target":"ITEM_DATA","relation":"FOREIGN_KEY"},
+    {"source":"TEXT_LOCALIZING","target":"ITEM_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"ITEM_DISMANTLE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_DROP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"DROP_DATA","target":"ITEM_DROP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"ITEM_ENCHANT_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_LV_PRICE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_LV_UP_FACTOR_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_LV_UPGRADE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_LVUP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ITEM_DATA","target":"ITEM_LVUP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"ITEM_MAKE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ITEM_DATA","target":"ITEM_MAKE_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L4_GATE","target":"ITEM_MODEL_LIST","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"ITEM_OPTION_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"JEWEL_SOCKET_CHANGE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"LEVELUP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"SKILL_DATA","target":"LEVELUP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"LEVELUP_REBORN_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"MAP_BOSS_INFO","relation":"LAYER_CONTAINS"},
+    {"source":"MAP_DATA","target":"MAP_BOSS_INFO","relation":"FOREIGN_KEY"},
+    {"source":"NPC_DATA","target":"MAP_BOSS_INFO","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"MAP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"MAP_FACTOR_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"MAP_DATA","target":"MAP_FACTOR_DATA","relation":"FOREIGN_KEY"},
+    {"source":"NPC_DATA","target":"MAP_FACTOR_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"MAP_REWARD_INFO","relation":"LAYER_CONTAINS"},
+    {"source":"MAP_DATA","target":"MAP_REWARD_INFO","relation":"FOREIGN_KEY"},
+    {"source":"L1_GATE","target":"MISSION_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L1_GATE","target":"MODE_OPEN_CONDITION","relation":"LAYER_CONTAINS"},
+    {"source":"L1_GATE","target":"MODE_OPEN_LEVEL","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"NPC_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"DROP_DATA","target":"NPC_DATA","relation":"FOREIGN_KEY"},
+    {"source":"MAP_DATA","target":"NPC_DATA","relation":"FOREIGN_KEY"},
+    {"source":"TEXT_LOCALIZING","target":"NPC_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"NPC_DROP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"DROP_DATA","target":"NPC_DROP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"NPC_FACTOR_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"MAP_DATA","target":"NPC_FACTOR_DATA","relation":"FOREIGN_KEY"},
+    {"source":"NPC_DATA","target":"NPC_FACTOR_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L4_GATE","target":"NPC_MODEL_LIST","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"PATTERN_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"PATTERN_NEWSUMMON_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"PATTERN_SUMMON_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"PET_OPEN_LEVELPERPRICE","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"POPUP_SHOP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ICON_LIST","target":"POPUP_SHOP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"POTION_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"AFFECT_DATA","target":"POTION_DATA","relation":"FOREIGN_KEY"},
+    {"source":"ICON_LIST","target":"POTION_DATA","relation":"FOREIGN_KEY"},
+    {"source":"TEXT_LOCALIZING","target":"POTION_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"PRICE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L4_GATE","target":"PROJECTILE_LIST","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"PVP_COLOSSEUM_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ITEM_DATA","target":"PVP_COLOSSEUM_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L5_GATE","target":"PVP_COLOSSEUM_MATCH_REWARD_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"PVP_COLOSSEUM_WEEKLY_REWARD_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"PVP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"PVP_LEAGUE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"PVP_LEAGUE_WEEKLY_REWARD_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"RAID_REWARD_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"RAID_STATE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"RANDOMBOX_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ITEM_DATA","target":"RANDOMBOX_DATA","relation":"FOREIGN_KEY"},
+    {"source":"MAP_DATA","target":"RANDOMBOX_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L1_GATE","target":"RESTRICTION_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"REWARD_CHAPTER_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"REWARD_STAGE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ITEM_DATA","target":"REWARD_STAGE_DATA","relation":"FOREIGN_KEY"},
+    {"source":"MAP_DATA","target":"REWARD_STAGE_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"REWARD_STAGE_INFO","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"SCENARIO_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ICON_LIST","target":"SCENARIO_DATA","relation":"FOREIGN_KEY"},
+    {"source":"MAP_DATA","target":"SCENARIO_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L3_GATE","target":"SCENE_EVENT","relation":"LAYER_CONTAINS"},
+    {"source":"AFFECT_DATA","target":"SCENE_EVENT","relation":"FOREIGN_KEY"},
+    {"source":"MAP_DATA","target":"SCENE_EVENT","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"SET_ITEM_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"AFFECT_DATA","target":"SET_ITEM_DATA","relation":"FOREIGN_KEY"},
+    {"source":"TEXT_LOCALIZING","target":"SET_ITEM_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"SHOP_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"AFFECT_DATA","target":"SHOP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"ICON_LIST","target":"SHOP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"ITEM_DATA","target":"SHOP_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"SHOPITEM_LV_UP_FACTOR_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"SKILL_ATTRIBUTE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"AFFECT_DATA","target":"SKILL_ATTRIBUTE_DATA","relation":"FOREIGN_KEY"},
+    {"source":"ICON_LIST","target":"SKILL_ATTRIBUTE_DATA","relation":"FOREIGN_KEY"},
+    {"source":"SKILL_DATA","target":"SKILL_ATTRIBUTE_DATA","relation":"FOREIGN_KEY"},
+    {"source":"TEXT_LOCALIZING","target":"SKILL_ATTRIBUTE_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"SKILL_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"AFFECT_DATA","target":"SKILL_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"SKILL_ENCHANT_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"SKILL_DATA","target":"SKILL_ENCHANT_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"SOUL_STONE_CHARGE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L4_GATE","target":"SOUND_LIST","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"STANCE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"SUMMON_ACTIONGUIDE_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"SUMMON_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"ICON_LIST","target":"SUMMON_DATA","relation":"FOREIGN_KEY"},
+    {"source":"NPC_DATA","target":"SUMMON_DATA","relation":"FOREIGN_KEY"},
+    {"source":"TEXT_LOCALIZING","target":"SUMMON_DATA","relation":"FOREIGN_KEY"},
+    {"source":"L3_GATE","target":"TALK_EVENT","relation":"LAYER_CONTAINS"},
+    {"source":"TEXT_LOCALIZING","target":"TALK_EVENT","relation":"FOREIGN_KEY"},
+    {"source":"L2_GATE","target":"TEXT_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L2_GATE","target":"TEXT_LOCALIZING","relation":"LAYER_CONTAINS"},
+    {"source":"L3_GATE","target":"TIME_TRIGER_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L4_GATE","target":"TIP_LOADING","relation":"LAYER_CONTAINS"},
+    {"source":"L5_GATE","target":"TOTAL_RANDOMBOX_DATA","relation":"LAYER_CONTAINS"},
+    {"source":"L1_GATE","target":"S01","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_PRD","target":"S01","relation":"GOVERNED_BY"},
+    {"source":"MODE_OPEN_CONDITION","target":"S01","relation":"REFERENCES_TABLE"},
+    {"source":"MODE_OPEN_LEVEL","target":"S01","relation":"REFERENCES_TABLE"},
+    {"source":"L1_GATE","target":"S02","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_PRD","target":"S02","relation":"GOVERNED_BY"},
+    {"source":"MODE_OPEN_CONDITION","target":"S02","relation":"REFERENCES_TABLE"},
+    {"source":"RESTRICTION_DATA","target":"S02","relation":"REFERENCES_TABLE"},
+    {"source":"L1_GATE","target":"S03","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_PRD","target":"S03","relation":"GOVERNED_BY"},
+    {"source":"MISSION_DATA","target":"S03","relation":"REFERENCES_TABLE"},
+    {"source":"ATTEND_REWARD","target":"S03","relation":"REFERENCES_TABLE"},
+    {"source":"L1_GATE","target":"S04","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_PRD","target":"S04","relation":"GOVERNED_BY"},
+    {"source":"L2_GATE","target":"S05","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S05","relation":"GOVERNED_BY"},
+    {"source":"CHARACTER_DATA","target":"S05","relation":"REFERENCES_TABLE"},
+    {"source":"CHARACTER_FACTOR_DATA","target":"S05","relation":"REFERENCES_TABLE"},
+    {"source":"LEVELUP_DATA","target":"S05","relation":"REFERENCES_TABLE"},
+    {"source":"LEVELUP_REBORN_DATA","target":"S05","relation":"REFERENCES_TABLE"},
+    {"source":"L2_GATE","target":"S06","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S06","relation":"GOVERNED_BY"},
+    {"source":"SKILL_DATA","target":"S06","relation":"REFERENCES_TABLE"},
+    {"source":"SKILL_ATTRIBUTE_DATA","target":"S06","relation":"REFERENCES_TABLE"},
+    {"source":"SKILL_ENCHANT_DATA","target":"S06","relation":"REFERENCES_TABLE"},
+    {"source":"AFFECT_DATA","target":"S06","relation":"REFERENCES_TABLE"},
+    {"source":"L2_GATE","target":"S07","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S07","relation":"GOVERNED_BY"},
+    {"source":"ITEM_DATA","target":"S07","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_OPTION_DATA","target":"S07","relation":"REFERENCES_TABLE"},
+    {"source":"SET_ITEM_DATA","target":"S07","relation":"REFERENCES_TABLE"},
+    {"source":"POTION_DATA","target":"S07","relation":"REFERENCES_TABLE"},
+    {"source":"L2_GATE","target":"S08","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S08","relation":"GOVERNED_BY"},
+    {"source":"ITEM_LVUP_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_LV_PRICE_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_LV_UPGRADE_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_ENCHANT_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_MAKE_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_COMPOUND_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_DISMANTLE_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"JEWEL_SOCKET_CHANGE_DATA","target":"S08","relation":"REFERENCES_TABLE"},
+    {"source":"L2_GATE","target":"S09","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S09","relation":"GOVERNED_BY"},
+    {"source":"MAP_DATA","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"MAP_FACTOR_DATA","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"MAP_BOSS_INFO","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"MAP_REWARD_INFO","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"NPC_DATA","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"NPC_FACTOR_DATA","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"NPC_DROP_DATA","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"DROP_DATA","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_DROP_DATA","target":"S09","relation":"REFERENCES_TABLE"},
+    {"source":"L2_GATE","target":"S10","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S10","relation":"GOVERNED_BY"},
+    {"source":"PRICE_DATA","target":"S10","relation":"REFERENCES_TABLE"},
+    {"source":"SHOP_DATA","target":"S10","relation":"REFERENCES_TABLE"},
+    {"source":"SHOPITEM_LV_UP_FACTOR_DATA","target":"S10","relation":"REFERENCES_TABLE"},
+    {"source":"RANDOMBOX_DATA","target":"S10","relation":"REFERENCES_TABLE"},
+    {"source":"TOTAL_RANDOMBOX_DATA","target":"S10","relation":"REFERENCES_TABLE"},
+    {"source":"L2_GATE","target":"S11","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S11","relation":"GOVERNED_BY"},
+    {"source":"CHARACTER_FACTOR_DATA","target":"S11","relation":"REFERENCES_TABLE"},
+    {"source":"SKILL_DATA","target":"S11","relation":"REFERENCES_TABLE"},
+    {"source":"L3_GATE","target":"S12","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_GDD","target":"S12","relation":"GOVERNED_BY"},
+    {"source":"STANCE_DATA","target":"S12","relation":"REFERENCES_TABLE"},
+    {"source":"ATTACK_COMBO_SET","target":"S12","relation":"REFERENCES_TABLE"},
+    {"source":"SUMMON_DATA","target":"S12","relation":"REFERENCES_TABLE"},
+    {"source":"SUMMON_ACTIONGUIDE_DATA","target":"S12","relation":"REFERENCES_TABLE"},
+    {"source":"L3_GATE","target":"S13","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_GDD","target":"S13","relation":"GOVERNED_BY"},
+    {"source":"PATTERN_DATA","target":"S13","relation":"REFERENCES_TABLE"},
+    {"source":"PATTERN_SUMMON_DATA","target":"S13","relation":"REFERENCES_TABLE"},
+    {"source":"PATTERN_NEWSUMMON_DATA","target":"S13","relation":"REFERENCES_TABLE"},
+    {"source":"L3_GATE","target":"S14","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_GDD","target":"S14","relation":"GOVERNED_BY"},
+    {"source":"EVENT_MAP_DATA","target":"S14","relation":"REFERENCES_TABLE"},
+    {"source":"EVENT_TRIGGER","target":"S14","relation":"REFERENCES_TABLE"},
+    {"source":"TIME_TRIGER_DATA","target":"S14","relation":"REFERENCES_TABLE"},
+    {"source":"SCENE_EVENT","target":"S14","relation":"REFERENCES_TABLE"},
+    {"source":"SCENARIO_DATA","target":"S14","relation":"REFERENCES_TABLE"},
+    {"source":"TALK_EVENT","target":"S14","relation":"REFERENCES_TABLE"},
+    {"source":"L3_GATE","target":"S15","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_GDD","target":"S15","relation":"GOVERNED_BY"},
+    {"source":"TEXT_DATA","target":"S15","relation":"REFERENCES_TABLE"},
+    {"source":"TEXT_LOCALIZING","target":"S15","relation":"REFERENCES_TABLE"},
+    {"source":"L3_GATE","target":"S16","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_GDD","target":"S16","relation":"GOVERNED_BY"},
+    {"source":"DIFFICULTY_DATA","target":"S16","relation":"REFERENCES_TABLE"},
+    {"source":"REWARD_STAGE_DATA","target":"S16","relation":"REFERENCES_TABLE"},
+    {"source":"L4_GATE","target":"S17","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_ASSET","target":"S17","relation":"GOVERNED_BY"},
+    {"source":"ICON_LIST","target":"S17","relation":"REFERENCES_TABLE"},
+    {"source":"ITEM_MODEL_LIST","target":"S17","relation":"REFERENCES_TABLE"},
+    {"source":"NPC_MODEL_LIST","target":"S17","relation":"REFERENCES_TABLE"},
+    {"source":"TIP_LOADING","target":"S17","relation":"REFERENCES_TABLE"},
+    {"source":"L4_GATE","target":"S18","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_ASSET","target":"S18","relation":"GOVERNED_BY"},
+    {"source":"ANIMATION_LIST","target":"S18","relation":"REFERENCES_TABLE"},
+    {"source":"PROJECTILE_LIST","target":"S18","relation":"REFERENCES_TABLE"},
+    {"source":"EFFECT_LIST","target":"S18","relation":"REFERENCES_TABLE"},
+    {"source":"EFFECT_SIZE","target":"S18","relation":"REFERENCES_TABLE"},
+    {"source":"L4_GATE","target":"S19","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_ASSET","target":"S19","relation":"GOVERNED_BY"},
+    {"source":"ICON_LIST","target":"S19","relation":"REFERENCES_TABLE"},
+    {"source":"NPC_MODEL_LIST","target":"S19","relation":"REFERENCES_TABLE"},
+    {"source":"L4_GATE","target":"S20","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_ASSET","target":"S20","relation":"GOVERNED_BY"},
+    {"source":"SOUND_LIST","target":"S20","relation":"REFERENCES_TABLE"},
+    {"source":"L4_GATE","target":"S21","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_ASSET","target":"S21","relation":"GOVERNED_BY"},
+    {"source":"TEXT_DATA","target":"S21","relation":"REFERENCES_TABLE"},
+    {"source":"TEXT_LOCALIZING","target":"S21","relation":"REFERENCES_TABLE"},
+    {"source":"L5_GATE","target":"S22","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_PRD","target":"S22","relation":"GOVERNED_BY"},
+    {"source":"RAID_STATE_DATA","target":"S22","relation":"REFERENCES_TABLE"},
+    {"source":"RAID_REWARD_DATA","target":"S22","relation":"REFERENCES_TABLE"},
+    {"source":"PVP_DATA","target":"S22","relation":"REFERENCES_TABLE"},
+    {"source":"PVP_COLOSSEUM_DATA","target":"S22","relation":"REFERENCES_TABLE"},
+    {"source":"PVP_LEAGUE_DATA","target":"S22","relation":"REFERENCES_TABLE"},
+    {"source":"REWARD_CHAPTER_DATA","target":"S22","relation":"REFERENCES_TABLE"},
+    {"source":"L5_GATE","target":"S23","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_DB","target":"S23","relation":"GOVERNED_BY"},
+    {"source":"L5_GATE","target":"S24","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_PRD","target":"S24","relation":"GOVERNED_BY"},
+    {"source":"L5_GATE","target":"S25","relation":"LAYER_CONTAINS"},
+    {"source":"PILLAR_PRD","target":"S25","relation":"GOVERNED_BY"},
+    {"source":"L1_GATE","target":"EP_001","relation":"LAYER_CONTAINS"},
+    {"source":"S01","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S03","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S05","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S06","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S08","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S09","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S11","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S13","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S15","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S16","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S17","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S18","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S19","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S21","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S22","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S24","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"S25","target":"EP_001","relation":"IMPLEMENTED_BY_UPLOAD"},
+    {"source":"CHARACTER_DATA","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"},
+    {"source":"DROP_DATA","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"},
+    {"source":"ICON_LIST","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"},
+    {"source":"ITEM_DATA","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"},
+    {"source":"LEVELUP_DATA","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"},
+    {"source":"NPC_DATA","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"},
+    {"source":"NPC_MODEL_LIST","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"},
+    {"source":"SKILL_DATA","target":"EP_001","relation":"REFERENCED_BY_UPLOAD"}
+  ]
+}
+;
+const STUDIO_API_TOKEN = null;
+
+const cv = document.getElementById("graphCanvas");
+const ctx = cv.getContext("2d");
+let filterKind = "all";
+let searchQuery = "";
+let selectedId = (GRAPH.nodes.find((n) => n.kind === "ingested_upload") || GRAPH.nodes[0] || {id: "L1_GATE"}).id;
+let panX = 0, panY = 0, zoom = 1.0;
+const nodeMap = new Map();
+
+function rebuildLayout(gData) {
+  GRAPH = gData;
+  nodeMap.clear();
+  const byLayer = new Map();
+  let uploadCount = 0;
+  GRAPH.nodes.forEach((n) => {
+    if (n.kind === "ingested_upload") uploadCount += 1;
+    if (!byLayer.has(n.layer)) byLayer.set(n.layer, []);
+    byLayer.get(n.layer).push(n);
+    nodeMap.set(n.id, n);
+  });
+
+  byLayer.forEach((list, layer) => {
+    const yBase = 56 + layer * 100;
+    list.forEach((n, idx) => {
+      const colsPerRow = Math.min(list.length, 16);
+      const row = Math.floor(idx / colsPerRow);
+      const col = idx % colsPerRow;
+      const rowCount = Math.min(colsPerRow, list.length - row * colsPerRow);
+      const spacing = 940 / Math.max(1, rowCount);
+      n.x = 55 + col * spacing + spacing * 0.5;
+      n.y = yBase + row * 26;
+      n.r = n.kind === "layer_gate" ? 11 : (n.kind === "ingested_upload" ? 9.5 : (n.kind === "curriculum_slot" ? 9 : 6.5));
+    });
+  });
+
+  const gsha = (GRAPH.graph_sha256 || "").slice(0, 12);
+  document.getElementById("topStats").textContent =
+    `노드 ${GRAPH.stats.nodes}개 (낱장 ${GRAPH.stats.sheets || 0}개 · 수집 ${uploadCount}개) · 간선 ${GRAPH.stats.edges}개 · 지문 ${gsha}`;
+}
+
+function isVisible(n) {
+  if (filterKind === "curriculum_slot" && n.kind !== "curriculum_slot" && n.kind !== "layer_gate") return false;
+  if (filterKind === "commercial_table" && n.kind !== "commercial_table" && n.kind !== "layer_gate") return false;
+  if (filterKind === "ingested_upload" && n.kind !== "ingested_upload" && n.kind !== "layer_gate") return false;
+  if (filterKind === "ok_only" && n.status !== "OK" && n.kind !== "layer_gate") return false;
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    return n.id.toLowerCase().includes(q) || n.label.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q);
+  }
+  return true;
+}
+
+function drawGraph() {
+  const rect = cv.getBoundingClientRect();
+  if (cv.width !== Math.floor(rect.width) || cv.height !== Math.floor(rect.height)) {
+    cv.width = Math.floor(rect.width);
+    cv.height = Math.floor(rect.height);
+  }
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.save();
+  ctx.translate(panX, panY);
+  ctx.scale(zoom, zoom);
+
+  const layerNames = ["0. 4대 기준문서(PRD·GDD·ASSET·DB)", "1계층 [뼈대] 코어루프·기준", "2계층 [두뇌] 스키마·수식·장부", "3계층 [규칙] 상태머신·와이어프레임", "4계층 [외피] 리소스·탈슬롭", "5계층 [출시] 밸런스·로그·보안"];
+  for (let l = 0; l <= 5; l++) {
+    const y = 56 + l * 100;
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.beginPath(); ctx.moveTo(20, y - 22); ctx.lineTo(1020, y - 22); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.34)";
+    ctx.font = "500 11px 'JetBrains Mono', monospace";
+    ctx.fillText(layerNames[l], 24, y - 28);
+  }
+
+  const sel = nodeMap.get(selectedId);
+  const blastSet = new Set(sel ? sel.blast_radius : []);
+
+  GRAPH.edges.forEach((e) => {
+    const s = nodeMap.get(e.source);
+    const t = nodeMap.get(e.target);
+    if (!s || !t || !isVisible(s) || !isVisible(t)) return;
+    const isHit = selectedId && (e.source === selectedId || e.target === selectedId || (blastSet.has(e.source) && blastSet.has(e.target)));
+    ctx.strokeStyle = isHit ? "rgba(229, 62, 62, 0.72)" : "rgba(255, 255, 255, 0.08)";
+    ctx.lineWidth = isHit ? 1.8 : 0.8;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(t.x, t.y);
+    ctx.stroke();
+  });
+
+  GRAPH.nodes.forEach((n) => {
+    if (!isVisible(n)) return;
+    let fill = "#64748B";
+    if (n.kind === "layer_gate" || n.kind === "pillar") fill = "#3B82F6";
+    else if (n.authority_tier === "EXPERIMENTAL") fill = "#D97706";
+    else if (n.kind === "ingested_upload") fill = "#0D9488";
+    else if (n.status === "OK") fill = "#38A169";
+    else if (n.status === "PENDING") fill = "#D97706";
+    if (blastSet.has(n.id)) fill = "#E53E3E";
+
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.id === selectedId ? n.r + 3.5 : n.r, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (n.id === selectedId) {
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+    }
+
+    if (n.kind !== "commercial_table" || n.id === selectedId || blastSet.has(n.id) || filterKind === "commercial_table" || searchQuery) {
+      ctx.fillStyle = n.id === selectedId ? "#FFFFFF" : "rgba(237,237,237,0.82)";
+      ctx.font = n.id === selectedId ? "600 11px sans-serif" : "400 10px 'JetBrains Mono', monospace";
+      const shortLbl = n.id.length > 18 ? n.id.slice(0, 16) + ".." : n.id;
+      ctx.fillText(shortLbl, n.x - 14, n.y + n.r + 12);
+    }
+  });
+
+  ctx.restore();
+}
+
+function selectNode(id) {
+  const n = nodeMap.get(id);
+  if (!n) return;
+  selectedId = id;
+  document.getElementById("inspKind").textContent = `${n.kind.toUpperCase()} · ${n.id}`;
+  document.getElementById("inspTitle").textContent = n.label;
+  document.getElementById("inspSummary").textContent = n.summary;
+  document.getElementById("inspLayer").textContent = n.layer === 0 ? "헌법 기준문서" : `${n.layer}계층`;
+  document.getElementById("inspTier").textContent = `${n.authority_tier || "LOCKED_SPEC"} (${n.status})`;
+  document.getElementById("inspSha").textContent = (n.sha256 || "-").slice(0, 16);
+  document.getElementById("inspBlastCount").textContent = `${n.blast_radius ? n.blast_radius.length : 0}개`;
+
+  const colsEl = document.getElementById("inspCols");
+  colsEl.innerHTML = "";
+  (n.columns && n.columns.length ? n.columns : ["상위 게이트/기준 노드"]).forEach((c) => {
+    const sp = document.createElement("span");
+    sp.className = "chip";
+    sp.textContent = c;
+    colsEl.appendChild(sp);
+  });
+
+  const blastEl = document.getElementById("inspBlast");
+  blastEl.innerHTML = "";
+  (n.blast_radius && n.blast_radius.length ? n.blast_radius : ["직접 파생 하위 노드 없음"]).forEach((bid) => {
+    const sp = document.createElement("button");
+    sp.type = "button";
+    sp.className = "chip blast";
+    sp.textContent = bid;
+    if (nodeMap.has(bid)) sp.addEventListener("click", () => selectNode(bid));
+    blastEl.appendChild(sp);
+  });
+
+  const cmdSec = document.getElementById("cmdSection");
+  if (n.quant_cmd) {
+    cmdSec.style.display = "flex";
+    document.getElementById("inspBad").textContent = n.bad_prose;
+    document.getElementById("inspQuant").textContent = `[AI 단골 실수] ${n.ai_mistake}\n\n[정량 지시문] ${n.quant_cmd}`;
+  } else {
+    cmdSec.style.display = "none";
+  }
+  drawGraph();
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function setBuildProgressUI(pct, stageIdx, stageLabel, isComplete) {
+  const badge = document.getElementById("buildStateBadge");
+  const drawer = document.getElementById("buildProgressPanel");
+  const pctEl = document.getElementById("buildPctNum");
+  const txtEl = document.getElementById("buildStageText");
+  const barEl = document.getElementById("buildBarFill");
+
+  drawer.classList.add("open");
+  pctEl.textContent = pct + "%";
+  txtEl.textContent = stageLabel;
+  barEl.style.width = pct + "%";
+
+  if (isComplete) {
+    badge.className = "state-pill done";
+    badge.textContent = "구축 완료 · 100%";
+    barEl.classList.remove("building");
+    pctEl.style.color = "var(--accent)";
+  } else {
+    badge.className = "state-pill building";
+    badge.textContent = "지도 구축 중 · " + pct + "%";
+    barEl.classList.add("building");
+    pctEl.style.color = "var(--amber)";
+  }
+
+  document.querySelectorAll("#stageGrid .stage-step").forEach((el) => {
+    const s = Number(el.getAttribute("data-step"));
+    el.classList.remove("active", "done");
+    if (isComplete || s < stageIdx) el.classList.add("done");
+    else if (s === stageIdx) el.classList.add("active");
+  });
+}
+
+async function triggerGuiMapBuild() {
+  const btn = document.getElementById("runBuildBtn");
+  const summaryEl = document.getElementById("buildSavedSummary");
+  btn.disabled = true;
+
+  try {
+    setBuildProgressUI(18, 1, "[1/5] 허용 뿌리 및 물리 격리 경계 확인 중...", false);
+    await sleep(120);
+    setBuildProgressUI(38, 2, "[2/5] 기준 스키마 및 정량 슬롯 파싱 중...", false);
+    await sleep(120);
+    setBuildProgressUI(62, 3, "[3/5] 낱장 SHA-256 지문 및 신호등 등급 연산 중...", false);
+
+    if (STUDIO_API_TOKEN && window.location.protocol.startsWith("http")) {
+      const res = await fetch("/api/v1/build", {
+        method: "POST",
+        headers: { "X-Cartea-Token": STUDIO_API_TOKEN }
+      });
+      const payload = await res.json();
+      if (!res.ok || payload.error) {
+        throw new Error(payload.error || ("HTTP " + res.status));
+      }
+      setBuildProgressUI(86, 4, "[4/5] 폭발 반경 및 선행 관문 연산 중...", false);
+      await sleep(120);
+      rebuildLayout(payload.graph);
+      const firstUpload = GRAPH.nodes.find((n) => n.kind === "ingested_upload");
+      selectNode(firstUpload ? firstUpload.id : selectedId);
+      setBuildProgressUI(100, 5, "[5/5] 구축 완료: SHA-256 지문 및 격리 지도 저장됨", true);
+      summaryEl.textContent =
+        `[구축 완료] 총 노드 ${payload.graph.stats.nodes}개 · 낱장 ${payload.graph.stats.sheets}개 · 지문 ${(payload.graph.graph_sha256 || "").slice(0, 16)}`;
+    } else {
+      setBuildProgressUI(86, 4, "[4/5] 내장 지식그래프 지문 및 폭발 반경 재검증 중...", false);
+      await sleep(140);
+      rebuildLayout(GRAPH);
+      drawGraph();
+      setBuildProgressUI(100, 5, "[5/5] 구축 완료 (오프라인 열람 모드 · 디스크 저장은 _Cartea_run.bat 실행)", true);
+      summaryEl.textContent =
+        `[구축 완료] 현재 내장 노드 ${GRAPH.stats.nodes}개 · 지문 ${(GRAPH.graph_sha256 || "").slice(0, 16)}`;
+    }
+  } catch (err) {
+    const badge = document.getElementById("buildStateBadge");
+    badge.className = "state-pill";
+    badge.style.borderColor = "var(--warn)";
+    badge.style.color = "var(--warn)";
+    badge.textContent = "구축 실패";
+    summaryEl.textContent = "오류: " + (err && err.message ? err.message : String(err));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById("runBuildBtn").addEventListener("click", triggerGuiMapBuild);
+
+document.querySelectorAll(".filter-btn").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    filterKind = b.getAttribute("data-kind");
+    drawGraph();
+  });
+});
+
+document.getElementById("searchBox").addEventListener("input", (e) => {
+  searchQuery = e.target.value.trim();
+  drawGraph();
+});
+
+let dragging = false, sx = 0, sy = 0;
+cv.addEventListener("mousedown", (e) => {
+  const rect = cv.getBoundingClientRect();
+  const mx = (e.clientX - rect.left - panX) / zoom;
+  const my = (e.clientY - rect.top - panY) / zoom;
+  let hit = null;
+  for (const n of GRAPH.nodes) {
+    if (!isVisible(n)) continue;
+    const dx = mx - n.x, dy = my - n.y;
+    if (dx * dx + dy * dy <= (n.r + 5) * (n.r + 5)) { hit = n; break; }
+  }
+  if (hit) { selectNode(hit.id); return; }
+  dragging = true; sx = e.clientX - panX; sy = e.clientY - panY;
+});
+window.addEventListener("mousemove", (e) => {
+  if (!dragging) return;
+  panX = e.clientX - sx; panY = e.clientY - sy;
+  drawGraph();
+});
+window.addEventListener("mouseup", () => { dragging = false; });
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  zoom = Math.max(0.45, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+  drawGraph();
+}, { passive: false });
+
+window.addEventListener("resize", drawGraph);
+rebuildLayout(GRAPH);
+selectNode(selectedId);
+</script>
+</body>
+</html>

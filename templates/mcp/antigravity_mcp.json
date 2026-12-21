@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "cartea": {
+      "command": "cartea",
+      "args": ["mcp"]
+    },
     "pioneer-sec-audit": {
       "command": "pioneer-sec-audit",
       "args": ["mcp", "--stdio", "--root", "."]
