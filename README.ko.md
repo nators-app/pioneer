@@ -21,15 +21,15 @@ Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), O
 
 1) `Cartea Studio v0.2.0` 로컬 지식 지도 탐색기 (114개 노드 · 288개 연결 · `SHA-256` 해시 검증 및 영향 범위 추적)
 
-![Cartea Studio v0.2.0 지식 지도 화면](docs/assets/demo-cartea-studio.png)
+<img src="docs/assets/demo-cartea-studio.png" width="100%" alt="Cartea Studio v0.2.0 지식 지도 화면">
 
 2) 비개발자의 '그래픽 우선 개발 실패'를 막아 주는 5계층 기초 선행 OX 개발 진척도 보드
 
-![5계층 기초 선행 OX 개발 진척도 보드](docs/assets/demo-ox-checklist.png)
+<img src="docs/assets/demo-ox-checklist.png" width="100%" alt="5계층 기초 선행 OX 개발 진척도 보드">
 
 3) `[원본 영상 실측 <-> 나노바나나 재구축]` 스위치 전환이 달린 단일 HTML 인터랙티브 교재
 
-![듀얼 스위치 인터랙티브 교재 화면](docs/assets/demo-dual-switch.png)
+<img src="docs/assets/demo-dual-switch.png" width="100%" alt="듀얼 스위치 인터랙티브 교재 화면">
 
 ## 1. Cartea(카르테아)란 무엇이고 왜 필요한가요?
 

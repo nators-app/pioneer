@@ -17,7 +17,7 @@ Pioneer（パイオニア）は、Antigravity（Gemini）、Claude Code、OpenAI
   - デモ 3 (`/youtube-book` 表示切替スイッチ付きインタラクティブ教材): https://nators-app.github.io/pioneer/dual-switch-book.html
 - **主要プロジェクト文書**: [要件定義書 (PRD.md)](PRD.md) | [開発振り返り (retrospective.md)](retrospective.md) | [自動セットアップ手順 (AI_SETUP_GUIDE.md)](AI_SETUP_GUIDE.md)
 
-![Cartea Studio v0.2.0 知識マップ画面](docs/assets/demo-cartea-studio.png)
+<img src="docs/assets/demo-cartea-studio.png" width="100%" alt="Cartea Studio v0.2.0 知識マップ画面">
 
 ## 1. Cartea（カルテア）とは何か・なぜ必要なのか
 

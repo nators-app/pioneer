@@ -17,7 +17,7 @@ Pioneer ist eine Sammlung aus 32 KI-Arbeits-Skills und vier Rust-Entwicklungstoo
   - Demo 3 (`/youtube-book` Dual-Switch-HTML-Lehrbuch): https://nators-app.github.io/pioneer/dual-switch-book.html
 - **Zentrale Dokumente**: [PRD.md](PRD.md) | [retrospective.md](retrospective.md) | [AI_SETUP_GUIDE.md](AI_SETUP_GUIDE.md)
 
-![Cartea Studio v0.2.0 Vorschau](docs/assets/demo-cartea-studio.png)
+<img src="docs/assets/demo-cartea-studio.png" width="100%" alt="Cartea Studio v0.2.0 Vorschau">
 
 ## 1. Was Cartea ist und warum man es braucht
 

@@ -21,15 +21,15 @@ Pioneer is a collection of 32 AI workflow skills and four Rust command-line tool
 
 1) `Cartea Studio v0.2.0` knowledge map explorer (114 nodes, 288 edges, `SHA-256` hash verification, and impact tracking)
 
-![Cartea Studio v0.2.0 knowledge map preview](docs/assets/demo-cartea-studio.png)
+<img src="docs/assets/demo-cartea-studio.png" width="100%" alt="Cartea Studio v0.2.0 knowledge map preview">
 
 2) 5-layer foundation-first OX progress board (stops beginners from building flashy graphics before core game data)
 
-![5-layer OX progress board preview](docs/assets/demo-ox-checklist.png)
+<img src="docs/assets/demo-ox-checklist.png" width="100%" alt="5-layer OX progress board preview">
 
 3) Single-HTML dual-switch interactive textbook (`[Original Video <-> Reconstructed Diagram]` toggle & 4-layer lighting lab)
 
-![Dual-switch interactive textbook preview](docs/assets/demo-dual-switch.png)
+<img src="docs/assets/demo-dual-switch.png" width="100%" alt="Dual-switch interactive textbook preview">
 
 ## 1. What Cartea is and why you need it
 
