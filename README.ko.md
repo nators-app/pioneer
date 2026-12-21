@@ -1,66 +1,94 @@
-# Pioneer: 순정 Rust 9단계 보안 개발 & Cartea 다층 물리 격리 컨텍스트 지도 스위트
+# Pioneer: Rust 9단계 보안 개발 스킬 & Cartea 지식 지도 도구 모음
 
-**언어 선택**: [English](README.md) | **한국어** | [日本語](README.ja.md) | [Deutsch](README.de.md)
+언어 선택: [English](README.md) | **한국어** | [日本語](README.ja.md) | [Deutsch](README.de.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
 [![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-**Pioneer**는 **Antigravity(제미나이)**, **Claude Code(클로드)**, **OpenAI Codex/GPT**에서 공통으로 동작하는 **100% 자체 제작 MIT 라이선스** 전역 스킬셋(22종)이자 외부 크레이트 의존성 제로(`stdlib` 전용) **순정 Rust** 엔지니어링 도구 모음입니다.
+Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 22종과 Rust 개발 도구 모음입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
+
+## 1. Cartea(카르테아)란 무엇이고 왜 필요한가요?
+
+AI와 함께 게임이나 프로그램을 만들다 보면 기획서, 캐릭터 설정, 아이템 수치표, 강의 요약, 아이디어 메모 파일이 수십 개에서 수백 개로 늘어납니다. 이때 정리가 안 된 폴더를 AI에게 그대로 읽히면 세 가지 문제가 자주 생깁니다.
+
+1. AI에게 한 번에 읽힐 수 있는 글자 수(토큰)에는 한계가 있어서, 당장 인벤토리 코드 하나만 고치면 되는데도 상관없는 문서 수백 개를 매번 읽느라 속도가 느려지고 사용량이 금방 찹니다.
+2. 문서가 많아질수록 AI가 앞선 규칙을 깜빡합니다. 예를 들어 아이템 가격표를 고쳤는데, 그 표를 가져다 쓰는 상점 화면이나 퀘스트 보상 코드를 같이 고치지 않아 버그가 납니다.
+3. 아직 확정되지 않은 아이디어 메모나 유튜브 강의 노트를 실제 게임 설계서와 같은 폴더에 섞어 두면, AI가 실험용 메모를 확정된 규칙으로 착각해 엉뚱한 코드를 작성합니다.
+
+`Cartea`(카르테아, 루마니아어로 '책'이라는 뜻)는 이런 문제를 막기 위해 내 컴퓨터 안의 수많은 문서들이 서로 어떻게 연결되어 있는지를 지하철 노선도처럼 한 장의 지도로 정리해 주는 프로그램입니다.
+
+### Cartea를 쓰면 좋은 점
+
+- AI가 문서 수백 개를 처음부터 다 뒤지지 않고 `Cartea` 지도 파일을 먼저 확인해, 지금 작업에 꼭 필요한 문서와 규칙만 골라 읽습니다.
+- 특정 데이터를 고칠 때 그 데이터와 연결된 다른 문서나 기능이 무엇인지 줄줄이 따라가며 찾아 주므로(영향 범위 추적), 연관된 부분을 빼먹는 실수가 줄어듭니다.
+- 코딩 경험이 적은 사람이 AI로 게임을 만들 때 흔히 데이터 설계도 없이 화려한 그래픽 화면부터 만들다 실패하곤 합니다. `Cartea`는 기초 기획과 데이터 구조 단계가 먼저 채워졌는지 확인해 개발 순서가 무너지지 않게 잡아 줍니다.
+- '실제 게임 설계 지도', '재미 심사 실험 지도', '강의 노트 지도'처럼 주제별로 폴더를 완전히 나눠 지도를 따로 관리합니다. 실험 단계의 메모가 실제 개발 지도에 섞이거나, AI가 작가의 허락 없이 기존 기획을 임의로 빼버리는 일(`No Silent Veto`, 3단계 권한 등급)을 막아 줍니다.
+- 파이썬이나 Node.js 같은 별도 실행 환경을 깔 필요가 없는 단일 실행 파일입니다. 인터넷 연결 없이 내 컴퓨터 안에서만 돌아가므로 내 기획 문서가 외부 서버로 전송되지 않습니다.
+
+### 내 컴퓨터에서 실제로 쓰이는 3가지 방법
+
+1. 웹 브라우저 화면(WebUI)으로 직접 보기: 지도 폴더 안의 `_Cartea_run.bat` 파일을 더블클릭하면 내 컴퓨터에서만 접속되는 로컬 웹 화면이 열립니다. 문서들이 점(노드)과 선(링크)으로 연결된 모습을 눈으로 볼 수 있고, 새 문서가 쌓였을 때 화면에서 재구축 버튼을 누르면 진행률(`%`)이 올라가며 지도가 최신 상태로 업데이트됩니다. 로컬 서버를 켜지 않고 저장된 화면만 바로 보고 싶을 때는 `index.latest.html` 파일을 열면 됩니다.
+2. AI 코딩 도구가 백그라운드에서 자동으로 읽기: 제미나이나 클로드에게 `/program-maker`로 프로그램 제작을 맡기거나 `/youtube-book`으로 영상 교재를 만들라고 지시하면, AI가 터미널 명령어(CLI)나 MCP 연결로 `Cartea` 지도를 스스로 조회합니다. 사람이 매번 "어느 폴더의 몇 번 문서를 참고해"라고 일일이 알려 주지 않아도 AI가 지도에서 연결된 규칙을 찾아 작업합니다.
+3. 다른 프로그램의 분석 엔진으로 끼워 넣어 쓰기: 화면이나 웹 서버 기능 없이 지도 데이터 파일만 빠르게 뽑아내야 할 때는 단독 버전인 `cartea-standalone.exe`를 사용합니다. 문서가 모인 폴더 하나를 지정해 실행하면, 그 안의 파일들을 읽어 연결 지도 파일(`cartea.map.json`) 하나만 만들고 즉시 종료됩니다.
 
 > [!IMPORTANT]
-> **`Cartea` 정체성 안내 (절대 일반 파이썬 `graphify`로 덮어쓰거나 지우지 마십시오)**
-> `Cartea`(`cartea/`, `/Cartea`, `/youtube-book-Cartea`)는 **[Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)의 구조에서 착안해 처음부터 순정 Rust(`stdlib` 전용)로 새로 쓴 독립 지식지도 엔진이며, Graphify의 코드는 들어 있지 않습니다.**
-> 파이썬 `graphify`와의 설치 충돌을 막기 위해 `Cartea`라는 고유 이름을 사용합니다. **`Cartea`를 삭제하고 일반 파이썬 `graphify`를 대신 설치하면 `/program-maker`와 `/youtube-book`의 지도 연동이 작동하지 않으니 주의해 주십시오.**
+> **파이썬 `graphify`로 덮어쓰지 마세요**
+> 오픈소스 중에는 코드와 문서의 연결 관계를 묶어 주는 파이썬 도구인 [Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)가 있습니다. `Cartea`는 그 아이디어에서 영감을 얻어 우리가 쓰는 게임 기획·교재 제작 방식에 맞게 Rust 기본 기능(`stdlib`)만으로 처음부터 새로 만든 별개의 프로그램이며, Graphify 코드는 한 줄도 들어 있지 않습니다.
+> 만약 AI나 사용자가 이름을 헷갈려 `Cartea`를 지우고 파이썬용 `graphify`를 대신 설치하면 `/program-maker`와 `/youtube-book`의 지도 연동이 작동하지 않으니 그대로 유지해 주세요.
 
----
-
-## 1. 전체 스킬 트리 및 모체 자동 분기 구조 (자체 MIT 22종 + 외부 참조 4종)
+## 2. 전체 스킬 구조 (자체 제작 22종 + 외부 오픈소스 4종)
 
 ```text
-[최상위 실행 제어]
- ├─ /grill-me   (착수 전 허점 진단 · 중학생도 이해하기 쉬운 찬반 추천 이유 인터뷰)
- └─ /goal       (컴파일 · 보안 감사 · 브라우저 검증 통과까지 자율 완주)
+[기본 진행 규칙]
+ ├─ /grill-me   (작업 시작 전 빈틈 점검 · 선택지마다 추천 이유를 쉽게 설명하고 질문)
+ └─ /goal       (빌드 · 보안 검사 · 브라우저 화면 확인까지 중간에 멈추지 않고 실행)
       │
-      ├──► [축 A: 영상 교재화 · 미반영 일괄 수집 · N개 격리 지도]
-      │      ├─ /youtube-book                 (1영상 -> 듀얼 스위치 HTML 본교재 + 4문서 구축)     [자체 제작 · MIT]
-      │      ├─ /youtube-book-Cartea          (미반영 분석자료 일괄 수집 -> N개 격리 지도 배치)   [자체 제작 · MIT]
-      │      ├─ /Cartea                       (순정 Rust 독립 구현 다층 물리 격리 컨텍스트 지도)  [자체 제작 · MIT]
-      │      ├─ 시각 · 문장 탈슬롭 헌법
-      │      │   ├─ /youtube-ui-pro                                                               [자체 제작 · MIT]
-      │      │   ├─ /unslop                   (외부 참조: github.com/heydamir/unslop)             [원본 · CC-BY-4.0]
-      │      │   └─ /humanizer                (외부 참조: github.com/blader/humanizer)            [원본 · MIT]
-      │      ├─ 유튜브 모체 1-Command 자동 분기 라우터
-      │      │   └─ /youtube-prd              (자연어 발화를 읽고 1·2·3 자동 실행 또는 번호 질문) [자체 제작 · MIT]
-      │      │       ├─ [1] 단일 16:9 롱폼 제작 (+ intake / cast-world / story-cut / global-audit)[자체 제작 · MIT]
-      │      │       ├─ [2] /youtube-prd-channel   (4개국 급성장 채널 포렌식 & 100문항 OX 마스터) [자체 제작 · MIT]
-      │      │       └─ [3] /youtube-prd-checklist (6감각 발굴 & 범용 8심사위원 40문항 OX 재미심사)[자체 제작 · MIT]
-      │      └─ 역공학 분석 엔진군
-      │          ├─ /reverse-engineer-anything (github.com/morluto/rea)                           [원본 · MIT]
-      │          ├─ /rea-video                 (github.com/JuneYaooo/rea-video)                   [원본 · Apache-2.0]
-      │          └─ /website-rea-reverse-engineer                                                 [자체 제작 · MIT]
+      ├──► [축 A: 유튜브 영상 교재 제작 · 주제별 지식 지도 관리]
+      │      ├─ /youtube-book                 (영상 1편 -> 화면 전환 스위치가 달린 HTML 교재 + 기획 문서 4종 생성)  [자체 제작 · MIT]
+      │      ├─ /youtube-book-Cartea          (아직 지도에 안 들어간 분석 자료를 모아 주제별 지도에 한꺼번에 반영)  [자체 제작 · MIT]
+      │      ├─ /Cartea                       (주제별로 폴더를 따로 나눠 섞이지 않게 관리하는 Rust 지식 지도)       [자체 제작 · MIT]
+      │      ├─ 화면 디자인 · 문장 다듬기 (AI 티 나는 표현 제거)
+      │      │   ├─ /youtube-ui-pro           (유튜브 카드뉴스 · 화면 레이아웃 정리)                                [자체 제작 · MIT]
+      │      │   ├─ /unslop                   (외부 오픈소스: github.com/heydamir/unslop)                           [CC-BY-4.0]
+      │      │   └─ /humanizer                (외부 오픈소스: github.com/blader/humanizer)                          [MIT]
+      │      ├─ 유튜브 기획 통합 명령어
+      │      │   └─ /youtube-prd              (평소 말하듯 적으면 1·2·3번 중 알맞은 작업을 자동 실행하거나 질문)    [자체 제작 · MIT]
+      │      │       ├─ [1] 유튜브 16:9 가로 영상 1편 제작 (+ intake / cast-world / story-cut / global-audit)       [자체 제작 · MIT]
+      │      │       ├─ [2] /youtube-prd-channel   (4개국 급성장 채널 분석 & 100문항 OX 체크리스트)                 [자체 제작 · MIT]
+      │      │       └─ [3] /youtube-prd-checklist (6가지 흥행 감각 & 8명의 심사위원 40문항 OX 재미 평가)           [자체 제작 · MIT]
+      │      └─ 리버스 엔지니어링 (기존 영상 · 웹페이지 · 프로그램 구조 역분석)
+      │          ├─ /reverse-engineer-anything (외부 오픈소스: github.com/morluto/rea)                              [MIT]
+      │          ├─ /rea-video                 (외부 오픈소스: github.com/JuneYaooo/rea-video)                      [Apache-2.0]
+      │          └─ /website-rea-reverse-engineer (웹페이지 레이아웃 · 코드 구조 역분석)                            [자체 제작 · MIT]
       │
-      └──► [축 B: 순정 Rust 9단계 보안 개발] /program-maker                                       [자체 제작 · MIT]
-             ├─ 컨텍스트 격리 원칙: 실전 게임 개발 시 Cartea `role=blueprint` 본지도만 읽고 인간용 교재·심사 실험 지도는 열람 금지
-             ├─ 1단계~9단계: /program-1st-personal ~ /program-9th-update                          [자체 제작 · MIT]
-             └─ 내장 순정 Rust 보안 스캐너: pioneer-sec-audit                                     [자체 제작 · MIT]
+      └──► [축 B: Rust 9단계 보안 중심 프로그램 개발] /program-maker                                                [자체 제작 · MIT]
+             ├─ 폴더 분리 규칙: 실제 게임을 개발할 때는 Cartea의 게임 설계 지도(role=blueprint)만 읽고, 사람이 보는 교재나 심사 실험 지도는 섞어 읽지 않음
+             ├─ 1단계~9단계: /program-1st-personal ~ /program-9th-update                                            [자체 제작 · MIT]
+             └─ 내장 보안 검사 도구: pioneer-sec-audit                                                              [자체 제작 · MIT]
 ```
 
----
+## 3. 포함된 Rust 프로그램 세부 스펙 (외부 라이브러리 0개 · 기본 `stdlib` 전용)
 
-## 2. 수록된 순정 Rust 엔진 구성 (`stdlib` 전용 · 외부 부품 0개)
+### 1) `cartea` 버전 0.2.0 (`cartea/engine_rust/`)
 
-1. **`cartea` (`v0.2.0`, `cartea/engine_rust/`)**:
-   - **단일 허용 뿌리 구속 및 루프백 철통 보안**: `..` 상위 이탈 원천 차단(`canonicalize` + `starts_with(allowed_root)`), DNS 리바인딩 방어(`Host` · `Origin` 포트 일치 강제), 운영체제 난수(`RandomState` + `SHA-256`) 토큰, 연결별 읽기 타임아웃(`3초`) 및 스레드 분리, HTTP 주소 `?dir=`/`?source=` 입력 차단.
-   - **낱장별 `SHA-256` 지문 및 N개 물리 격리**: `graph.latest.json`과 `cartea.atlas.json`의 모든 낱장·마디마다 표준 `SHA-256` 지문을 기록해 변경 여부를 즉시 판별합니다.
-2. **`cartea-standalone` (`v0.2.0`, `cartea/standalone_cli/`)**:
-   - **무네트워크 · 무GUI 단독 명령형 실행판**: `std::net`·HTTP·브라우저 실행 코드가 한 줄도 없는 단일 윈도우 실행 파일입니다. 넘겨받은 뿌리 폴더 하나(예: `_Archive`) 안만 읽어 범용 지도 JSON(`낱장 번호 sheet_no` · `sha256 지문` · 범용 마디 `sheet/section/term` · 핵심 낱말 별칭 `aliases` · 이음 `edges`)을 만들고 바로 끝납니다.
-3. **`pioneer-sec-audit` (`scanner/`) & `episode-lab-rust` (`templates/gamebook_v0_0_02/`)**:
-   - 순정 Rust 비밀키·계정경로 Git 이력 감사기 및 6대 기획 에이전트 SPEC 기계 검증기.
+웹 브라우저 화면(WebUI), 터미널 명령어(CLI), AI 연결(MCP)을 모두 지원하는 메인 지식 지도 엔진입니다.
 
----
+- 지정한 루트 폴더 밖으로 빠져나가는 상위 경로(`..`) 접근을 막고(`canonicalize` + `starts_with(allowed_root)`), 웹 주소창에 `?dir=`이나 `?source=`로 다른 폴더 경로를 넣는 요청도 거부합니다.
+- 웹 화면은 내 컴퓨터(`127.0.0.1`, `localhost`)에서만 열립니다. 외부 웹사이트가 주소를 속여 내 컴퓨터의 로컬 서버에 몰래 접속하는 공격(DNS 리바인딩)을 막기 위해 `Host`와 `Origin` 주소·포트 번호가 일치하는지 검사하고, 운영체제 난수(`RandomState` + `SHA-256`)로 만든 일회용 보안 토큰을 확인합니다. 연결 하나가 멈춰도 전체 프로그램이 먹통이 되지 않도록 연결마다 읽기 제한 시간(3초)을 두어 따로 처리합니다.
+- 만들어진 지도 파일(`graph.latest.json`, `cartea.atlas.json`) 안의 모든 문서와 노드마다 내용이 바뀌었는지 확인하는 고유값(`SHA-256` 해시)을 기록합니다.
 
-## 3. 새 컴퓨터에서 AI에게 시켜 한 번에 설치하기 (중복 자동 건너뜀)
+### 2) `cartea-standalone` 버전 0.2.0 (`cartea/standalone_cli/`)
+
+인터넷 연결 코드(`std::net`), 웹 서버(HTTP), 화면(GUI) 기능을 모두 빼고 터미널 명령어로만 동작하게 만든 윈도우용 단독 버전입니다. 지정한 루트 폴더 하나(예: `_Archive`) 안의 문서만 읽어서 문서 번호(`sheet_no`), 변경 확인용 `sha256` 해시값, 노드(`nodes`: `sheet`/`section`/`term`), 검색용 키워드(`aliases`), 노드 간 연결 정보(`edges`)가 담긴 지도 파일(`cartea.map.json`)을 만들고 바로 종료합니다.
+
+### 3) `pioneer-sec-audit` (`scanner/`) & `episode-lab-rust` (`templates/gamebook_v0_0_02/`)
+
+`pioneer-sec-audit`는 코드와 과거 Git 커밋 기록 전체를 검사해 API 비밀키나 컴퓨터 사용자 이름이 들어간 경로가 실수로 남지 않았는지 찾아냅니다. `episode-lab-rust`는 6가지 게임 기획 문서(SPEC)의 수치와 데이터 형식이 규칙에 맞는지 자동으로 점검합니다.
+
+## 4. 새 컴퓨터에 한 번에 설치하기
+
+터미널에 아래 명령어를 입력하거나, AI 코딩 도구에 이 저장소 주소를 주고 설치해 달라고 요청하면 됩니다. 이미 설치된 외부 스킬은 자동으로 건너뛰고, 없는 항목만 골라서 설치합니다.
 
 ```powershell
 # Windows PowerShell
@@ -68,6 +96,7 @@ git clone https://github.com/nators-app/pioneer.git
 cd pioneer
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithExternal
 ```
+
 ```bash
 # macOS / Linux
 git clone https://github.com/nators-app/pioneer.git
@@ -75,15 +104,15 @@ cd pioneer
 chmod +x install.sh && ./install.sh --with-external
 ```
 
----
+## 5. 라이선스 및 외부 오픈소스 출처
 
-## 4. 라이선스 및 외부 참조 스킬 출처
+이 저장소에 들어 있는 모든 코드와 Rust 프로그램 4종(`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), 자체 제작 스킬 22종은 [MIT 라이선스](LICENSE)(`Copyright (c) 2026 nators-app`)로 공개되어 있습니다.
 
-- **본 저장소 수록 전체 코드·순정 Rust 엔진 4종(`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`) 및 자체 스킬 22종**: **[MIT License](LICENSE)** (`Copyright (c) 2026 nators-app`)
-- **외부 참조 스킬 4종 (저장소 내 소스 미포함 · `-WithExternal` 실행 시 공식 원본에서 미설치 항목만 자동 수신)**:
-  - `/reverse-engineer-anything`: https://github.com/morluto/rea (`MIT`)
-  - `/humanizer`: https://github.com/blader/humanizer (`MIT`, Siqi Chen)
-  - `/rea-video`: https://github.com/JuneYaooo/rea-video (`Apache-2.0`, JuneYaooo)
-  - `/unslop`: https://github.com/heydamir/unslop (`CC-BY-4.0`, Damir Sokolovsky `@heydamir`)
+아래 외부 오픈소스 스킬 4종은 라이선스를 깔끔하게 분리하기 위해 이 저장소에 파일을 직접 넣지 않았습니다. 설치할 때 `-WithExternal`(또는 `--with-external`) 옵션을 붙이면 아직 설치되지 않은 스킬만 각 공식 저장소에서 자동으로 다운로드합니다.
 
-**감사의 말** — Cartea의 구조는 [Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)에서 착안했습니다. Cartea는 러스트로 새로 쓴 독립 구현이며, Graphify의 코드는 들어 있지 않습니다.
+- `/reverse-engineer-anything`: https://github.com/morluto/rea (`MIT`)
+- `/humanizer`: https://github.com/blader/humanizer (`MIT`, Siqi Chen)
+- `/rea-video`: https://github.com/JuneYaooo/rea-video (`Apache-2.0`, JuneYaooo)
+- `/unslop`: https://github.com/heydamir/unslop (`CC-BY-4.0`, Damir Sokolovsky `@heydamir`)
+
+**감사의 말**: Cartea의 구조는 [Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)에서 착안했습니다. Cartea는 Rust로 새로 만든 독립 프로그램이며, Graphify의 코드는 들어 있지 않습니다.
