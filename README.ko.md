@@ -6,7 +6,7 @@
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
 [![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 22종과 Rust 개발 도구 모음입니다. 항해에 비유하면 `Pioneer`는 배이고, 핵심 본체인 `Cartea`(카르테아)는 배의 중심에서 길을 잡아 주는 해도(지식 지도 엔진)이며, 22종의 스킬은 그 지도를 보고 기획·보안·코딩·교재 제작을 나눠 맡는 크루(선원)입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
+Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 31종과 Rust 개발 도구 모음입니다. 항해에 비유하면 `Pioneer`는 배이고, 핵심 본체인 `Cartea`(카르테아)는 배의 중심에서 길을 잡아 주는 해도(지식 지도 엔진)이며, 31종의 스킬은 그 지도를 보고 기획·보안·코딩·작곡·교재 제작을 나눠 맡는 크루(선원)입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
 
 ## 1. Cartea(카르테아)란 무엇이고 왜 필요한가요?
 
@@ -37,7 +37,7 @@ AI와 함께 게임이나 프로그램을 만들다 보면 기획서, 캐릭터 
 > 오픈소스 중에는 코드와 문서의 연결 관계를 묶어 주는 파이썬 도구인 [Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)가 있습니다. `Cartea`는 그 아이디어에서 영감을 얻어 우리가 쓰는 게임 기획·교재 제작 방식에 맞게 Rust 기본 기능(`stdlib`)만으로 처음부터 새로 만든 별개의 프로그램이며, Graphify 코드는 한 줄도 들어 있지 않습니다.
 > 만약 AI나 사용자가 이름을 헷갈려 `Cartea`를 지우고 파이썬용 `graphify`를 대신 설치하면 `/program-maker`와 `/youtube-book`의 지도 연동이 작동하지 않으니 그대로 유지해 주세요.
 
-## 2. 전체 스킬 구조 (자체 제작 22종 + 외부 오픈소스 4종)
+## 2. 전체 스킬 구조 (자체 제작 31종 + 외부 오픈소스 4종)
 
 ```text
 [기본 진행 규칙]
@@ -62,10 +62,15 @@ AI와 함께 게임이나 프로그램을 만들다 보면 기획서, 캐릭터 
       │          ├─ /rea-video                 (외부 오픈소스: github.com/JuneYaooo/rea-video)                      [Apache-2.0]
       │          └─ /website-rea-reverse-engineer (웹페이지 레이아웃 · 코드 구조 역분석)                            [자체 제작 · MIT]
       │
-      └──► [축 B: Rust 9단계 보안 중심 프로그램 개발] /program-maker                                                [자체 제작 · MIT]
-             ├─ 폴더 분리 규칙: 실제 게임을 개발할 때는 Cartea의 게임 설계 지도(role=blueprint)만 읽고, 사람이 보는 교재나 심사 실험 지도는 섞어 읽지 않음
-             ├─ 1단계~9단계: /program-1st-personal ~ /program-9th-update                                            [자체 제작 · MIT]
-             └─ 내장 보안 검사 도구: pioneer-sec-audit                                                              [자체 제작 · MIT]
+      ├──► [축 B: Rust 9단계 보안 중심 프로그램 개발] /program-maker                                                [자체 제작 · MIT]
+      │      ├─ 폴더 분리 규칙: 실제 게임을 개발할 때는 Cartea의 게임 설계 지도(role=blueprint)만 읽고, 사람이 보는 교재나 심사 실험 지도는 섞어 읽지 않음
+      │      ├─ 1단계~9단계: /program-1st-personal ~ /program-9th-update                                            [자체 제작 · MIT]
+      │      └─ 내장 보안 검사 도구: pioneer-sec-audit                                                              [자체 제작 · MIT]
+      │
+      └──► [축 C: 레퍼런스 실측 음악 작곡 & 통합 HTML 전자책 사전 제작] /music-book                                 [자체 제작 · MIT]
+             ├─ 시행착오 제거 8단계 직행 & 단계별 수정 재진입: /music-1st-analysis ~ /music-8th-cartea              [자체 제작 · MIT]
+             │   (1st-analysis -> 2nd-structure -> 3rd-material -> 4th-lyrics -> 5th-roughmix -> 6th-rebalance -> 7th-ebook -> 8th-cartea)
+             └─ 경험 기록 보존: 측정한 박자·음수율·스템·리밸런싱 기록을 물리 격리 Cartea 음악 본지도에 누적 기록
 ```
 
 ## 3. 포함된 Rust 프로그램 세부 스펙 (외부 라이브러리 0개 · 기본 `stdlib` 전용)
@@ -106,7 +111,7 @@ chmod +x install.sh && ./install.sh --with-external
 
 ## 5. 라이선스 및 외부 오픈소스 출처
 
-이 저장소에 들어 있는 모든 코드와 Rust 프로그램 4종(`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), 자체 제작 스킬 22종은 [MIT 라이선스](LICENSE)(`Copyright (c) 2026 nators-app`)로 공개되어 있습니다.
+이 저장소에 들어 있는 모든 코드와 Rust 프로그램 4종(`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), 자체 제작 스킬 31종은 [MIT 라이선스](LICENSE)(`Copyright (c) 2026 nators-app`)로 공개되어 있습니다.
 
 아래 외부 오픈소스 스킬 4종은 라이선스를 깔끔하게 분리하기 위해 이 저장소에 파일을 직접 넣지 않았습니다. 설치할 때 `-WithExternal`(또는 `--with-external`) 옵션을 붙이면 아직 설치되지 않은 스킬만 각 공식 저장소에서 자동으로 다운로드합니다.
 

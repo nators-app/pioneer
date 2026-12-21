@@ -6,7 +6,7 @@
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
 [![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-Pioneer（パイオニア）は、Antigravity（Gemini）、Claude Code、OpenAI Codex / GPT で共通して使える AI 作業スキル 22 種と Rust 製開発ツールのセットです。航海にたとえるなら、`Pioneer` は船、中核本体の `Cartea`（カルテア）は中心で進む道を示す海図（知識マップエンジン）、そして 22 種のスキルはそのマップを見て企画・セキュリティ・開発・教材制作を分担するクルー（乗組員）です。すべてのスキルとコードは独自に開発して MIT ライセンスで公開しており、同梱の Rust プログラムは外部ライブラリを一切使わず標準機能（`stdlib`）だけで作られています。
+Pioneer（パイオニア）は、Antigravity（Gemini）、Claude Code、OpenAI Codex / GPT で共通して使える AI 作業スキル 31 種と Rust 製開発ツールのセットです。航海にたとえるなら、`Pioneer` は船、中核本体の `Cartea`（カルテア）は中心で進む道を示す海図（知識マップエンジン）、そして 31 種のスキルはそのマップを見て企画・セキュリティ・開発・音楽制作・教材制作を分担するクルー（乗組員）です。すべてのスキルとコードは独自に開発して MIT ライセンスで公開しており、同梱の Rust プログラムは外部ライブラリを一切使わず標準機能（`stdlib`）だけで作られています。
 
 ## 1. Cartea（カルテア）とは何か・なぜ必要なのか
 
@@ -37,7 +37,7 @@ AI と一緒にゲームやプログラムを作っていると、企画書、�
 > オープンソースには、コードや文書のつながりをグラフにまとめる Python ツールとして [Graphify](https://github.com/Graphify-Labs/graphify)（MIT ライセンス）があります。`Cartea` はそのアイデアから着想を得て、私たちのゲーム企画・教材制作フローに合わせて Rust の標準機能（`stdlib`）だけで最初から新しく作った別のプログラムであり、Graphify のコードは 1 行も含まれていません。
 > AI やユーザーが名前を混同して `Cartea` を削除し、Python 版の `graphify` を代わりに入れてしまうと、`/program-maker` や `/youtube-book` のマップ連携が動かなくなりますのでそのまま残してください。
 
-## 2. 全体スキル構成（独自制作 22 種 + 外部オープンソース 4 種）
+## 2. 全体スキル構成（独自制作 31 種 + 外部オープンソース 4 種）
 
 ```text
 [基本の進行ルール]
@@ -62,10 +62,15 @@ AI と一緒にゲームやプログラムを作っていると、企画書、�
       │          ├─ /rea-video                 (外部オープンソース: github.com/JuneYaooo/rea-video)               [Apache-2.0]
       │          └─ /website-rea-reverse-engineer (Web ページのレイアウト · コード構造の逆分析)                   [独自制作 · MIT]
       │
-      └──► [軸 B: Rust 9 段階セキュリティ重視のプログラム開発] /program-maker                                     [独自制作 · MIT]
-             ├─ フォルダ分離ルール: 本番のゲーム開発時は Cartea のゲーム設計マップ (role=blueprint) のみを読み、人間用教材や審査実験マップは混ぜて読まない
-             ├─ 第 1 段階〜第 9 段階: /program-1st-personal 〜 /program-9th-update                                [独自制作 · MIT]
-             └─ 内蔵セキュリティ検査ツール: pioneer-sec-audit                                                     [独自制作 · MIT]
+      ├──► [軸 B: Rust 9 段階セキュリティ重視のプログラム開発] /program-maker                                     [独自制作 · MIT]
+      │      ├─ フォルダ分離ルール: 本番のゲーム開発時は Cartea のゲーム設計マップ (role=blueprint) のみを読み、人間用教材や審査実験マップは混ぜて読まない
+      │      ├─ 第 1 段階〜第 9 段階: /program-1st-personal 〜 /program-9th-update                                [独自制作 · MIT]
+      │      └─ 内蔵セキュリティ検査ツール: pioneer-sec-audit                                                     [独自制作 · MIT]
+      │
+      └──► [軸 C: リファレンス実測音楽制作 & 統合 HTML 電子書籍辞典ビルダー] /music-book                          [独自制作 · MIT]
+             ├─ 試行錯誤を除いた 8 段階直行 & 段階別やり直しルーティング: /music-1st-analysis 〜 /music-8th-cartea [独自制作 · MIT]
+             │   (1st-analysis -> 2nd-structure -> 3rd-material -> 4th-lyrics -> 5th-roughmix -> 6th-rebalance -> 7th-ebook -> 8th-cartea)
+             └─ 経験記録の永続化: 実測した拍子・音数律・ステム比較・リバランス知見を物理隔離 Cartea 音楽マップに蓄積
 ```
 
 ## 3. 同梱 Rust プログラムの詳細スペック（外部ライブラリ 0 個 · 標準 `stdlib` のみ）
@@ -106,7 +111,7 @@ chmod +x install.sh && ./install.sh --with-external
 
 ## 5. ライセンスおよび外部オープンソース出典
 
-このリポジトリに含まれるすべてのコード、Rust プログラム 4 種（`pioneer-sec-audit`、`cartea`、`cartea-standalone`、`episode-lab-rust`）、および独自制作スキル 22 種は [MIT ライセンス](LICENSE)（`Copyright (c) 2026 nators-app`）で公開しています。
+このリポジトリに含まれるすべてのコード、Rust プログラム 4 種（`pioneer-sec-audit`、`cartea`、`cartea-standalone`、`episode-lab-rust`）、および独自制作スキル 31 種は [MIT ライセンス](LICENSE)（`Copyright (c) 2026 nators-app`）で公開しています。
 
 以下の外部オープンソーススキル 4 種は、ライセンスをきれいに分離するためこのリポジトリ内にファイルを直接入れていません。インストール時に `-WithExternal`（または `--with-external`）を付けると、未導入のスキルだけが各公式リポジトリから自動ダウンロードされます。
 

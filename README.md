@@ -6,7 +6,7 @@ Language: **English** | [한국어](README.ko.md) | [日本語](README.ja.md) | 
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
 [![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-Pioneer is a collection of 22 AI workflow skills and four Rust command-line tools that work across Antigravity (Gemini), Claude Code, and OpenAI Codex / GPT. Think of `Pioneer` as the ship, `Cartea` as the core engine and navigation chart at the center of it, and the 22 skills as the crew carrying out planning, security checks, coding, and textbook building from that map. Every skill and tool in this repository is built from scratch under the MIT license, and the Rust programs use only the standard library (`stdlib`) with zero external crates.
+Pioneer is a collection of 31 AI workflow skills and four Rust command-line tools that work across Antigravity (Gemini), Claude Code, and OpenAI Codex / GPT. Think of `Pioneer` as the ship, `Cartea` as the core engine and navigation chart at the center of it, and the 31 skills as the crew carrying out planning, security checks, coding, music production, and textbook building from that map. Every skill and tool in this repository is built from scratch under the MIT license, and the Rust programs use only the standard library (`stdlib`) with zero external crates.
 
 ## 1. What Cartea is and why you need it
 
@@ -37,7 +37,7 @@ When you build a game or a large program with AI, your project quickly grows to 
 > In the open-source ecosystem, there is a Python tool called [Graphify](https://github.com/Graphify-Labs/graphify) (MIT License) that links code and documents into a graph. `Cartea` took inspiration from that structural idea, but it is a completely separate program written from scratch in pure Rust (`stdlib` only) for our multi-folder game design and textbook workflow. It contains zero lines of Graphify code.
 > If an AI agent or user deletes `Cartea` and installs the Python `graphify` package in its place, `/program-maker` and `/youtube-book` map integration will stop working.
 
-## 2. Full skill structure (22 first-party skills + 4 external open-source skills)
+## 2. Full skill structure (31 first-party skills + 4 external open-source skills)
 
 ```text
 [Core workflow rules]
@@ -62,10 +62,15 @@ When you build a game or a large program with AI, your project quickly grows to 
       │          ├─ /rea-video                 (External open source: github.com/JuneYaooo/rea-video)            [Apache-2.0]
       │          └─ /website-rea-reverse-engineer (Web layout & structure reverse analysis)                      [1st-Party · MIT]
       │
-      └──► [Axis B: Rust 9-stage security-first development] /program-maker                                      [1st-Party · MIT]
-             ├─ Folder isolation rule: Production game coding reads only the Cartea `role=blueprint` design map, never human textbooks or experimental judge maps
-             ├─ Stages 1 to 9: /program-1st-personal .. /program-9th-update                                      [1st-Party · MIT]
-             └─ Built-in security scanner: pioneer-sec-audit                                                     [1st-Party · MIT]
+      ├──► [Axis B: Rust 9-stage security-first development] /program-maker                                      [1st-Party · MIT]
+      │      ├─ Folder isolation rule: Production game coding reads only the Cartea `role=blueprint` design map, never human textbooks or experimental judge maps
+      │      ├─ Stages 1 to 9: /program-1st-personal .. /program-9th-update                                      [1st-Party · MIT]
+      │      └─ Built-in security scanner: pioneer-sec-audit                                                     [1st-Party · MIT]
+      │
+      └──► [Axis C: Reference-measured AI music production & unified HTML e-book builder] /music-book            [1st-Party · MIT]
+             ├─ Detour-free 8-stage pipeline with stage re-entry: /music-1st-analysis .. /music-8th-cartea       [1st-Party · MIT]
+             │   (1st-analysis -> 2nd-structure -> 3rd-material -> 4th-lyrics -> 5th-roughmix -> 6th-rebalance -> 7th-ebook -> 8th-cartea)
+             └─ Cartea memory: Persists measured meter, Korean prosody, stem balance, and fork-rebalance lessons in an isolated music blueprint map
 ```
 
 ## 3. Included Rust program specs (zero external crates, `stdlib` only)
@@ -106,7 +111,7 @@ chmod +x install.sh && ./install.sh --with-external
 
 ## 5. License & external open-source credits
 
-All code in this repository, the four Rust programs (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), and all 22 first-party skills are released under the [MIT License](LICENSE) (`Copyright (c) 2026 nators-app`).
+All code in this repository, the four Rust programs (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), and all 31 first-party skills are released under the [MIT License](LICENSE) (`Copyright (c) 2026 nators-app`).
 
 To keep licenses cleanly separated, the four external open-source skills below are not copied into this repository's source tree. Passing `-WithExternal` (or `--with-external`) during installation downloads only the skills you do not already have from their official repositories:
 

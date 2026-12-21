@@ -6,7 +6,7 @@ Sprachauswahl: [English](README.md) | [한국어](README.ko.md) | [日本語](RE
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
 [![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-Pioneer ist eine Sammlung aus 22 KI-Arbeits-Skills und vier Rust-Entwicklungstools, die gemeinsam in Antigravity (Gemini), Claude Code und OpenAI Codex / GPT funktionieren. Bildlich gesprochen ist `Pioneer` das Schiff, `Cartea` das Herzstück und die Seekarte (Wissenskarten-Engine) im Zentrum, und die 22 Skills sind die Crew, die anhand dieser Karte Planung, Sicherheitsprüfungen, Programmierung und Lehrbuchbau übernimmt. Alle Skills und Programme in diesem Repository wurden selbst entwickelt, stehen unter der MIT-Lizenz und nutzen in Rust ausschließlich die Standardbibliothek (`stdlib`) ohne externe Bibliotheken.
+Pioneer ist eine Sammlung aus 31 KI-Arbeits-Skills und vier Rust-Entwicklungstools, die gemeinsam in Antigravity (Gemini), Claude Code und OpenAI Codex / GPT funktionieren. Bildlich gesprochen ist `Pioneer` das Schiff, `Cartea` das Herzstück und die Seekarte (Wissenskarten-Engine) im Zentrum, und die 31 Skills sind die Crew, die anhand dieser Karte Planung, Sicherheitsprüfungen, Programmierung, Musikproduktion und Lehrbuchbau übernimmt. Alle Skills und Programme in diesem Repository wurden selbst entwickelt, stehen unter der MIT-Lizenz und nutzen in Rust ausschließlich die Standardbibliothek (`stdlib`) ohne externe Bibliotheken.
 
 ## 1. Was Cartea ist und warum man es braucht
 
@@ -37,7 +37,7 @@ Wenn man mit KI ein Spiel oder ein größeres Programm entwickelt, sammeln sich 
 > Im Open-Source-Bereich gibt es das Python-Tool [Graphify](https://github.com/Graphify-Labs/graphify) (MIT-Lizenz), das Code und Dokumente als Graphen verknüpft. `Cartea` wurde von dieser Grundidee inspiriert, ist aber ein komplett eigenständiges Programm, das für unseren mehrstufigen Spieldesign- und Lehrbuch-Workflow von Grund auf neu in Rust (nur `stdlib`) geschrieben wurde und keinerlei Graphify-Code enthält.
 > Falls ein Benutzer oder KI-Agent `Cartea` wegen der Namensähnlichkeit löscht und stattdessen das Python-Paket `graphify` installiert, funktioniert die Kartenanbindung in `/program-maker` und `/youtube-book` nicht mehr.
 
-## 2. Vollständige Skill-Struktur (22 eigene Skills + 4 externe Open-Source-Skills)
+## 2. Vollständige Skill-Struktur (31 eigene Skills + 4 externe Open-Source-Skills)
 
 ```text
 [Grundregeln für den Ablauf]
@@ -62,10 +62,15 @@ Wenn man mit KI ein Spiel oder ein größeres Programm entwickelt, sammeln sich 
       │          ├─ /rea-video                 (Externes Open Source: github.com/JuneYaooo/rea-video)                     [Apache-2.0]
       │          └─ /website-rea-reverse-engineer (Webseiten-Layout & Code-Strukturanalyse)                               [Eigenentwicklung · MIT]
       │
-      └──► [Achse B: 9-stufige sicherheitsorientierte Rust-Entwicklung] /program-maker                                    [Eigenentwicklung · MIT]
-             ├─ Ordnertrennung: Liest bei der Spieleentwicklung nur die Cartea-Designkarte (`role=blueprint`), niemals Lehrbücher oder Test-Jurykarten
-             ├─ Stufen 1 bis 9: /program-1st-personal .. /program-9th-update                                              [Eigenentwicklung · MIT]
-             └─ Integrierter Sicherheitsscanner: pioneer-sec-audit                                                        [Eigenentwicklung · MIT]
+      ├──► [Achse B: 9-stufige sicherheitsorientierte Rust-Entwicklung] /program-maker                                    [Eigenentwicklung · MIT]
+      │      ├─ Ordnertrennung: Liest bei der Spieleentwicklung nur die Cartea-Designkarte (`role=blueprint`), niemals Lehrbücher oder Test-Jurykarten
+      │      ├─ Stufen 1 bis 9: /program-1st-personal .. /program-9th-update                                              [Eigenentwicklung · MIT]
+      │      └─ Integrierter Sicherheitsscanner: pioneer-sec-audit                                                        [Eigenentwicklung · MIT]
+      │
+      └──► [Achse C: Referenzbasierte KI-Musikproduktion & HTML-E-Book-Lexikon] /music-book                               [Eigenentwicklung · MIT]
+             ├─ Direkter 8-Stufen-Ablauf mit gezieltem Wiedereinstieg: /music-1st-analysis .. /music-8th-cartea           [Eigenentwicklung · MIT]
+             │   (1st-analysis -> 2nd-structure -> 3rd-material -> 4th-lyrics -> 5th-roughmix -> 6th-rebalance -> 7th-ebook -> 8th-cartea)
+             └─ Cartea-Gedächtnis: Speichert Takt-, Silben-, Stem- und Rebalancing-Erkenntnisse in einer isolierten Musik-Blueprint-Karte
 ```
 
 ## 3. Technische Details der enthaltenen Rust-Programme (null externe Bibliotheken, nur `stdlib`)
@@ -106,7 +111,7 @@ chmod +x install.sh && ./install.sh --with-external
 
 ## 5. Lizenz & externe Open-Source-Quellen
 
-Der gesamte Quellcode dieses Repositories, alle vier Rust-Programme (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`) sowie alle 22 eigenen Skills stehen unter der [MIT-Lizenz](LICENSE) (`Copyright (c) 2026 nators-app`).
+Der gesamte Quellcode dieses Repositories, alle vier Rust-Programme (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`) sowie alle 31 eigenen Skills stehen unter der [MIT-Lizenz](LICENSE) (`Copyright (c) 2026 nators-app`).
 
 Um die Lizenzen sauber getrennt zu halten, sind die vier folgenden externen Open-Source-Skills nicht direkt in diesem Repository abgelegt. Mit der Option `-WithExternal` (bzw. `--with-external`) werden beim Setup nur diejenigen Skills aus ihren offiziellen Repositories heruntergeladen, die lokal noch fehlen:
 
