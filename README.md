@@ -1,66 +1,94 @@
-# Pioneer: Pure Rust 9-Stage Security Engineering & Cartea N-Map Context Suite
+# Pioneer: Rust 9-stage security skills & Cartea knowledge map tools
 
-**Languages**: **English** | [한국어](README.ko.md) | [日本語](README.ja.md) | [Deutsch](README.de.md)
+Language: **English** | [한국어](README.ko.md) | [日本語](README.ja.md) | [Deutsch](README.de.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
 [![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-**Pioneer** is a **100% first-party MIT-licensed** global agent skill suite (22 skills) and zero-dependency (`stdlib`-only) **Pure Rust** toolchain working across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex / GPT**.
+Pioneer is a collection of 22 AI workflow skills and four Rust command-line tools that work across Antigravity (Gemini), Claude Code, and OpenAI Codex / GPT. Think of `Pioneer` as the ship, `Cartea` as the core engine and navigation chart at the center of it, and the 22 skills as the crew carrying out planning, security checks, coding, and textbook building from that map. Every skill and tool in this repository is built from scratch under the MIT license, and the Rust programs use only the standard library (`stdlib`) with zero external crates.
+
+## 1. What Cartea is and why you need it
+
+When you build a game or a large program with AI, your project quickly grows to dozens or hundreds of files: design docs, character sheets, item stat tables, lecture summaries, and rough brainstorm notes. Feeding an unorganized folder straight to an AI causes three common problems:
+
+1. AI models have a limit on how much text (tokens) they can read at once. Reading hundreds of unrelated files just to fix one inventory bug wastes tokens and slows everything down.
+2. As files pile up, the AI misses connections. For example, it might update an item price table while forgetting to update the shop screen or quest reward code that depends on that table.
+3. If rough brainstorm notes or YouTube study notes sit in the same folder as your real game design specs, the AI treats experimental ideas as final rules and writes the wrong code.
+
+`Cartea` (Romanian for "the book") solves this by scanning the documents on your computer and building a single map, much like a subway route map, that shows how every file, rule, and data table connects to the rest of your project.
+
+### Why Cartea helps
+
+- Instead of reading hundreds of documents from top to bottom, the AI checks the `Cartea` map first and opens only the files and rules connected to the current task.
+- When you change one piece of data, `Cartea` traces every linked file and feature (impact or blast-radius tracking) so connected parts do not get left behind.
+- Beginners building games with AI often jump straight into flashy graphics before designing their core data tables, causing the project to collapse later. `Cartea` checks whether your foundational design and data layers are in place first so development stays in order.
+- Each topic lives in its own separate map folder, such as a real game design map (`blueprint`), an experimental fun-scoring lab map (`judge_lab`), or a study-notes map. Experimental notes never leak into production builds, and a three-tier authority rule (`No Silent Veto`) stops AI agents from quietly dropping the author's existing design choices.
+- `Cartea` ships as a single executable that does not need Python, Node.js, or external packages. Everything runs offline on your own machine, so your private design documents are never uploaded to outside servers.
+
+### Three ways Cartea runs on your computer
+
+1. Open the visual map in your web browser (WebUI): Double-clicking `_Cartea_run.bat` (or running `_Cartea_run.sh` on macOS/Linux) inside a map folder launches a local web interface accessible only from your computer. You can inspect how documents connect as nodes and links, and click the rebuild button whenever new files arrive to watch a live percentage (`%`) progress bar update the map. To view the saved map without starting a local server, open `index.latest.html` directly.
+2. Let AI coding tools query it automatically in the background: When you run `/program-maker` to build software or `/youtube-book` to turn a video into a study guide, Gemini, Claude, or Codex queries `Cartea` automatically through the CLI or MCP. You do not have to remind the AI which file in which subfolder to read every time.
+3. Run the headless standalone version inside other tools: When another application only needs the map JSON without a browser UI or local web server, use `cartea-standalone`. Point it at a single root folder (for example, `_Archive`), and it scans the documents, writes `cartea.map.json`, and exits right away.
 
 > [!IMPORTANT]
-> **What is `Cartea`? (Do NOT Replace with Python `graphify`)**
-> `Cartea` (`cartea/`, `/Cartea`, `/youtube-book-Cartea`) is **an independent pure-Rust (`stdlib` only) knowledge-map engine. Its structure is inspired by [Graphify](https://github.com/Graphify-Labs/graphify) (MIT); no Graphify code is included.**
-> It uses the distinct name **`Cartea`** so it never collides with Python `graphify` installations. **Do NOT delete `Cartea` or replace it with Python `graphify`**, or `/program-maker` and `/youtube-book` context gates will not work.
+> **Do not overwrite Cartea with Python `graphify`**
+> In the open-source ecosystem, there is a Python tool called [Graphify](https://github.com/Graphify-Labs/graphify) (MIT License) that links code and documents into a graph. `Cartea` took inspiration from that structural idea, but it is a completely separate program written from scratch in pure Rust (`stdlib` only) for our multi-folder game design and textbook workflow. It contains zero lines of Graphify code.
+> If an AI agent or user deletes `Cartea` and installs the Python `graphify` package in its place, `/program-maker` and `/youtube-book` map integration will stop working.
 
----
-
-## 1. Full Skill Tree & License Architecture (22 First-Party MIT Skills + 4 External Upstreams)
+## 2. Full skill structure (22 first-party skills + 4 external open-source skills)
 
 ```text
-[Top-Level Execution Control]
- ├─ /grill-me   (Pre-execution flaw diagnosis · numbered options with explicit recommendation reasons)
- └─ /goal       (Autonomous completion through compilation, security audit, and browser verification)
+[Core workflow rules]
+ ├─ /grill-me   (Checks weak spots before coding · asks numbered choices with clear reasons)
+ └─ /goal       (Runs build, security checks, and browser checks all the way to completion)
       │
-      ├──► [Axis A: Textbook Authoring & Batch N-Map Builder]
-      │      ├─ /youtube-book                 (1 video -> Interactive Dual-Switch HTML Textbook + 4 Docs) [1st-Party · MIT]
-      │      ├─ /youtube-book-Cartea          (Standalone batch backfill of un-synced analyses -> Cartea) [1st-Party · MIT]
-      │      ├─ /Cartea                       (Independent Pure Rust N-Map physically isolated engine)    [1st-Party · MIT]
-      │      ├─ Visual & Prose Formatting
-      │      │   ├─ /youtube-ui-pro                                                                       [1st-Party · MIT]
-      │      │   ├─ /unslop                   (Upstream: github.com/heydamir/unslop)                      [External · CC-BY-4.0]
-      │      │   └─ /humanizer                (Upstream: github.com/blader/humanizer)                     [External · MIT]
-      │      ├─ 1-Command YouTube Parent Hub Router
-      │      │   └─ /youtube-prd              (Auto-routes natural text or asks via /grill-me 1 / 2 / 3)  [1st-Party · MIT]
-      │      │       ├─ [1] Single 16:9 Video (+ intake / cast-world / story-cut / global-audit)          [1st-Party · MIT]
-      │      │       ├─ [2] /youtube-prd-channel   (4-country channel forensic benchmark & 100-OX PRD)    [1st-Party · MIT]
-      │      │       └─ [3] /youtube-prd-checklist (6-Senses & Universal 8-Judge 40-OX fun evaluation)    [1st-Party · MIT]
-      │      └─ Reverse-Engineering Engines
-      │          ├─ /reverse-engineer-anything (Upstream: github.com/morluto/rea)                         [External · MIT]
-      │          ├─ /rea-video                 (Upstream: github.com/JuneYaooo/rea-video)                 [External · Apache-2.0]
-      │          └─ /website-rea-reverse-engineer                                                         [1st-Party · MIT]
+      ├──► [Axis A: YouTube textbook builder & topic-isolated knowledge maps]
+      │      ├─ /youtube-book                 (1 video -> Dual-switch interactive HTML textbook + 4 design docs) [1st-Party · MIT]
+      │      ├─ /youtube-book-Cartea          (Batch-imports unsynced analysis files into isolated Cartea maps)  [1st-Party · MIT]
+      │      ├─ /Cartea                       (Topic-isolated Rust knowledge map engine & local WebUI studio)    [1st-Party · MIT]
+      │      ├─ Visual & writing cleanup (removes generic AI habits)
+      │      │   ├─ /youtube-ui-pro           (YouTube card layout & screen formatting rules)                    [1st-Party · MIT]
+      │      │   ├─ /unslop                   (External open source: github.com/heydamir/unslop)                 [CC-BY-4.0]
+      │      │   └─ /humanizer                (External open source: github.com/blader/humanizer)                [MIT]
+      │      ├─ Unified YouTube planning command
+      │      │   └─ /youtube-prd              (Reads plain requests and runs track 1, 2, or 3, or asks first)    [1st-Party · MIT]
+      │      │       ├─ [1] Single 16:9 long-form video (+ intake / cast-world / story-cut / global-audit)       [1st-Party · MIT]
+      │      │       ├─ [2] /youtube-prd-channel   (4-country fast-growing channel analysis & 100-item OX list)  [1st-Party · MIT]
+      │      │       └─ [3] /youtube-prd-checklist (6 hit senses & de-biased 8-judge 40-item OX fun rubric)      [1st-Party · MIT]
+      │      └─ Reverse engineering (analyzes existing videos, web pages, and programs)
+      │          ├─ /reverse-engineer-anything (External open source: github.com/morluto/rea)                    [MIT]
+      │          ├─ /rea-video                 (External open source: github.com/JuneYaooo/rea-video)            [Apache-2.0]
+      │          └─ /website-rea-reverse-engineer (Web layout & structure reverse analysis)                      [1st-Party · MIT]
       │
-      └──► [Axis B: Pure Rust 9-Stage Security-First Engineering] /program-maker                          [1st-Party · MIT]
-             ├─ Two-Session & N-Map Isolation: Reads ONLY Cartea `role=blueprint` map (never human textbooks or experimental judge maps)
-             ├─ Stage 1~9: /program-1st-personal .. /program-9th-update                                   [1st-Party · MIT]
-             └─ Bundled Pure Rust Security Scanner: pioneer-sec-audit                                     [1st-Party · MIT]
+      └──► [Axis B: Rust 9-stage security-first development] /program-maker                                      [1st-Party · MIT]
+             ├─ Folder isolation rule: Production game coding reads only the Cartea `role=blueprint` design map, never human textbooks or experimental judge maps
+             ├─ Stages 1 to 9: /program-1st-personal .. /program-9th-update                                      [1st-Party · MIT]
+             └─ Built-in security scanner: pioneer-sec-audit                                                     [1st-Party · MIT]
 ```
 
----
+## 3. Included Rust program specs (zero external crates, `stdlib` only)
 
-## 2. Pure Rust Engines Included (`stdlib` Only, Zero External Crates)
+### 1) `cartea` version 0.2.0 (`cartea/engine_rust/`)
 
-1. **`cartea` (`v0.2.0`, `cartea/engine_rust/`)**:
-   - **Single-Root Confinement & Loopback Hardening**: All CLI/MCP paths are confined to a single `allowed_root` (`..` forbidden; `canonicalize` + `starts_with(allowed_root)`). Loopback HTTP/GUI enforces strict `Host` & `Origin` verification against DNS rebinding, OS-CSPRNG tokens (`RandomState` + `SHA-256`), per-connection read/write timeouts, and disables `?dir=`/`?source=` over HTTP.
-   - **Per-Sheet `SHA-256` Fingerprints & N-Map Isolation**: Both `graph.latest.json` and `cartea.atlas.json` embed FIPS 180-4 `SHA-256` digests on every sheet and node, plus `No Silent Veto` 3-tier authority tags.
-2. **`cartea-standalone` (`v0.2.0`, `cartea/standalone_cli/`)**:
-   - **Headless Zero-Network Single-Binary CLI**: Contains zero `std::net`, zero GUI, zero HTTP, and zero Pioneer-specific node types. Takes one folder (such as `_Archive`), emits universal `cartea.map.json` (`sheets` with `sheet_no` + `sha256`, generic `nodes` [`sheet`/`section`/`term`] with keyword `aliases`, and `edges`), and exits.
-3. **`pioneer-sec-audit` (`scanner/`) & `episode-lab-rust` (`templates/gamebook_v0_0_02/`)**:
-   - Pure Rust secret/account-path git-history scanner and 6-Agent SPEC deterministic validator.
+The main knowledge-map engine supporting the local browser interface (WebUI), terminal commands (CLI), and AI tool connections (MCP).
 
----
+- Blocks parent-directory traversal (`..`) outside the chosen root folder (`canonicalize` + `starts_with(allowed_root)`) and rejects `?dir=` or `?source=` path overrides in browser URLs.
+- Binds the WebUI strictly to your own machine (`127.0.0.1`, `localhost`). To stop outside websites from sneaking into your local server through DNS rebinding, it verifies both `Host` and `Origin` addresses and ports, checks one-time OS random security tokens (`RandomState` + `SHA-256`), and handles each socket on its own thread with a 3-second read timeout so a stalled request cannot freeze the server.
+- Records a standard `SHA-256` hash on every document and node inside `graph.latest.json` and `cartea.atlas.json` so file edits are detected right away.
 
-## 3. One-Prompt New-PC Setup (Idempotent, Zero Duplicate Installs)
+### 2) `cartea-standalone` version 0.2.0 (`cartea/standalone_cli/`)
+
+A standalone command-line version built with zero network code (`std::net`), zero HTTP server code, and zero GUI features. It reads only inside the single root folder you pass in (such as `_Archive`), writes `cartea.map.json` containing document numbers (`sheet_no`), `sha256` hashes, generic nodes (`sheet`/`section`/`term`), search keyword `aliases`, and `edges`, and then exits.
+
+### 3) `pioneer-sec-audit` (`scanner/`) & `episode-lab-rust` (`templates/gamebook_v0_0_02/`)
+
+`pioneer-sec-audit` scans your working files and full Git commit history to catch leaked API keys or file paths containing your OS username. `episode-lab-rust` automatically checks numeric formulas and data formatting across the 6 game planning specification documents (SPEC).
+
+## 4. One-step setup on a new computer
+
+Run the commands below in your terminal, or give this repository URL to your AI coding tool and ask it to run the installer. Any external skill that is already installed on your machine is skipped automatically.
 
 ```powershell
 # Windows PowerShell
@@ -68,6 +96,7 @@ git clone https://github.com/nators-app/pioneer.git
 cd pioneer
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithExternal
 ```
+
 ```bash
 # macOS / Linux
 git clone https://github.com/nators-app/pioneer.git
@@ -75,15 +104,15 @@ cd pioneer
 chmod +x install.sh && ./install.sh --with-external
 ```
 
----
+## 5. License & external open-source credits
 
-## 4. License & External Skill Upstreams
+All code in this repository, the four Rust programs (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), and all 22 first-party skills are released under the [MIT License](LICENSE) (`Copyright (c) 2026 nators-app`).
 
-- **All repository code, Pure Rust crates (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), and 22 first-party skills**: **[MIT License](LICENSE)** (`Copyright (c) 2026 nators-app`)
-- **4 External Upstream Skills (excluded from repo source tree; auto-fetched idempotently via `-WithExternal`)**:
-  - `/reverse-engineer-anything`: https://github.com/morluto/rea (`MIT`)
-  - `/humanizer`: https://github.com/blader/humanizer (`MIT`, Siqi Chen)
-  - `/rea-video`: https://github.com/JuneYaooo/rea-video (`Apache-2.0`, JuneYaooo)
-  - `/unslop`: https://github.com/heydamir/unslop (`CC-BY-4.0`, Damir Sokolovsky `@heydamir`)
+To keep licenses cleanly separated, the four external open-source skills below are not copied into this repository's source tree. Passing `-WithExternal` (or `--with-external`) during installation downloads only the skills you do not already have from their official repositories:
 
-**Acknowledgement** — Cartea's structure is inspired by [Graphify](https://github.com/Graphify-Labs/graphify) (MIT License). Cartea is an independent Rust implementation and includes no Graphify code.
+- `/reverse-engineer-anything`: https://github.com/morluto/rea (`MIT`)
+- `/humanizer`: https://github.com/blader/humanizer (`MIT`, Siqi Chen)
+- `/rea-video`: https://github.com/JuneYaooo/rea-video (`Apache-2.0`, JuneYaooo)
+- `/unslop`: https://github.com/heydamir/unslop (`CC-BY-4.0`, Damir Sokolovsky `@heydamir`)
+
+**Acknowledgement**: Cartea's structure is inspired by [Graphify](https://github.com/Graphify-Labs/graphify) (MIT License). Cartea is an independent Rust implementation and includes no Graphify code.

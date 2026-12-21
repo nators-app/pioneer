@@ -6,7 +6,7 @@
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
 [![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 
-Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 22종과 Rust 개발 도구 모음입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
+Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 22종과 Rust 개발 도구 모음입니다. 항해에 비유하면 `Pioneer`는 배이고, 핵심 본체인 `Cartea`(카르테아)는 배의 중심에서 길을 잡아 주는 해도(지식 지도 엔진)이며, 22종의 스킬은 그 지도를 보고 기획·보안·코딩·교재 제작을 나눠 맡는 크루(선원)입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
 
 ## 1. Cartea(카르테아)란 무엇이고 왜 필요한가요?
 
