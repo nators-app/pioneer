@@ -4,7 +4,7 @@ Sprachauswahl: [English](README.md) | [한국어](README.ko.md) | [日本語](RE
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
-[![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
+[![Context Map: Cartea v0.2.1](https://img.shields.io/badge/Context_Map-Cartea_v0.2.1_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-B76E14.svg)](https://nators-app.github.io/pioneer/)
 
 Pioneer ist eine Sammlung aus 32 KI-Arbeits-Skills und vier Rust-Entwicklungstools, die gemeinsam in Antigravity (Gemini), Claude Code und OpenAI Codex / GPT funktionieren. Bildlich gesprochen ist `Pioneer` das Schiff, `Cartea` das Herzstück und die Seekarte (Wissenskarten-Engine) im Zentrum, und die 32 Skills sind die Crew, die anhand dieser Karte sicherheitsorientierte Softwareentwicklung, interaktive YouTube-Lehrbücher sowie referenzbasierte KI-Musik- und E-Book-Produktion übernimmt. Alle Skills und Programme in diesem Repository wurden selbst entwickelt, stehen unter der MIT-Lizenz und nutzen in Rust ausschließlich die Standardbibliothek (`stdlib`) ohne externe Bibliotheken.
@@ -115,9 +115,11 @@ pioneer/
 
 ## 4. Technische Details der enthaltenen Rust-Programme (null externe Bibliotheken, nur `stdlib`)
 
-### 1) `cartea` Version 0.2.0 (`cartea/engine_rust/`)
+### 1) `cartea` Version 0.2.1 (`cartea/engine_rust/`)
 
 Die Haupt-Engine für Wissenskarten mit lokaler Browser-Oberfläche (WebUI), Terminal-Befehlen (CLI) und KI-Anbindung (MCP).
+
+- **Sofortige visuelle Karte für beliebige Dokumentordner (`v0.2.1`)**: Auch in gewöhnlichen Markdown- (`.md`), Notebook- (`.ipynb`) oder Code-Ordnern ohne Spiel-Datenbankschema erzeugt `cartea build-generic --source . --dir ./cartea_map --title "Kartentitel"` (oder `cartea gui`) automatisch neben `cartea.map.json` auch die offizielle Dark-Canvas-Kartenansicht **`index.latest.html` (`Cartea Studio`)** sowie `_Cartea_run.bat`.
 
 - Blockiert Zugriffe mit `..` außerhalb des freigegebenen Root-Ordners (`canonicalize` + `starts_with(allowed_root)`) und weist `?dir=`- oder `?source=`-Pfadparameter in Browser-URLs ab.
 - Öffnet die WebUI ausschließlich lokal auf dem eigenen Rechner (`127.0.0.1`, `localhost`). Gegen DNS-Rebinding-Angriffe fremder Webseiten prüft der Server `Host`- und `Origin`-Adresse samt Port, verlangt einmalige Sicherheits-Tokens aus Betriebssystem-Zufallswerten (`RandomState` + `SHA-256`) und verarbeitet jede Verbindung getrennt mit einem Lese-Timeout von 3 Sekunden, damit hängende Verbindungen das Programm nicht blockieren.

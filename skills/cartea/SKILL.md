@@ -44,10 +44,19 @@ description: Graphify(MIT) 구조에서 착안해 순정 Rust(stdlib)로 새로 
 
 폴더 이름이 `..\_01_Cartea_종합지도`에서 `..\catagorism` 등으로 바뀌어도 `cartea.anchor.json`(구형 `graphify.anchor.json` 하위 호환 포함)을 통해 100% 상대경로로 자동 인식합니다.
 
+> [!IMPORTANT]
+> **AI 에이전트 시각 화면 규칙 (임의 `index.html` 수동 작성 금지)**
+> - 일반 마크다운(`.md`), 강의 노트(`.ipynb`, `.txt`), 코드 폴더에서 지도를 만들 때는 `cartea build-generic` (또는 `cartea map`, `cartea gui`)을 실행하십시오. `Cartea v0.2.1` 엔진이 `cartea.map.json`과 함께 **정식 다크 캔버스 점·선 그래프 화면인 `index.latest.html`(`Cartea Studio`)과 `_Cartea_run.bat`을 자동으로 생성**합니다.
+> - **절대 AI가 임의로 하얀 바탕의 텍스트 목록용 `index.html`을 새로 코딩해 띄우지 마십시오.** 사용자에게 지도를 보여 줄 때는 반드시 `Cartea`가 직접 생성한 `index.latest.html`을 열거나 `cartea gui`를 실행하십시오.
+
+- **아무 일반 문서·강의·코드 폴더에서 한 줄로 시각 지도 만들기 (`v0.2.1+`)**:
+  - 하위 폴더에 깔끔하게 지도 생성: `cartea build-generic --source . --dir ./cartea_map --title "프로젝트 지식 지도"`
+  - 현재 폴더에서 바로 로컬 WebUI 스튜디오 열기: `cartea gui`
 - **전 세계 공용 순수 영문(ASCII) GUI 실행기**:
   - Windows: 지도 폴더 안의 `_Cartea_run.bat` 더블클릭 (`0% -> 100% -> 구축 완료` 실시간 진행률 스튜디오)
   - macOS / Linux: `./_Cartea_run.sh` 실행
 - **주요 CLI 명령**:
+  - 일반 폴더 범용 시각 지도 + JSON 동시 생성: `cartea build-generic --source . --dir ./<출력폴더> --title "<제목>"`
   - 전체 N개 격리 지도 책꽂이 조회: `cartea atlas-list --dir ..` (목차 파일 갱신: `cartea atlas-sync --dir ..`)
   - 새 격리 지도(3번~N번) 생성: `cartea init-map --dir ../<새지도폴더> --id <지도ID> --role <역할> --title "<제목>" --source ../<소스폴더>`
   - 특정 격리 지도 재구축: `cartea compile --dir ../<지도폴더>`

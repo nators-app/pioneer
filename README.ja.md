@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
-[![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
+[![Context Map: Cartea v0.2.1](https://img.shields.io/badge/Context_Map-Cartea_v0.2.1_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-B76E14.svg)](https://nators-app.github.io/pioneer/)
 
 Pioneer（パイオニア）は、Antigravity（Gemini）、Claude Code、OpenAI Codex / GPT で共通して使える AI 作業スキル 32 種と Rust 製開発ツールのセットです。航海にたとえるなら、`Pioneer` は船、中核本体の `Cartea`（カルテア）は中心で進む道を示す海図（知識マップエンジン）、そして 32 種のスキルはそのマップを見てセキュリティ開発、YouTube 動画教材制作、リファレンス実測型の AI 音楽・電子書籍制作を分担するクルー（乗組員）です。すべてのスキルとコードは独自に開発して MIT ライセンスで公開しており、同梱の Rust プログラムは外部ライブラリを一切使わず標準機能（`stdlib`）だけで作られています。
@@ -115,9 +115,11 @@ pioneer/
 
 ## 4. 同梱 Rust プログラムの詳細スペック（外部ライブラリ 0 個 · 標準 `stdlib` のみ）
 
-### 1) `cartea` バージョン 0.2.0 (`cartea/engine_rust/`)
+### 1) `cartea` バージョン 0.2.1 (`cartea/engine_rust/`)
 
 Web ブラウザ画面（WebUI）、ターミナルコマンド（CLI）、AI 連携（MCP）のすべてに対応したメインの知識マップエンジンです。
+
+- **一般ドキュメント・講義フォルダの即時グラフ可視化 (`v0.2.1`)**: ゲーム用スキーマがない通常の Markdown（`.md`）・ノート（`.ipynb`）・コードフォルダでも、`cartea build-generic --source . --dir ./cartea_map --title "マップ名"`（または `cartea gui`）を実行するだけで、`cartea.map.json` と同時にダークキャンバスのノード・リンク図 **`index.latest.html`（`Cartea Studio`）** と `_Cartea_run.bat` を自動出力します。
 
 - 指定したルートフォルダの外へ出る上位パス（`..`）へのアクセスを遮断し（`canonicalize` + `starts_with(allowed_root)`）、ブラウザの URL に `?dir=` や `?source=` で別フォルダを指定するリクエストも拒否します。
 - Web 画面は自分のパソコン（`127.0.0.1`、`localhost`）からしか開けません。外部サイトがアドレスを偽装してローカルサーバーに侵入する攻撃（DNS リバインディング）を防ぐため、`Host` と `Origin` のアドレスおよびポート番号の一致を検査し、OS の乱数（`RandomState` + `SHA-256`）で作ったワンタイムセキュリティトークンを確認します。1 つの接続が止まっても全体がフリーズしないよう、接続ごとに読み取り制限時間（3 秒）を設けて個別に処理します。

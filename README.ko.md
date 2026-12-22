@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
-[![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
+[![Context Map: Cartea v0.2.1](https://img.shields.io/badge/Context_Map-Cartea_v0.2.1_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-B76E14.svg)](https://nators-app.github.io/pioneer/)
 
 Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 32종과 Rust 개발 도구 모음입니다. 항해에 비유하면 `Pioneer`는 배이고, 핵심 본체인 `Cartea`(카르테아)는 배의 중심에서 길을 잡아 주는 해도(지식 지도 엔진)이며, 32종의 스킬은 그 지도를 보고 게임·프로그램 보안 개발, 유튜브 영상 교재 제작, 레퍼런스 기반 AI 음악·전자책 제작을 나눠 맡는 크루(선원)입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
@@ -127,9 +127,11 @@ pioneer/
 
 ## 4. 포함된 Rust 프로그램 세부 스펙 (외부 라이브러리 0개 · 기본 `stdlib` 전용)
 
-### 1) `cartea` 버전 0.2.0 (`cartea/engine_rust/`)
+### 1) `cartea` 버전 0.2.1 (`cartea/engine_rust/`)
 
 웹 브라우저 화면(WebUI), 터미널 명령어(CLI), AI 연결(MCP)을 모두 지원하는 메인 지식 지도 엔진입니다.
+
+- **일반 문서·강의·코드 폴더 즉시 시각화 (`v0.2.1`)**: 게임 스키마가 없는 일반 마크다운(`.md`), 노트북(`.ipynb`), 텍스트·코드 폴더에서도 `cartea build-generic --source . --dir ./cartea_map --title "지도 제목"`(또는 `cartea gui`) 한 줄만 실행하면 `cartea.map.json`과 함께 다크 캔버스 점·선 그래프 화면인 **`index.latest.html`(`Cartea Studio`)**과 `_Cartea_run.bat`을 자동으로 만들어 줍니다. (AI가 별도의 임시 `index.html`을 수동으로 코딩할 필요가 없습니다.)
 
 - 지정한 루트 폴더 밖으로 빠져나가는 상위 경로(`..`) 접근을 막고(`canonicalize` + `starts_with(allowed_root)`), 웹 주소창에 `?dir=`이나 `?source=`로 다른 폴더 경로를 넣는 요청도 거부합니다.
 - 웹 화면은 내 컴퓨터(`127.0.0.1`, `localhost`)에서만 열립니다. 외부 웹사이트가 주소를 속여 내 컴퓨터의 로컬 서버에 몰래 접속하는 공격(DNS 리바인딩)을 막기 위해 `Host`와 `Origin` 주소·포트 번호가 일치하는지 검사하고, 운영체제 난수(`RandomState` + `SHA-256`)로 만든 일회용 보안 토큰을 확인합니다. 연결 하나가 멈춰도 전체 프로그램이 먹통이 되지 않도록 연결마다 읽기 제한 시간(3초)을 두어 따로 처리합니다.

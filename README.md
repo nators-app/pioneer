@@ -4,7 +4,7 @@ Language: **English** | [한국어](README.ko.md) | [日本語](README.ja.md) | 
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
-[![Context Map: Cartea v0.2.0](https://img.shields.io/badge/Context_Map-Cartea_v0.2.0_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
+[![Context Map: Cartea v0.2.1](https://img.shields.io/badge/Context_Map-Cartea_v0.2.1_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-B76E14.svg)](https://nators-app.github.io/pioneer/)
 
 Pioneer is a collection of 32 AI workflow skills and four Rust command-line tools that work across Antigravity (Gemini), Claude Code, and OpenAI Codex / GPT. Think of `Pioneer` as the ship, `Cartea` as the core engine and navigation chart at the center of it, and the 32 skills as the crew carrying out 9-stage secure software development, YouTube interactive textbook authoring, and reference-measured AI music and ebook production from that map. Every skill and tool in this repository is built from scratch under the MIT license, and the Rust programs use only the standard library (`stdlib`) with zero external crates.
@@ -127,9 +127,11 @@ pioneer/
 
 ## 4. Included Rust program specs (zero external crates, `stdlib` only)
 
-### 1) `cartea` version 0.2.0 (`cartea/engine_rust/`)
+### 1) `cartea` version 0.2.1 (`cartea/engine_rust/`)
 
 The main knowledge-map engine supporting the local browser interface (WebUI), terminal commands (CLI), and AI tool connections (MCP).
+
+- **Instant visual graph on any general folder (`v0.2.1`)**: Even in ordinary Markdown (`.md`), notebook (`.ipynb`), note, or code folders without game DB schemas, running `cartea build-generic --source . --dir ./cartea_map --title "My Map"` (or `cartea gui`) automatically generates both `cartea.map.json` and the official Dark-Canvas node-link viewer **`index.latest.html` (`Cartea Studio`)** plus `_Cartea_run.bat` (AI agents should open `index.latest.html` directly rather than hand-writing a custom `index.html`).
 
 - Blocks parent-directory traversal (`..`) outside the chosen root folder (`canonicalize` + `starts_with(allowed_root)`) and rejects `?dir=` or `?source=` path overrides in browser URLs.
 - Binds the WebUI strictly to your own machine (`127.0.0.1`, `localhost`). To stop outside websites from sneaking into your local server through DNS rebinding, it verifies both `Host` and `Origin` addresses and ports, checks one-time OS random security tokens (`RandomState` + `SHA-256`), and handles each socket on its own thread with a 3-second read timeout so a stalled request cannot freeze the server.

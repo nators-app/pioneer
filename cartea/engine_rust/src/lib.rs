@@ -9,7 +9,7 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 pub const CARTEA_ENGINE_DESC: &str =
-    "Cartea v0.2.0: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.";
+    "Cartea v0.2.1: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.";
 
 pub const NO_SILENT_VETO_RULE: &str =
     "NO_SILENT_VETO: AI agents MUST NEVER silently drop, censor, or hide an option when an OBSERVATION or EXPERIMENTAL node conflicts with another rule or user goal. Always ask the author via /grill-me in middle-school-clear plain language with (1) concrete reason to include/adapt and (2) concrete reason to exclude.";
@@ -291,6 +291,7 @@ enum UploadKind {
     CsvFile,
     JsonlLedger,
     RubricJson,
+    PlainDocFile,
 }
 
 fn collect_upload_candidates(
@@ -345,6 +346,14 @@ fn collect_upload_candidates(
                 out.push((p, UploadKind::JsonlLedger));
             } else if ext.eq_ignore_ascii_case("json") && name.starts_with("rubric_") {
                 out.push((p, UploadKind::RubricJson));
+            } else if (ext.eq_ignore_ascii_case("md")
+                || ext.eq_ignore_ascii_case("txt")
+                || ext.eq_ignore_ascii_case("ipynb"))
+                && !name.starts_with("CARTEA_REPORT")
+                && !name.starts_with("GRAPH_REPORT")
+                && name != "README_PORTABLE_AGENT_API.md"
+            {
+                out.push((p, UploadKind::PlainDocFile));
             }
         }
     }
@@ -1101,6 +1110,116 @@ impl KnowledgeGraph {
                         relation: "LAYER_CONTAINS".to_string(),
                     });
                 }
+                UploadKind::PlainDocFile => {
+                    if self.map_meta.map_role == "blueprint"
+                        || self.map_meta.map_role == "judge_lab"
+                    {
+                        continue;
+                    }
+                    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("DOC");
+                    let hash_id = sha256_str(&rel_label)[..8].to_ascii_uppercase();
+                    let node_id = format!("DOC_{}", hash_id);
+                    if self.nodes.iter().any(|n| n.id == node_id) {
+                        continue;
+                    }
+                    let Ok(raw_b) = fs::read(&path) else { continue };
+                    let chash = sha256_bytes(&raw_b);
+                    let content = String::from_utf8_lossy(&raw_b);
+                    let line_cnt = content.lines().count().max(1);
+                    let sheet_no = self.sheets.len() + 1;
+                    self.sheets.push(SheetRecord {
+                        sheet_no,
+                        rel_path: rel_label.clone(),
+                        sha256: chash.clone(),
+                    });
+
+                    let mut cols = vec![
+                        format!("문서번호: #{}", sheet_no),
+                        format!("상대경로: {}", rel_label),
+                        format!("줄 수: {}행", line_cnt),
+                        format!("sha256: {}", &chash[..16]),
+                    ];
+                    let mut extracted_terms: Vec<String> = Vec::new();
+                    let mut rest = content.as_ref();
+                    while let Some(s) = rest.find('`') {
+                        let after = &rest[s + 1..];
+                        if let Some(e) = after.find('`') {
+                            let cand = after[..e].trim();
+                            let clen = cand.chars().count();
+                            if (2..=32).contains(&clen)
+                                && !cand.contains('\n')
+                                && !cand.contains('/')
+                                && !cand.contains('\\')
+                                && !extracted_terms.iter().any(|x| x.eq_ignore_ascii_case(cand))
+                            {
+                                extracted_terms.push(cand.to_string());
+                                if extracted_terms.len() >= 8 {
+                                    break;
+                                }
+                            }
+                            rest = &after[e + 1..];
+                        } else {
+                            break;
+                        }
+                    }
+                    for kw in &extracted_terms {
+                        cols.push(format!("키워드: {}", kw));
+                    }
+
+                    self.nodes.push(GraphNode {
+                        id: node_id.clone(),
+                        kind: "ingested_upload".to_string(),
+                        label: format!("[문서 #{}] {}", sheet_no, stem),
+                        layer: 3,
+                        pillar: "GDD".to_string(),
+                        status: "OK".to_string(),
+                        authority_tier: upload_tier.to_string(),
+                        sha256: chash,
+                        summary: format!("일반 문서 수집 (#{} · {}행 · {})", sheet_no, line_cnt, rel_label),
+                        columns: cols,
+                        quant_cmd: String::new(),
+                        bad_prose: String::new(),
+                        ai_mistake: String::new(),
+                    });
+                    self.edges.push(GraphEdge {
+                        source: "L3_GATE".to_string(),
+                        target: node_id.clone(),
+                        relation: "LAYER_CONTAINS".to_string(),
+                    });
+
+                    for kw in extracted_terms {
+                        let norm = kw.to_lowercase();
+                        let tid = format!("KW_{}", &sha256_str(&norm)[..8].to_ascii_uppercase());
+                        if !self.nodes.iter().any(|n| n.id == tid) {
+                            let tsha = sha256_str(&format!("kw:{}", norm));
+                            self.nodes.push(GraphNode {
+                                id: tid.clone(),
+                                kind: "commercial_table".to_string(),
+                                label: kw.clone(),
+                                layer: 2,
+                                pillar: "DB".to_string(),
+                                status: "REFERENCE".to_string(),
+                                authority_tier: upload_tier.to_string(),
+                                sha256: tsha,
+                                summary: format!("문서 간 공통 추출 핵심 개념 키워드 ({})", kw),
+                                columns: vec![format!("개념어: {}", kw)],
+                                quant_cmd: String::new(),
+                                bad_prose: String::new(),
+                                ai_mistake: String::new(),
+                            });
+                            self.edges.push(GraphEdge {
+                                source: "L2_GATE".to_string(),
+                                target: tid.clone(),
+                                relation: "LAYER_CONTAINS".to_string(),
+                            });
+                        }
+                        self.edges.push(GraphEdge {
+                            source: tid,
+                            target: node_id.clone(),
+                            relation: "REFERENCED_BY_UPLOAD".to_string(),
+                        });
+                    }
+                }
             }
         }
     }
@@ -1829,7 +1948,7 @@ r##"<!DOCTYPE html>
 <body>
 <header class="topbar">
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-    <span class="badge">Cartea Studio v0.2.0 · Independent Pure Rust (stdlib)</span>
+    <span class="badge">Cartea Studio v0.2.1 · Independent Pure Rust (stdlib)</span>
     <span class="badge amber">{map_badge} · SHA-256 Verified</span>
     <strong style="font-size:15px">{map_title} ({title_ver})</strong>
   </div>
@@ -1840,11 +1959,11 @@ r##"<!DOCTYPE html>
   <div class="studio-card">
     <div class="studio-row">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span class="state-pill" id="buildStateBadge">대기 중 · 단일 허용 뿌리 잠금됨</span>
-        <span style="font-size:13px;color:var(--sub)">Host/Origin 고정 · 외부 경로 파라미터 차단 · 낱장별 SHA-256 지문 검증</span>
+        <span class="state-pill" id="buildStateBadge">대기 중 · 지정 루트 폴더 잠금됨</span>
+        <span style="font-size:13px;color:var(--sub)">Host/Origin 고정 · 외부 경로 파라미터 차단 · 문서별 SHA-256 해시 검증</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="act-btn primary" id="runBuildBtn">지도 구축 실행 (허용 뿌리 내 재검증 · 저장)</button>
+        <button type="button" class="act-btn primary" id="runBuildBtn">지도 구축 실행 (루트 폴더 내 재검증 · 저장)</button>
       </div>
     </div>
 

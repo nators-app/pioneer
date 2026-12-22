@@ -1,4 +1,6 @@
-use cartea::generic_map::compile_generic_map_in_root;
+use cartea::generic_map::{
+    compile_generic_map_in_root, compile_generic_studio_bundle, render_generic_map_studio_html,
+};
 use cartea::json_min::{json_escape, parse_json, JsonVal};
 use cartea::sha256_min::generate_os_random_token;
 use cartea::{
@@ -36,6 +38,89 @@ fn resolve_layout(
 ) -> Result<DiscoveredLayout, String> {
     let exe = env::current_exe().ok();
     discover_relative_layout_with_source(allowed_root, dir_hint, src_hint, exe.as_deref())
+}
+
+fn resolve_generic_dirs(
+    allowed_root: &Path,
+    dir_hint: Option<&str>,
+    src_hint: Option<&str>,
+) -> Result<(PathBuf, PathBuf), String> {
+    let out_dir = match dir_hint.filter(|s| !s.trim().is_empty()) {
+        Some(rel) => {
+            let norm = normalize_relative_input(rel)?;
+            let candidate = allowed_root.join(&norm);
+            if !candidate.exists() {
+                fs::create_dir_all(&candidate).map_err(|e| e.to_string())?;
+            }
+            resolve_sandboxed_path(allowed_root, &norm)?
+        }
+        None => allowed_root.to_path_buf(),
+    };
+    let scan_dir = match src_hint.filter(|s| !s.trim().is_empty()) {
+        Some(srel) => {
+            let snorm = normalize_relative_input(srel)?;
+            resolve_sandboxed_path(allowed_root, &snorm)?
+        }
+        None => out_dir.clone(),
+    };
+    Ok((scan_dir, out_dir))
+}
+
+fn load_or_compile_generic_studio(
+    allowed_root: &Path,
+    dir_hint: Option<&str>,
+    src_hint: Option<&str>,
+    title_hint: Option<&str>,
+    force_rebuild: bool,
+) -> Result<(String, String), String> {
+    let (scan_dir, out_dir) = resolve_generic_dirs(allowed_root, dir_hint, src_hint)?;
+    let default_title = scan_dir
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("Cartea 문서 지식 지도")
+        .to_string();
+    let title = title_hint
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| s.to_string())
+        .unwrap_or(default_title);
+
+    let existing_map_file = out_dir.join("cartea.map.json");
+    if !force_rebuild && src_hint.is_none() && existing_map_file.is_file() {
+        if let Ok(existing_json) = fs::read_to_string(&existing_map_file) {
+            if parse_json(&existing_json).is_ok() {
+                return Ok((existing_json, title));
+            }
+        }
+    }
+
+    let prev_nonempty = if scan_dir == out_dir && src_hint.is_none() && existing_map_file.is_file() {
+        fs::read_to_string(&existing_map_file).ok().filter(|txt| {
+            parse_json(txt)
+                .ok()
+                .and_then(|v| v.get("stats").map(|s| s.get_i64("sheets") > 0))
+                .unwrap_or(false)
+        })
+    } else {
+        None
+    };
+
+    let (_, _, built_json) =
+        compile_generic_studio_bundle(allowed_root, &scan_dir, &out_dir, Some(&title))?;
+
+    if let Some(prev_json) = prev_nonempty {
+        let new_sheets = parse_json(&built_json)
+            .ok()
+            .and_then(|v| v.get("stats").map(|s| s.get_i64("sheets")))
+            .unwrap_or(0);
+        if new_sheets == 0 {
+            let _ = fs::write(&existing_map_file, &prev_json);
+            let preserved_html = render_generic_map_studio_html(&prev_json, &title, None);
+            let _ = fs::write(out_dir.join("index.latest.html"), preserved_html);
+            return Ok((prev_json, title));
+        }
+    }
+
+    Ok((built_json, title))
 }
 
 fn layout_to_json(l: &DiscoveredLayout) -> String {
@@ -490,11 +575,18 @@ fn handle_single_http_connection(
                 "text/html; charset=utf-8",
                 g.to_interactive_html_with_token(Some(&csrf_token)),
             ),
-            Err(e) => (
-                "500 Internal Server Error",
-                "text/plain; charset=utf-8",
-                format!("Cartea load error: {}", e),
-            ),
+            Err(_) => match load_or_compile_generic_studio(&allowed_root, eff_dir, eff_src, None, false) {
+                Ok((gen_json, title)) => (
+                    "200 OK",
+                    "text/html; charset=utf-8",
+                    render_generic_map_studio_html(&gen_json, &title, Some(&csrf_token)),
+                ),
+                Err(e) => (
+                    "500 Internal Server Error",
+                    "text/plain; charset=utf-8",
+                    format!("Cartea load error: {}", e),
+                ),
+            },
         }
     } else if gui_mode && method == "POST" && path_part == "/api/v1/build" {
         // Fix ①: Require exact Origin (`http://127.0.0.1:<port>` or `http://localhost:<port>`) + Sec-Fetch-Site check + OS-random CSRF token
@@ -531,11 +623,18 @@ fn handle_single_http_connection(
                         g.to_cartea_json()
                     ),
                 ),
-                Err(e) => (
-                    "400 Bad Request",
-                    "application/json; charset=utf-8",
-                    format!("{{\"error\":\"{}\"}}", json_escape(&e)),
-                ),
+                Err(_) => match load_or_compile_generic_studio(&allowed_root, eff_dir, eff_src, None, true) {
+                    Ok((gen_json, _)) => (
+                        "200 OK",
+                        "application/json; charset=utf-8",
+                        format!("{{\"status\":\"completed\",\"mode\":\"generic_studio\",\"graph\":{}}}", gen_json),
+                    ),
+                    Err(e) => (
+                        "400 Bad Request",
+                        "application/json; charset=utf-8",
+                        format!("{{\"error\":\"{}\"}}", json_escape(&e)),
+                    ),
+                },
             }
         }
     } else if method != "GET" {
@@ -549,7 +648,7 @@ fn handle_single_http_connection(
             "200 OK",
             "application/json; charset=utf-8",
             format!(
-                "{{\"status\":\"ok\",\"engine\":\"cartea\",\"description\":\"{}\",\"version\":\"0.2.0\",\"gui_mode\":{}}}",
+                "{{\"status\":\"ok\",\"engine\":\"cartea\",\"description\":\"{}\",\"version\":\"0.2.1\",\"gui_mode\":{}}}",
                 json_escape(CARTEA_ENGINE_DESC),
                 gui_mode
             ),
@@ -766,7 +865,7 @@ fn run_mcp_stdio(allowed_root: &Path, default_dir: Option<&str>, default_src: Op
 
         let resp = if method == "initialize" {
             format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"cartea\",\"version\":\"0.2.0\"}}}}}}",
+                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"cartea\",\"version\":\"0.2.1\"}}}}}}",
                 id_str
             )
         } else if method == "tools/list" {
@@ -775,6 +874,7 @@ fn run_mcp_stdio(allowed_root: &Path, default_dir: Option<&str>, default_src: Op
                 {{\"name\":\"cartea_atlas_list\",\"description\":\"List all N physically isolated Cartea maps inside the allowed root\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}}}}}}}},\
                 {{\"name\":\"cartea_discover\",\"description\":\"Discover a Cartea map strictly inside the allowed root ('..' forbidden)\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}}}}}}}},\
                 {{\"name\":\"cartea_rebuild\",\"description\":\"Recompile map JSON and SHA-256 fingerprints strictly inside the allowed root\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}}}}}}}},\
+                {{\"name\":\"cartea_build_generic\",\"description\":\"Scan any general folder of Markdown/code/notes and emit cartea.map.json + Dark-Canvas Cartea Studio index.latest.html\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}},\"title\":{{\"type\":\"string\"}}}}}}}},\
                 {{\"name\":\"cartea_query_node\",\"description\":\"Query node columns, SHA-256, authority_tier (No Silent Veto), upstream FKs, and blast radius\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"node_id\":{{\"type\":\"string\"}},\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}}}},\"required\":[\"node_id\"]}}}},\
                 {{\"name\":\"cartea_blast_radius\",\"description\":\"Compute downstream blast radius for a table or slot\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"node_id\":{{\"type\":\"string\"}},\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}}}},\"required\":[\"node_id\"]}}}},\
                 {{\"name\":\"cartea_check_foundation_gate\",\"description\":\"Check whether 5-layer foundation prerequisites allow entering target game dev layer (1-5)\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"target_layer\":{{\"type\":\"integer\"}},\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}}}}}}}}\
@@ -821,6 +921,20 @@ fn run_mcp_stdio(allowed_root: &Path, default_dir: Option<&str>, default_src: Op
                                 g.nodes.len(),
                                 g.edges.len(),
                                 cnt
+                            )
+                        })
+                    }
+                    "cartea_build_generic" => {
+                        let custom_title = args.map(|a| a.get_str("title")).filter(|s| !s.is_empty());
+                        resolve_generic_dirs(allowed_root, eff_dir, eff_src).and_then(|(scan_d, out_d)| {
+                            compile_generic_studio_bundle(allowed_root, &scan_d, &out_d, custom_title).map(
+                                |(json_p, html_p, _)| {
+                                    format!(
+                                        "{{\"status\":\"completed\",\"mode\":\"generic_studio\",\"map_json\":\"{}\",\"interactive_html\":\"{}\"}}",
+                                        json_escape(&to_relative_posix_path(allowed_root, &json_p)),
+                                        json_escape(&to_relative_posix_path(allowed_root, &html_p))
+                                    )
+                                },
                             )
                         })
                     }
@@ -982,30 +1096,61 @@ fn main() {
                 process::exit(1);
             }
         },
-        "build-generic" => {
-            let target_sub = match dir_hint.as_deref().or(positional.as_deref()) {
-                Some(rel) => match normalize_relative_input(rel)
-                    .and_then(|p| resolve_sandboxed_path(&allowed_root, &p))
-                {
-                    Ok(c) => c,
+        "build-generic" | "map" => {
+            if let Some(custom_out_raw) = out_hint.as_deref() {
+                let target_sub = match src_hint.as_deref().or(dir_hint.as_deref()).or(positional.as_deref()) {
+                    Some(rel) => match normalize_relative_input(rel)
+                        .and_then(|p| resolve_sandboxed_path(&allowed_root, &p))
+                    {
+                        Ok(c) => c,
+                        Err(e) => {
+                            eprintln!("Generic map root rejected: {}", e);
+                            process::exit(1);
+                        }
+                    },
+                    None => allowed_root.clone(),
+                };
+                match compile_generic_map_in_root(&target_sub, Some(Path::new(custom_out_raw))) {
+                    Ok((written, gen_json)) => {
+                        if let Some(parent_d) = written.parent() {
+                            let title = map_title.as_deref().unwrap_or("Cartea 문서 지식 지도");
+                            let html = render_generic_map_studio_html(&gen_json, title, None);
+                            let html_p = parent_d.join("index.latest.html");
+                            let _ = fs::write(&html_p, html);
+                        }
+                        println!(
+                            "[OK] Cartea generic map & visual studio written to '{}' (+ index.latest.html)",
+                            to_relative_posix_path(&target_sub, &written)
+                        );
+                    }
                     Err(e) => {
-                        eprintln!("Generic map root rejected: {}", e);
+                        eprintln!("Generic map error: {}", e);
                         process::exit(1);
                     }
-                },
-                None => allowed_root.clone(),
-            };
-            let out_p = out_hint.as_deref().map(PathBuf::from);
-            match compile_generic_map_in_root(&target_sub, out_p.as_deref()) {
-                Ok((written, _)) => {
-                    println!(
-                        "[OK] Cartea generic map written to '{}'",
-                        to_relative_posix_path(&target_sub, &written)
-                    );
                 }
-                Err(e) => {
-                    eprintln!("Generic map error: {}", e);
-                    process::exit(1);
+            } else {
+                let out_arg = dir_hint.as_deref().or(positional.as_deref());
+                match resolve_generic_dirs(&allowed_root, out_arg, src_hint.as_deref()).and_then(
+                    |(scan_dir, out_dir)| {
+                        compile_generic_studio_bundle(
+                            &allowed_root,
+                            &scan_dir,
+                            &out_dir,
+                            map_title.as_deref(),
+                        )
+                    },
+                ) {
+                    Ok((json_p, html_p, _)) => {
+                        println!(
+                            "[OK] Cartea visual map studio ready:\n  - Map JSON : '{}'\n  - Graph UI : '{}' (open this file in browser, do NOT hand-write a separate index.html)",
+                            to_relative_posix_path(&allowed_root, &json_p),
+                            to_relative_posix_path(&allowed_root, &html_p)
+                        );
+                    }
+                    Err(e) => {
+                        eprintln!("Generic map error: {}", e);
+                        process::exit(1);
+                    }
                 }
             }
         }

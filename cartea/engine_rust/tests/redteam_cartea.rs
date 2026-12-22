@@ -1,4 +1,4 @@
-use cartea::generic_map::compile_generic_map_in_root;
+use cartea::generic_map::{compile_generic_map_in_root, compile_generic_studio_bundle};
 use cartea::json_min::{html_escape, parse_json};
 use cartea::sha256_min::{generate_os_random_token, sha256_str};
 use cartea::{
@@ -279,6 +279,38 @@ fn n_map_physical_isolation_sha256_fingerprints_and_generic_archive_map() {
         compile_generic_map_in_root(&archive_dir, Some(&PathBuf::from("../escape.json"))).is_err(),
         "Generic compiler must never write outside _Archive root"
     );
+
+    // Fix [6]: Verify general Markdown lecture folder produces full Dark-Canvas `Cartea Studio` (`index.latest.html`)!
+    let lecture_root = tmp.join("AI_Agent_4th_Lectures");
+    let map_out = lecture_root.join("cartea_강의지도");
+    fs::create_dir_all(&lecture_root).unwrap();
+    fs::write(
+        lecture_root.join("01_바이브코딩과_스펙기반코딩.md"),
+        "# 바이브 코딩 개요\n- `SKILL.md` 와 `CLAUDE.md` 규칙을 적용합니다.\n## 과제 안내\n- `PRD.md` 와 **핵심 지도** 를 제출합니다.\n",
+    )
+    .unwrap();
+    fs::write(
+        lecture_root.join("02_AI_코딩도구_설정_PRD.md"),
+        "# 컨텍스트 아키텍처\n- `SKILL.md` 와 `CLAUDE.md` 및 `.env` 격리를 함께 검증합니다.\n",
+    )
+    .unwrap();
+
+    let (json_p, html_p, bundle_json) = compile_generic_studio_bundle(
+        &lecture_root,
+        &lecture_root,
+        &map_out,
+        Some("AI 에이전트 강의 지도"),
+    )
+    .unwrap();
+    assert!(json_p.is_file(), "cartea.map.json must be written");
+    assert!(html_p.is_file(), "index.latest.html must be written automatically");
+    let html_txt = fs::read_to_string(&html_p).unwrap();
+    assert!(
+        html_txt.contains("id=\"graphCanvas\"") && html_txt.contains("Cartea Studio v0.2.1"),
+        "Generic folder build must emit the official Dark-Canvas Cartea Studio graph viewer"
+    );
+    let bval = parse_json(&bundle_json).unwrap();
+    assert_eq!(bval.get("stats").unwrap().get_i64("sheets"), 2, "Output subfolder must not self-ingest");
 
     let _ = fs::remove_dir_all(&tmp);
 }
