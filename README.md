@@ -1,13 +1,13 @@
-# Pioneer: Rust 9-stage security skills, Cartea knowledge map & 32 AI crew skills
+# Pioneer: Rust 9-stage security skills, Cartea v0.3.0 neuron-synapse map & 37 AI crew skills
 
 Language: **English** | [한국어](README.ko.md) | [日本語](README.ja.md) | [Deutsch](README.de.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E7A56.svg)](LICENSE)
 [![Language: Pure Rust](https://img.shields.io/badge/Engine-Pure_Rust_Stdlib-1F1B16.svg)](scanner/Cargo.toml)
-[![Context Map: Cartea v0.2.1](https://img.shields.io/badge/Context_Map-Cartea_v0.2.1_(Independent_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
+[![Context Map: Cartea v0.3.0](https://img.shields.io/badge/Context_Map-Cartea_v0.3.0_(Neuron_Synapse_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-B76E14.svg)](https://nators-app.github.io/pioneer/)
 
-Pioneer is a collection of 32 AI workflow skills and four Rust command-line tools that work across Antigravity (Gemini), Claude Code, and OpenAI Codex / GPT. Think of `Pioneer` as the ship, `Cartea` as the core engine and navigation chart at the center of it, and the 32 skills as the crew carrying out 9-stage secure software development, YouTube interactive textbook authoring, and reference-measured AI music and ebook production from that map. Every skill and tool in this repository is built from scratch under the MIT license, and the Rust programs use only the standard library (`stdlib`) with zero external crates.
+Pioneer is a collection of 37 AI workflow skills and four Rust command-line tools that work across Antigravity (Gemini), Claude Code, and OpenAI Codex / GPT. Think of `Pioneer` as the ship, `Cartea` (`v0.3.0`) as the neuron-synapse navigation chart at the center of it, and the 37 skills as the crew carrying out 9-stage secure software development, community trend research textbooks, YouTube interactive textbook authoring, reference-measured AI music and ebook production, and natural Korean technical prose auditing from that map. Every skill and tool in this repository is built from scratch under the MIT license, and the Rust programs use only the standard library (`stdlib`) with zero external crates.
 
 ## Live interactive demo & project documents (한국어 문서 바로가기)
 
@@ -15,7 +15,7 @@ Pioneer is a collection of 32 AI workflow skills and four Rust command-line tool
   - Demo 1 (`Cartea Studio v0.2.0` Interactive Knowledge Map): https://nators-app.github.io/pioneer/cartea-studio.html
   - Demo 2 (5-Layer Foundation-First OX Development Board): https://nators-app.github.io/pioneer/ox-checklist.html
   - Demo 3 (`/youtube-book` Dual-Switch Interactive Textbook): https://nators-app.github.io/pioneer/dual-switch-book.html
-- **Required Project Documents**: [PRD.md (제품 요구사항 정의서)](PRD.md) | [retrospective.md (개발 회고록)](retrospective.md) | [한국어 README](README.ko.md) | [AI_SETUP_GUIDE.md](AI_SETUP_GUIDE.md)
+- **Required Project Documents**: [PRD.md (제품 요구사항 정의서)](PRD.md) | [retrospective.md (개발 회고록)](retrospective.md) | [한국어 README](README.ko.md) | [AI_SETUP_GUIDE.md](AI_SETUP_GUIDE.md) | [Neuron-Synapse Map Partitioning Guide](docs/CARTEA_PROGRAM_MAP_PARTITIONING_GUIDE.md) | [Main Skill Maintainer Handover](docs/MAIN_SKILL_MAINTAINER_HANDOVER.md) | [10 Pioneer Improvements Report](docs/PIONEER_IMPROVEMENT_REPORT_FROM_STRATAARK.md)
 
 ### Visual demo previews
 
@@ -60,15 +60,16 @@ When you build a game, program, study book, or music project with AI, your folde
 > In the open-source ecosystem, there is a Python tool called [Graphify](https://github.com/Graphify-Labs/graphify) (MIT License) that links code and documents into a graph. `Cartea` took inspiration from that structural idea, but it is a completely separate program written from scratch in pure Rust (`stdlib` only) for our multi-folder game design, video textbook, and music ebook workflows. It contains zero lines of Graphify code.
 > If an AI agent or user deletes `Cartea` and installs the Python `graphify` package in its place, `/program-maker`, `/youtube-book`, and `/music-book` map integration will stop working.
 
-## 2. Full crew skill structure (32 first-party skills + 4 external open-source skills)
+## 2. Full crew skill structure (37 first-party skills + 4 external open-source skills)
 
 ```text
-[Core workflow rules]
- ├─ /grill-me   (Checks weak spots before coding · asks numbered choices with clear reasons)
- └─ /goal       (Runs build, security checks, and browser checks all the way to completion)
+[Core workflow & final prose gate]
+ ├─ /grill-me          (Checks weak spots before coding · asks numbered choices with clear reasons)
+ ├─ /goal              (Runs build, security checks, and browser checks all the way to completion)
+ └─ /korean-tech-prose (Final Korean orthography & IT loanword preservation gate before publishing textbooks) [1st-Party · MIT]
       │
-      ├──► [Core engine: Topic-isolated knowledge map]
-      │      └─ /Cartea                       (Topic-isolated Rust knowledge map engine & local WebUI studio)     [1st-Party · MIT]
+      ├──► [Core engine: Neuron-synapse isolated knowledge map]
+      │      └─ /Cartea                       (v0.3.0: Neuron-synapse trace, Blood-Brain Barrier quarantine & WebUI)[1st-Party · MIT]
       │
       ├──► [Axis A: YouTube textbook builder, channel analytics & game fun evaluation (11 skills)]
       │      ├─ /youtube-book                 (1 video -> Dual-switch interactive HTML textbook + 4 design docs)  [1st-Party · MIT]
@@ -94,14 +95,19 @@ When you build a game, program, study book, or music project with AI, your folde
       │          ├─ Stages 1~4: /music-1st-analysis · /music-2nd-structure · /music-3rd-material · /music-4th-lyrics [1st-Party · MIT]
       │          └─ Stages 5~8: /music-5th-roughmix · /music-6th-rebalance · /music-7th-ebook · /music-8th-cartea    [1st-Party · MIT]
       │
-      └──► [Axis C: Rust 9-stage security-first software development (10 skills)]
-             ├─ /program-maker                (9-stage orchestrator requiring red-team security pass per stage)   [1st-Party · MIT]
-             ├─ Folder isolation rule: Production coding reads only the Cartea `role=blueprint` design map, never human textbooks or experimental maps
-             ├─ Stages 1 to 9: /program-1st-personal .. /program-9th-update                                       [1st-Party · MIT]
-             └─ Built-in security scanner: pioneer-sec-audit                                                      [1st-Party · MIT]
+      ├──► [Axis C: Rust 9-stage security-first software development & architecture textbooks (12 skills)]
+      │      ├─ /program-maker                (9-stage orchestrator requiring red-team security pass per stage)   [1st-Party · MIT]
+      │      ├─ /program-book                 (Builds 3-part architecture textbooks 1:1 linked to s-*/m-* maps)   [1st-Party · MIT]
+      │      ├─ /program-book-Cartea          (Partitions project docs into q-* BBB quarantine & m-* neuron maps) [1st-Party · MIT]
+      │      ├─ Stages 1 to 9: /program-1st-personal .. /program-9th-update                                       [1st-Party · MIT]
+      │      └─ Built-in security scanner: pioneer-sec-audit                                                      [1st-Party · MIT]
+      │
+      └──► [Axis D: Community sentiment research textbooks & gated observation maps (2 skills)]
+             ├─ /social-book                  (Community sentiment research -> anonymized dataset + 3-part book)  [1st-Party · MIT]
+             └─ /social-book-Cartea           (Batch-imports community/benchmarking notes into q-02 observe map)  [1st-Party · MIT]
 ```
 
-## 3. Repository folder structure
+## 3. Repository folder structure & reorganized `Cartea v0.3.0` Neuron-Synapse layout
 
 ```text
 pioneer/
@@ -110,26 +116,48 @@ pioneer/
  ├─ README.md / .ko / .ja / .de.md # 4-language documentation with visual demos and live deployment links
  ├─ AI_SETUP_GUIDE.md              # Deterministic idempotent setup rules for AI coding agents on a new PC
  ├─ install.ps1 / install.sh       # One-command installer scripts for Windows, macOS, and Linux
- ├─ cartea/                        # Core engine: Pure Rust knowledge-map workspace (zero external crates)
- │   ├─ engine_rust/               # Integrated WebUI studio, CLI, and MCP server (cartea v0.2.0)
+ ├─ cartea/                        # Core engine: Pure Rust neuron-synapse knowledge-map workspace (zero external crates)
+ │   ├─ engine_rust/               # Integrated WebUI studio, CLI (`synapse-trace`), and MCP server (cartea v0.3.0)
  │   └─ standalone_cli/            # Zero-network headless terminal-only edition (cartea-standalone v0.2.0)
  ├─ scanner/                       # Full Git-history secret and OS-username path scanner (pioneer-sec-audit)
- ├─ skills/                        # 32 first-party MIT crew skills
- │   ├─ cartea/                    # Context map query, compilation, and physical isolation skill (1)
+ ├─ skills/                        # 37 first-party MIT crew skills
+ │   ├─ cartea/                    # Neuron-synapse context map query, compilation, and BBB isolation skill (1)
+ │   ├─ korean-tech-prose/         # Final Korean orthography & computer loanword preservation audit skill (1)
+ │   ├─ social-book · social-book-cartea/   # Community research textbook & q-02 observation map builder (2)
+ │   ├─ program-book · program-book-cartea/ # Architecture textbook & neuron-synapse module partitioner (2)
  │   ├─ youtube-book* · youtube-*  # Video textbook, batch map builder (/youtube-book-Cartea) & channel/fun tools (10)
  │   ├─ website-rea-reverse-engineer/ # Web layout and DOM/CSS reverse-analysis skill (1)
  │   ├─ music-book* · music-1st~8th/  # Reference-measured AI music, 3-part HTML ebook & /music-book-Cartea (10)
  │   └─ program-maker · program-1st~9th/ # 9-stage Pure Rust security-first engineering suite (10)
  ├─ templates/                     # PRD/GDD/ASSET/DB templates, 6-Agent SPEC Rust validator, and MCP configs
- ├─ docs/                          # GitHub Pages interactive live demo hub & verified UI screenshots
+ ├─ docs/                          # Live demo hub, Neuron-Synapse partitioning guide & maintainer handover docs
  └─ .github/workflows/security.yml # CI pipeline running all Rust tests and full Git-history secret scans on push
+```
+
+### Reorganized Per-Project `Cartea v0.3.0` Neuron-Synapse Directory Structure
+
+```text
+<PROJECT_CODING_ROOT>/
+ ├─ cartea_synapse_atlas/
+ │   ├─ cartea.atlas.json                 # [Cortical Atlas] Map SHA-256s + synapse_graph (excite/observe edges) + sealed_count
+ │   ├─ s-00-spine-contracts/             # [Core Spine · open · LOCKED_SPEC] Charter, shared IDs, CommitKey, STRICT DB DDL
+ │   ├─ s-01-cleanroom-spec/              # [Sanitized Spec · open · LOCKED_SPEC] Neutral math/FSM contracts & approved promotions
+ │   ├─ m-01..m-09-<independent_module>/  # [Neuron Modules · open · LOCKED_SPEC] Clock, Story, Ballistics, Squad, Strata, Airship, ModSDK, UI, MCP
+ │   ├─ q-01-external-rea-stub/           # [BBB Sealed Stub · bbb_sealed] Zero synapses, hidden from coding (raw vault lives outside coding root)
+ │   ├─ q-02-social-community-trend-lab/  # [Observation Diode · gated_observation · OBSERVATION] Community research linked via book_links.json
+ │   └─ q-03-balance-tuning-lab/          # [Experiment Diode · gated_observation · EXPERIMENTAL] Balance & AI weight trials
+ └─ 03_community_research_book/
+     ├─ 00_research_textbook_V.0.1.00.html # 3-part interactive book linked via data-cartea-node & data-cartea-sha
+     └─ 02_dataset_and_links/book_links.json
 ```
 
 ## 4. Included Rust program specs (zero external crates, `stdlib` only)
 
-### 1) `cartea` version 0.2.1 (`cartea/engine_rust/`)
+### 1) `cartea` version 0.3.0 (`cartea/engine_rust/`)
 
-The main knowledge-map engine supporting the local browser interface (WebUI), terminal commands (CLI), and AI tool connections (MCP).
+The main neuron-synapse knowledge-map engine supporting the local browser interface (WebUI), terminal commands (CLI), and AI tool connections (MCP).
+
+- **Neuron-Synapse Impact Tracing & Blood-Brain Barrier (`BBB`) Isolation (`v0.3.0`)**: Even when a large project is split into 10–14 small isolated domain maps, `provides` / `consumes` synaptic ports in `cartea.anchor.json` (`cartea-anchor-v3`) let `cartea synapse-trace <map_id|contract_id>` find `1`-hop `direct` and `2+`-hop `possible` affected modules instantly while sealing copyright/clean-room vaults (`bbb_sealed`) and one-way observation/experiment labs (`gated_observation`).
 
 - **Instant visual graph on any general folder (`v0.2.1`)**: Even in ordinary Markdown (`.md`), notebook (`.ipynb`), note, or code folders without game DB schemas, running `cartea build-generic --source . --dir ./cartea_map --title "My Map"` (or `cartea gui`) automatically generates both `cartea.map.json` and the official Dark-Canvas node-link viewer **`index.latest.html` (`Cartea Studio`)** plus `_Cartea_run.bat` (AI agents should open `index.latest.html` directly rather than hand-writing a custom `index.html`).
 
@@ -165,7 +193,7 @@ chmod +x install.sh && ./install.sh --with-external
 
 ### License & external open-source credits
 
-All code in this repository, the four Rust programs (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), and all 32 first-party skills are released under the [MIT License](LICENSE) (`Copyright (c) 2026 nators-app`).
+All code in this repository, the four Rust programs (`pioneer-sec-audit`, `cartea`, `cartea-standalone`, `episode-lab-rust`), and all 37 first-party skills are released under the [MIT License](LICENSE) (`Copyright (c) 2026 nators-app`).
 
 To keep licenses cleanly separated, the four external open-source skills below are not copied into this repository's source tree. Passing `-WithExternal` (or `--with-external`) during installation downloads only the skills you do not already have from their official repositories:
 

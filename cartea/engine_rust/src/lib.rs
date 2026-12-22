@@ -9,10 +9,32 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 pub const CARTEA_ENGINE_DESC: &str =
-    "Cartea v0.2.1: an independent pure-Rust (stdlib only) knowledge-map engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.";
+    "Cartea v0.3.0: an independent pure-Rust (stdlib only) knowledge-map & neuron-synapse engine. Its structure is inspired by Graphify (MIT); no Graphify code is included.";
 
 pub const NO_SILENT_VETO_RULE: &str =
     "NO_SILENT_VETO: AI agents MUST NEVER silently drop, censor, or hide an option when an OBSERVATION or EXPERIMENTAL node conflicts with another rule or user goal. Always ask the author via /grill-me in middle-school-clear plain language with (1) concrete reason to include/adapt and (2) concrete reason to exclude.";
+
+pub fn is_valid_contract_id(cid: &str) -> bool {
+    let Some((left, ver)) = cid.split_once('@') else {
+        return false;
+    };
+    if ver.is_empty()
+        || ver.starts_with('0')
+        || !ver.chars().all(|c| c.is_ascii_digit())
+    {
+        return false;
+    }
+    let Some((dom, sig)) = left.split_once('.') else {
+        return false;
+    };
+    let ok_ident = |s: &str| {
+        !s.is_empty()
+            && !s.contains('.')
+            && s.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    };
+    ok_ident(dom) && ok_ident(sig)
+}
 
 #[derive(Debug, Clone)]
 pub struct AnchorMeta {
@@ -22,6 +44,13 @@ pub struct AnchorMeta {
     pub strict_isolation: bool,
     pub source_dirs_rel: Vec<String>,
     pub exclude_patterns: Vec<String>,
+    pub partition_kind: String,
+    pub synapse_mode: String,
+    pub contamination_vectors: Vec<String>,
+    pub provides: Vec<String>,
+    pub consumes: Vec<String>,
+    pub book_links_rel: Option<String>,
+    pub anchor_corrupted: bool,
 }
 
 impl Default for AnchorMeta {
@@ -33,6 +62,13 @@ impl Default for AnchorMeta {
             strict_isolation: false,
             source_dirs_rel: Vec::new(),
             exclude_patterns: Vec::new(),
+            partition_kind: "core_spine".to_string(),
+            synapse_mode: "open".to_string(),
+            contamination_vectors: Vec::new(),
+            provides: Vec::new(),
+            consumes: Vec::new(),
+            book_links_rel: None,
+            anchor_corrupted: false,
         }
     }
 }
@@ -228,15 +264,62 @@ pub fn has_anchor_file(dir: &Path) -> bool {
     dir.join("cartea.anchor.json").is_file() || dir.join("graphify.anchor.json").is_file()
 }
 
+pub fn infer_partition_and_synapse(map_id: &str, map_role: &str) -> (String, String) {
+    if map_role == "bbb_sealed" || map_id.starts_with("q-01") {
+        ("contamination_quarantine".to_string(), "bbb_sealed".to_string())
+    } else if map_id.starts_with("q-")
+        || matches!(
+            map_role,
+            "judge_lab" | "experimental" | "quarantine" | "social_trend_lab"
+        )
+    {
+        (
+            "contamination_quarantine".to_string(),
+            "gated_observation".to_string(),
+        )
+    } else if map_id.starts_with("s-01") || map_role == "sanitized_spec" {
+        ("sanitized_spec".to_string(), "open".to_string())
+    } else if map_id.starts_with("m-") || map_role == "independent_module" {
+        ("independent_module".to_string(), "open".to_string())
+    } else {
+        ("core_spine".to_string(), "open".to_string())
+    }
+}
+
 pub fn read_anchor_meta(graph_dir: &Path) -> AnchorMeta {
     let primary = graph_dir.join("cartea.anchor.json");
     let legacy = graph_dir.join("graphify.anchor.json");
-    let anchor_p = if primary.is_file() { primary } else { legacy };
-    let Ok(txt) = fs::read_to_string(anchor_p) else {
+    let anchor_p = if primary.is_file() {
+        primary
+    } else if legacy.is_file() {
+        legacy
+    } else {
         return AnchorMeta::default();
     };
+    let sealed_corrupt = || AnchorMeta {
+        map_id: graph_dir
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("corrupted-anchor")
+            .to_string(),
+        map_role: "bbb_sealed".to_string(),
+        map_title: "SEALED_CORRUPTED_ANCHOR".to_string(),
+        strict_isolation: true,
+        source_dirs_rel: Vec::new(),
+        exclude_patterns: Vec::new(),
+        partition_kind: "contamination_quarantine".to_string(),
+        synapse_mode: "bbb_sealed".to_string(),
+        contamination_vectors: vec!["corrupted_anchor".to_string()],
+        provides: Vec::new(),
+        consumes: Vec::new(),
+        book_links_rel: None,
+        anchor_corrupted: true,
+    };
+    let Ok(txt) = fs::read_to_string(anchor_p) else {
+        return sealed_corrupt();
+    };
     let Ok(val) = parse_json(&txt) else {
-        return AnchorMeta::default();
+        return sealed_corrupt();
     };
     let mut meta = AnchorMeta::default();
     let mid = val.get_str("map_id");
@@ -265,6 +348,53 @@ pub fn read_anchor_meta(graph_dir: &Path) -> AnchorMeta {
             .iter()
             .filter_map(|x| x.as_str().map(|s| s.to_string()))
             .collect();
+    }
+
+    let (def_part, def_syn) = infer_partition_and_synapse(&meta.map_id, &meta.map_role);
+    let raw_part = val.get_str("partition_kind");
+    if raw_part.is_empty() {
+        meta.partition_kind = def_part;
+    } else if matches!(
+        raw_part,
+        "core_spine" | "sanitized_spec" | "independent_module" | "contamination_quarantine"
+    ) {
+        meta.partition_kind = raw_part.to_string();
+    } else {
+        return sealed_corrupt();
+    }
+
+    let raw_syn = val.get_str("synapse_mode");
+    if raw_syn.is_empty() {
+        meta.synapse_mode = def_syn;
+    } else if matches!(raw_syn, "open" | "gated_observation" | "bbb_sealed") {
+        meta.synapse_mode = raw_syn.to_string();
+    } else {
+        return sealed_corrupt();
+    }
+
+    if let Some(arr) = val.get("contamination_vectors").and_then(|v| v.as_arr()) {
+        meta.contamination_vectors = arr
+            .iter()
+            .filter_map(|x| x.as_str().map(|s| s.to_string()))
+            .collect();
+    }
+    if let Some(ic) = val.get("interface_contracts") {
+        if let Some(parr) = ic.get("provides").and_then(|v| v.as_arr()) {
+            meta.provides = parr
+                .iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect();
+        }
+        if let Some(carr) = ic.get("consumes").and_then(|v| v.as_arr()) {
+            meta.consumes = carr
+                .iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect();
+        }
+    }
+    let bl = val.get_str("book_links_rel");
+    if !bl.is_empty() {
+        meta.book_links_rel = Some(bl.to_string());
     }
     meta
 }
@@ -501,7 +631,340 @@ fn scan_for_files_recursive(
     }
 }
 
-/// Scans `atlas_root` (strictly confined inside `atlas_root`) for all N isolated Cartea maps and emits `cartea.atlas.json` with SHA-256 fingerprints.
+#[derive(Debug, Clone)]
+pub struct SynapseEdge {
+    pub from_map: String,
+    pub to_map: String,
+    pub contract_id: String,
+    pub synapse_type: String, // "excite" | "observe"
+}
+
+#[derive(Debug, Clone)]
+pub struct SynapseDiagnostic {
+    pub level: String, // "error" | "warn"
+    pub code: String,
+    pub map_id: String,
+    pub contract_id: String,
+    pub detail: String,
+}
+
+fn evaluate_synapse_network(
+    metas: &[(PathBuf, AnchorMeta)],
+) -> (usize, Vec<SynapseEdge>, Vec<Vec<String>>, Vec<SynapseDiagnostic>) {
+    let mut sealed_count = 0usize;
+    let mut diagnostics = Vec::new();
+    let mut seen_map_ids = BTreeSet::new();
+    let mut provider_by_contract: BTreeMap<String, String> = BTreeMap::new();
+    let mut active_metas: Vec<&AnchorMeta> = Vec::new();
+
+    for (_, m) in metas {
+        if m.anchor_corrupted {
+            sealed_count += 1;
+            diagnostics.push(SynapseDiagnostic {
+                level: "error".to_string(),
+                code: "ANCHOR_UNREADABLE".to_string(),
+                map_id: m.map_id.clone(),
+                contract_id: String::new(),
+                detail: "Anchor JSON failed parsing or contains unknown partition/synapse mode (fail-closed)".to_string(),
+            });
+            continue;
+        }
+        if !seen_map_ids.insert(m.map_id.clone()) {
+            diagnostics.push(SynapseDiagnostic {
+                level: "error".to_string(),
+                code: "DUP_MAP_ID".to_string(),
+                map_id: m.map_id.clone(),
+                contract_id: String::new(),
+                detail: "Duplicate map_id detected across atlas".to_string(),
+            });
+        }
+        if m.map_id.starts_with("q-") && m.synapse_mode == "open" {
+            diagnostics.push(SynapseDiagnostic {
+                level: "error".to_string(),
+                code: "MODE_VIOLATION".to_string(),
+                map_id: m.map_id.clone(),
+                contract_id: String::new(),
+                detail: "Quarantine q-* map cannot use synapse_mode=open".to_string(),
+            });
+        }
+        if m.synapse_mode == "bbb_sealed" {
+            sealed_count += 1;
+            if !m.provides.is_empty() || !m.consumes.is_empty() {
+                diagnostics.push(SynapseDiagnostic {
+                    level: "error".to_string(),
+                    code: "MODE_VIOLATION".to_string(),
+                    map_id: m.map_id.clone(),
+                    contract_id: String::new(),
+                    detail: "bbb_sealed map must not expose provides or consumes contracts".to_string(),
+                });
+            }
+            continue;
+        }
+        if m.synapse_mode == "gated_observation" && !m.provides.is_empty() {
+            diagnostics.push(SynapseDiagnostic {
+                level: "error".to_string(),
+                code: "MODE_VIOLATION".to_string(),
+                map_id: m.map_id.clone(),
+                contract_id: String::new(),
+                detail: "gated_observation map may only consume contracts (observation diode); promote approved items to s-01/m-*".to_string(),
+            });
+        }
+        for cid in &m.provides {
+            if !is_valid_contract_id(cid) {
+                diagnostics.push(SynapseDiagnostic {
+                    level: "error".to_string(),
+                    code: "BAD_CONTRACT_ID".to_string(),
+                    map_id: m.map_id.clone(),
+                    contract_id: cid.clone(),
+                    detail: "Contract ID must match <domain>.<signal>@<positive_int>".to_string(),
+                });
+            } else if let Some(prev) = provider_by_contract.insert(cid.clone(), m.map_id.clone()) {
+                diagnostics.push(SynapseDiagnostic {
+                    level: "error".to_string(),
+                    code: "DUP_PROVIDER".to_string(),
+                    map_id: m.map_id.clone(),
+                    contract_id: cid.clone(),
+                    detail: format!("Contract already provided by '{}'", prev),
+                });
+            }
+        }
+        active_metas.push(m);
+    }
+
+    let mut edges = Vec::new();
+    let mut adj: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for m in &active_metas {
+        for cid in &m.consumes {
+            if !is_valid_contract_id(cid) {
+                diagnostics.push(SynapseDiagnostic {
+                    level: "error".to_string(),
+                    code: "BAD_CONTRACT_ID".to_string(),
+                    map_id: m.map_id.clone(),
+                    contract_id: cid.clone(),
+                    detail: "Consumed contract ID must match <domain>.<signal>@<positive_int>".to_string(),
+                });
+                continue;
+            }
+            if let Some(prov_map) = provider_by_contract.get(cid) {
+                if prov_map != &m.map_id {
+                    let stype = if m.synapse_mode == "gated_observation" {
+                        "observe"
+                    } else {
+                        "excite"
+                    };
+                    edges.push(SynapseEdge {
+                        from_map: prov_map.clone(),
+                        to_map: m.map_id.clone(),
+                        contract_id: cid.clone(),
+                        synapse_type: stype.to_string(),
+                    });
+                    if stype == "excite" {
+                        adj.entry(prov_map.clone()).or_default().insert(m.map_id.clone());
+                    }
+                }
+            } else {
+                diagnostics.push(SynapseDiagnostic {
+                    level: "warn".to_string(),
+                    code: "DANGLING_CONSUME".to_string(),
+                    map_id: m.map_id.clone(),
+                    contract_id: cid.clone(),
+                    detail: "No active map currently provides this contract".to_string(),
+                });
+            }
+        }
+    }
+
+    edges.sort_by(|a, b| {
+        (&a.from_map, &a.to_map, &a.contract_id).cmp(&(&b.from_map, &b.to_map, &b.contract_id))
+    });
+
+    // Detect mutual/directed cycles across excitatory synapses
+    let mut cycles: Vec<Vec<String>> = Vec::new();
+    let mut seen_cycle_keys = BTreeSet::new();
+    for start in adj.keys() {
+        let mut q: VecDeque<(String, Vec<String>)> = VecDeque::new();
+        q.push_back((start.clone(), vec![start.clone()]));
+        while let Some((cur, path)) = q.pop_front() {
+            if path.len() > 16 {
+                continue;
+            }
+            if let Some(nexts) = adj.get(&cur) {
+                for nx in nexts {
+                    if nx == start && path.len() >= 2 {
+                        let mut cyc = path.clone();
+                        let mut sorted_key = cyc.clone();
+                        sorted_key.sort();
+                        let key = sorted_key.join("->");
+                        if seen_cycle_keys.insert(key) {
+                            cyc.push(start.clone());
+                            diagnostics.push(SynapseDiagnostic {
+                                level: "warn".to_string(),
+                                code: "CYCLE".to_string(),
+                                map_id: start.clone(),
+                                contract_id: String::new(),
+                                detail: format!("Excitatory synapse cycle: {}", cyc.join(" -> ")),
+                            });
+                            cycles.push(cyc);
+                        }
+                    } else if !path.contains(nx) {
+                        let mut np = path.clone();
+                        np.push(nx.clone());
+                        q.push_back((nx.clone(), np));
+                    }
+                }
+            }
+        }
+    }
+
+    (sealed_count, edges, cycles, diagnostics)
+}
+
+/// Traces live neuron-synapse connections across all maps inside `atlas_root` (`contract_id` with `@` or `map_id`).
+pub fn trace_synapse_json(atlas_root: &Path, query: &str) -> Result<String, String> {
+    let canon_root = fs::canonicalize(atlas_root).map_err(|e| format!("Invalid atlas root: {}", e))?;
+    let mut map_dirs = Vec::new();
+    collect_anchor_dirs_recursive(&canon_root, &canon_root, 0, 3, &mut map_dirs);
+    map_dirs.sort();
+    map_dirs.dedup();
+
+    let metas: Vec<(PathBuf, AnchorMeta)> = map_dirs
+        .into_iter()
+        .map(|d| {
+            let m = read_anchor_meta(&d);
+            (d, m)
+        })
+        .collect();
+    let (sealed_count, edges, _, diagnostics) = evaluate_synapse_network(&metas);
+    if diagnostics.iter().any(|d| d.level == "error") {
+        let errs: Vec<String> = diagnostics
+            .iter()
+            .filter(|d| d.level == "error")
+            .map(|d| format!("{}:{} ({})", d.code, d.map_id, d.detail))
+            .collect();
+        return Err(format!("SYNAPSE_GRAPH_ERROR: {}", errs.join("; ")));
+    }
+
+    let q = query.trim();
+    if q.is_empty() {
+        return Err("Empty synapse query".to_string());
+    }
+
+    // Build lookup
+    let mut by_from: BTreeMap<String, Vec<&SynapseEdge>> = BTreeMap::new();
+    let mut by_to: BTreeMap<String, Vec<&SynapseEdge>> = BTreeMap::new();
+    for e in &edges {
+        by_from.entry(e.from_map.clone()).or_default().push(e);
+        by_to.entry(e.to_map.clone()).or_default().push(e);
+    }
+
+    let mut start_maps: Vec<String> = Vec::new();
+    let mut upstream_json: Vec<String> = Vec::new();
+    let mut seed_contract_filter: Option<&str> = None;
+
+    if q.contains('@') {
+        if !is_valid_contract_id(q) {
+            return Err(format!("Invalid contract ID syntax: '{}'", q));
+        }
+        let provider = metas
+            .iter()
+            .find(|(_, m)| m.synapse_mode != "bbb_sealed" && m.provides.iter().any(|c| c == q))
+            .map(|(_, m)| m.map_id.clone())
+            .ok_or_else(|| format!("Contract '{}' has no active provider in atlas", q))?;
+        start_maps.push(provider);
+        seed_contract_filter = Some(q);
+    } else {
+        let (_, target_meta) = metas
+            .iter()
+            .find(|(_, m)| m.map_id == q)
+            .ok_or_else(|| format!("Map '{}' not found in atlas", q))?;
+        if target_meta.synapse_mode == "bbb_sealed" || target_meta.anchor_corrupted {
+            return Err(format!("BBB_SEALED_BLOCKED: map '{}' is sealed behind Blood-Brain Barrier", q));
+        }
+        if let Some(inc) = by_to.get(q) {
+            for ie in inc {
+                upstream_json.push(format!(
+                    "{{\"provider_map\":\"{}\",\"contract_id\":\"{}\"}}",
+                    json_escape(&ie.from_map),
+                    json_escape(&ie.contract_id)
+                ));
+            }
+        }
+        start_maps.push(q.to_string());
+    }
+
+    // BFS over outgoing synapses (`observe` stops further propagation)
+    let mut visited: BTreeMap<String, (usize, BTreeSet<String>, String)> = BTreeMap::new();
+    let mut queue: VecDeque<(String, usize)> = VecDeque::new();
+    for sm in &start_maps {
+        queue.push_back((sm.clone(), 0));
+    }
+
+    while let Some((cur_map, cur_depth)) = queue.pop_front() {
+        let Some(outs) = by_from.get(&cur_map) else { continue };
+        for edge in outs {
+            if cur_depth == 0 {
+                if let Some(req_cid) = seed_contract_filter {
+                    if edge.contract_id != req_cid {
+                        continue;
+                    }
+                }
+            }
+            if start_maps.contains(&edge.to_map) {
+                continue;
+            }
+            let next_depth = cur_depth + 1;
+            let is_new = !visited.contains_key(&edge.to_map);
+            let entry = visited.entry(edge.to_map.clone()).or_insert_with(|| {
+                (next_depth, BTreeSet::new(), edge.synapse_type.clone())
+            });
+            if next_depth <= entry.0 {
+                entry.1.insert(edge.contract_id.clone());
+            }
+            if is_new && edge.synapse_type == "excite" {
+                queue.push_back((edge.to_map.clone(), next_depth));
+            }
+        }
+    }
+
+    let mut hits_json = Vec::new();
+    for (hit_map, (depth, vias, stype)) in &visited {
+        let via_arr: Vec<String> = vias.iter().map(|v| format!("\"{}\"", json_escape(v))).collect();
+        let certainty = if *depth == 1 { "direct" } else { "possible" };
+        hits_json.push(format!(
+            "{{\"map_id\":\"{}\",\"via\":[{}],\"depth\":{},\"synapse_type\":\"{}\",\"certainty\":\"{}\"}}",
+            json_escape(hit_map),
+            via_arr.join(","),
+            depth,
+            json_escape(stype),
+            certainty
+        ));
+    }
+
+    let diag_json: Vec<String> = diagnostics
+        .iter()
+        .map(|d| {
+            format!(
+                "{{\"level\":\"{}\",\"code\":\"{}\",\"map_id\":\"{}\",\"contract_id\":\"{}\",\"detail\":\"{}\"}}",
+                json_escape(&d.level),
+                json_escape(&d.code),
+                json_escape(&d.map_id),
+                json_escape(&d.contract_id),
+                json_escape(&d.detail)
+            )
+        })
+        .collect();
+
+    Ok(format!(
+        "{{\"query\":\"{}\",\"upstream_inputs\":[{}],\"hits\":[{}],\"sealed_count\":{},\"diagnostics\":[{}]}}",
+        json_escape(q),
+        upstream_json.join(","),
+        hits_json.join(","),
+        sealed_count,
+        diag_json.join(",")
+    ))
+}
+
+/// Scans `atlas_root` (strictly confined inside `atlas_root`) for all N isolated Cartea maps and emits `cartea.atlas.json` with SHA-256 fingerprints and `synapse_graph`.
 pub fn build_atlas_index_json(atlas_root: &Path) -> Result<String, String> {
     let canon_root = fs::canonicalize(atlas_root).map_err(|e| format!("Invalid atlas root: {}", e))?;
     let mut map_dirs = Vec::new();
@@ -509,14 +972,25 @@ pub fn build_atlas_index_json(atlas_root: &Path) -> Result<String, String> {
     map_dirs.sort();
     map_dirs.dedup();
 
+    let metas: Vec<(PathBuf, AnchorMeta)> = map_dirs
+        .iter()
+        .map(|d| (d.clone(), read_anchor_meta(d)))
+        .collect();
+    let (sealed_count, syn_edges, syn_cycles, diagnostics) = evaluate_synapse_network(&metas);
+    if diagnostics.iter().any(|d| d.level == "error") {
+        let errs: Vec<String> = diagnostics
+            .iter()
+            .filter(|d| d.level == "error")
+            .map(|d| format!("{}:{} ({})", d.code, d.map_id, d.detail))
+            .collect();
+        return Err(format!("ATLAS_SYNAPSE_ERROR: {}", errs.join("; ")));
+    }
+
     let mut entries_json = Vec::new();
     let mut atlas_digest_acc = String::new();
+    let mut visible_idx = 0usize;
 
-    for (idx, mdir) in map_dirs.iter().enumerate() {
-        let sheet_no = idx + 1;
-        let meta = read_anchor_meta(mdir);
-        let rel_dir = to_relative_posix_path(&canon_root, mdir);
-
+    for (mdir, meta) in &metas {
         let anchor_file = if mdir.join("cartea.anchor.json").is_file() {
             mdir.join("cartea.anchor.json")
         } else {
@@ -525,6 +999,16 @@ pub fn build_atlas_index_json(atlas_root: &Path) -> Result<String, String> {
         let anchor_sha = fs::read(&anchor_file)
             .map(|b| sha256_bytes(&b))
             .unwrap_or_default();
+
+        if meta.synapse_mode == "bbb_sealed" {
+            // Blood-Brain Barrier: record hash count in digest without exposing path or title in maps[]
+            atlas_digest_acc.push_str(&format!("SEALED:{}\n", anchor_sha));
+            continue;
+        }
+
+        visible_idx += 1;
+        let sheet_no = visible_idx;
+        let rel_dir = to_relative_posix_path(&canon_root, mdir);
 
         let mut node_cnt = 0i64;
         let mut edge_cnt = 0i64;
@@ -542,18 +1026,39 @@ pub fn build_atlas_index_json(atlas_root: &Path) -> Result<String, String> {
             }
         }
 
-        atlas_digest_acc.push_str(&format!("{}:{}:{}\n", rel_dir, anchor_sha, graph_sha));
+        atlas_digest_acc.push_str(&format!(
+            "{}:{}:{}:{}:{}\n",
+            rel_dir, meta.partition_kind, meta.synapse_mode, anchor_sha, graph_sha
+        ));
 
         let srcs: Vec<String> = meta
             .source_dirs_rel
             .iter()
             .map(|s| format!("\"{}\"", json_escape(s)))
             .collect();
+        let provs: Vec<String> = meta
+            .provides
+            .iter()
+            .map(|s| format!("\"{}\"", json_escape(s)))
+            .collect();
+        let conss: Vec<String> = meta
+            .consumes
+            .iter()
+            .map(|s| format!("\"{}\"", json_escape(s)))
+            .collect();
+        let bl_json = meta
+            .book_links_rel
+            .as_deref()
+            .map(|s| format!("\"{}\"", json_escape(s)))
+            .unwrap_or_else(|| "null".to_string());
+
         entries_json.push(format!(
-            "    {{\n      \"sheet_no\": {},\n      \"map_id\": \"{}\",\n      \"map_role\": \"{}\",\n      \"map_title\": \"{}\",\n      \"relative_dir\": \"{}\",\n      \"isolation_policy\": \"{}\",\n      \"anchor_sha256\": \"{}\",\n      \"graph_sha256\": \"{}\",\n      \"nodes\": {},\n      \"edges\": {},\n      \"source_dirs_rel\": [{}]\n    }}",
+            "    {{\n      \"sheet_no\": {},\n      \"map_id\": \"{}\",\n      \"map_role\": \"{}\",\n      \"partition_kind\": \"{}\",\n      \"synapse_mode\": \"{}\",\n      \"map_title\": \"{}\",\n      \"relative_dir\": \"{}\",\n      \"isolation_policy\": \"{}\",\n      \"anchor_sha256\": \"{}\",\n      \"graph_sha256\": \"{}\",\n      \"nodes\": {},\n      \"edges\": {},\n      \"provides\": [{}],\n      \"consumes\": [{}],\n      \"book_links_rel\": {},\n      \"source_dirs_rel\": [{}]\n    }}",
             sheet_no,
             json_escape(&meta.map_id),
             json_escape(&meta.map_role),
+            json_escape(&meta.partition_kind),
+            json_escape(&meta.synapse_mode),
             json_escape(&meta.map_title),
             json_escape(&rel_dir),
             if meta.strict_isolation { "strict_physical_isolation" } else { "standard_relative" },
@@ -561,19 +1066,59 @@ pub fn build_atlas_index_json(atlas_root: &Path) -> Result<String, String> {
             json_escape(&graph_sha),
             node_cnt,
             edge_cnt,
+            provs.join(", "),
+            conss.join(", "),
+            bl_json,
             srcs.join(", ")
         ));
     }
 
+    let edge_strs: Vec<String> = syn_edges
+        .iter()
+        .map(|e| {
+            format!(
+                "      {{\"from_map\":\"{}\",\"to_map\":\"{}\",\"contract_id\":\"{}\",\"synapse_type\":\"{}\"}}",
+                json_escape(&e.from_map),
+                json_escape(&e.to_map),
+                json_escape(&e.contract_id),
+                json_escape(&e.synapse_type)
+            )
+        })
+        .collect();
+    let cyc_strs: Vec<String> = syn_cycles
+        .iter()
+        .map(|c| {
+            let items: Vec<String> = c.iter().map(|s| format!("\"{}\"", json_escape(s))).collect();
+            format!("      [{}]", items.join(", "))
+        })
+        .collect();
+    let diag_strs: Vec<String> = diagnostics
+        .iter()
+        .map(|d| {
+            format!(
+                "      {{\"level\":\"{}\",\"code\":\"{}\",\"map_id\":\"{}\",\"contract_id\":\"{}\",\"detail\":\"{}\"}}",
+                json_escape(&d.level),
+                json_escape(&d.code),
+                json_escape(&d.map_id),
+                json_escape(&d.contract_id),
+                json_escape(&d.detail)
+            )
+        })
+        .collect();
+
     let atlas_sha256 = sha256_str(&atlas_digest_acc);
 
     Ok(format!(
-        "{{\n  \"atlas_protocol\": \"cartea-multi-atlas-v2\",\n  \"engine\": \"{}\",\n  \"atlas_sha256\": \"{}\",\n  \"physical_isolation_guaranteed\": true,\n  \"no_silent_veto_rule\": \"{}\",\n  \"map_count\": {},\n  \"maps\": [\n{}\n  ]\n}}\n",
+        "{{\n  \"atlas_protocol\": \"cartea-multi-atlas-v3\",\n  \"engine\": \"{}\",\n  \"atlas_sha256\": \"{}\",\n  \"physical_isolation_guaranteed\": true,\n  \"sealed_count\": {},\n  \"no_silent_veto_rule\": \"{}\",\n  \"map_count\": {},\n  \"maps\": [\n{}\n  ],\n  \"synapse_graph\": {{\n    \"edges\": [\n{}\n    ],\n    \"cycles\": [\n{}\n    ],\n    \"diagnostics\": [\n{}\n    ]\n  }}\n}}\n",
         json_escape(CARTEA_ENGINE_DESC),
         json_escape(&atlas_sha256),
+        sealed_count,
         json_escape(NO_SILENT_VETO_RULE),
         entries_json.len(),
-        entries_json.join(",\n")
+        entries_json.join(",\n"),
+        edge_strs.join(",\n"),
+        cyc_strs.join(",\n"),
+        diag_strs.join(",\n")
     ))
 }
 
@@ -657,6 +1202,18 @@ pub fn discover_relative_layout_with_source(
     let graph_dir = graph_dirs.into_iter().next().unwrap_or_else(|| canon_target.clone());
     let _ = resolve_sandboxed_path(&canon_root, &graph_dir)?;
     let anchor_meta = read_anchor_meta(&graph_dir);
+    if anchor_meta.anchor_corrupted {
+        return Err(
+            "BBB_ANCHOR_CORRUPTED: cartea.anchor.json failed parsing or has invalid synapse/partition fields (fail-closed)"
+                .to_string(),
+        );
+    }
+    if anchor_meta.synapse_mode == "bbb_sealed" {
+        return Err(format!(
+            "BBB_SEALED_BLOCKED: map '{}' is sealed behind Blood-Brain Barrier",
+            anchor_meta.map_id
+        ));
+    }
 
     let mut chosen_schema: Option<PathBuf> = None;
     let mut chosen_slots: Option<PathBuf> = None;
@@ -665,6 +1222,10 @@ pub fn discover_relative_layout_with_source(
     if let Some(src_raw) = source_rel_hint.filter(|s| !s.trim().is_empty()) {
         let src_rel = normalize_relative_input(src_raw)?;
         let canon_src = resolve_sandboxed_path(&canon_root, &src_rel)?;
+        let src_meta = read_anchor_meta(&canon_src);
+        if src_meta.anchor_corrupted || src_meta.synapse_mode == "bbb_sealed" {
+            return Err("BBB_SOURCE_SEALED: cannot ingest a bbb_sealed quarantine directory".to_string());
+        }
         let mut g_tmp = Vec::new();
         let mut sc = Vec::new();
         let mut sl = Vec::new();
@@ -692,6 +1253,10 @@ pub fn discover_relative_layout_with_source(
             let Ok(canon_src) = resolve_sandboxed_path(&canon_root, &candidate_join) else {
                 continue;
             };
+            let src_meta = read_anchor_meta(&canon_src);
+            if src_meta.anchor_corrupted || src_meta.synapse_mode == "bbb_sealed" {
+                continue;
+            }
             let mut g_tmp = Vec::new();
             let mut sc = Vec::new();
             let mut sl = Vec::new();
@@ -1417,7 +1982,15 @@ impl KnowledgeGraph {
         let schema_val = parse_json(schema_json_str)?;
         let slots_val = parse_json(slots_json_str)?;
 
-        let base_tier = if map_meta.map_role == "judge_lab" || map_meta.map_role == "experimental" {
+        let is_quarantine = map_meta.partition_kind == "contamination_quarantine"
+            || map_meta.synapse_mode != "open"
+            || matches!(
+                map_meta.map_role.as_str(),
+                "judge_lab" | "experimental" | "quarantine" | "social_trend_lab" | "bbb_sealed"
+            );
+        let base_tier = if map_meta.map_role == "social_trend_lab" || map_meta.map_id.starts_with("q-02") {
+            "OBSERVATION"
+        } else if is_quarantine {
             "EXPERIMENTAL"
         } else {
             "LOCKED_SPEC"
@@ -1570,8 +2143,14 @@ impl KnowledgeGraph {
                         base_tier.to_string()
                     }
                 };
+                if is_quarantine && slot_tier == "LOCKED_SPEC" {
+                    return Err(format!(
+                        "BBB_AUTHORITY_VIOLATION: quarantine map '{}' cannot contain LOCKED_SPEC node '{}'",
+                        map_meta.map_id, sid
+                    ));
+                }
                 let qcmd = s.get_str("quant_ai_cmd").to_string();
-                let n_sha = sha256_str(&format!("{}:{}:{}:{}", sid, status, title, qcmd));
+                let n_sha = sha256_str(&format!("{}:{}:{}:{}:{}", sid, status, slot_tier, title, qcmd));
 
                 nodes.push(GraphNode {
                     id: sid.clone(),
@@ -2245,11 +2824,11 @@ async function triggerGuiMapBuild() {{
   btn.disabled = true;
 
   try {{
-    setBuildProgressUI(18, 1, "[1/5] 허용 뿌리 및 물리 격리 경계 확인 중...", false);
+    setBuildProgressUI(18, 1, "[1/5] 루트 폴더 및 물리 격리 경계 확인 중...", false);
     await sleep(120);
     setBuildProgressUI(38, 2, "[2/5] 기준 스키마 및 정량 슬롯 파싱 중...", false);
     await sleep(120);
-    setBuildProgressUI(62, 3, "[3/5] 낱장 SHA-256 지문 및 신호등 등급 연산 중...", false);
+    setBuildProgressUI(62, 3, "[3/5] 파일별 SHA-256 해시 및 신호등 등급 연산 중...", false);
 
     if (STUDIO_API_TOKEN && window.location.protocol.startsWith("http")) {{
       const res = await fetch("/api/v1/build", {{
@@ -2260,22 +2839,22 @@ async function triggerGuiMapBuild() {{
       if (!res.ok || payload.error) {{
         throw new Error(payload.error || ("HTTP " + res.status));
       }}
-      setBuildProgressUI(86, 4, "[4/5] 폭발 반경 및 선행 관문 연산 중...", false);
+      setBuildProgressUI(86, 4, "[4/5] 시냅스 영향 범위 및 선행 관문 연산 중...", false);
       await sleep(120);
       rebuildLayout(payload.graph);
       const firstUpload = GRAPH.nodes.find((n) => n.kind === "ingested_upload");
       selectNode(firstUpload ? firstUpload.id : selectedId);
-      setBuildProgressUI(100, 5, "[5/5] 구축 완료: SHA-256 지문 및 격리 지도 저장됨", true);
+      setBuildProgressUI(100, 5, "[5/5] 구축 완료: SHA-256 해시 및 격리 지도 저장됨", true);
       summaryEl.textContent =
-        `[구축 완료] 총 노드 ${{payload.graph.stats.nodes}}개 · 낱장 ${{payload.graph.stats.sheets}}개 · 지문 ${{(payload.graph.graph_sha256 || "").slice(0, 16)}}`;
+        `[구축 완료] 총 노드 ${{payload.graph.stats.nodes}}개 · 문서 ${{payload.graph.stats.sheets}}개 · 해시 ${{(payload.graph.graph_sha256 || "").slice(0, 16)}}`;
     }} else {{
-      setBuildProgressUI(86, 4, "[4/5] 내장 지식그래프 지문 및 폭발 반경 재검증 중...", false);
+      setBuildProgressUI(86, 4, "[4/5] 내장 지식그래프 해시 및 영향 범위 재검증 중...", false);
       await sleep(140);
       rebuildLayout(GRAPH);
       drawGraph();
       setBuildProgressUI(100, 5, "[5/5] 구축 완료 (오프라인 열람 모드 · 디스크 저장은 _Cartea_run.bat 실행)", true);
       summaryEl.textContent =
-        `[구축 완료] 현재 내장 노드 ${{GRAPH.stats.nodes}}개 · 지문 ${{(GRAPH.graph_sha256 || "").slice(0, 16)}}`;
+        `[구축 완료] 현재 내장 노드 ${{GRAPH.stats.nodes}}개 · 해시 ${{(GRAPH.graph_sha256 || "").slice(0, 16)}}`;
     }}
   }} catch (err) {{
     const badge = document.getElementById("buildStateBadge");

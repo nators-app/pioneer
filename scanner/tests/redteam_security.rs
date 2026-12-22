@@ -82,3 +82,21 @@ fn clean_compliant_workspace_passes_with_zero_findings() {
     let _ = fs::remove_dir_all(&sb);
     assert!(rep.passed(), "Compliant Pure Rust workspace must pass with 0 findings");
 }
+
+#[test]
+fn catches_second_os_path_after_placeholder_on_same_line_and_non_utf8() {
+    let mut findings: Vec<Finding> = Vec::new();
+    let real_leak = format!("example C:\\Users\\<user>\\ok then {}{}{}", "C:\\", "Users\\", "bob_real\\leak.ron");
+    scan_text_content("data/defs.ron", "ron", &real_leak, None, &mut findings);
+    assert!(
+        findings.iter().any(|f| f.rule_id == "SEC-PATH-001"),
+        "Scanner must inspect every path occurrence on a line, not stop after first <user> placeholder"
+    );
+
+    let sb = make_temp_sandbox("non_utf8_ron");
+    ensure_standard_gitignore(&sb).unwrap();
+    fs::write(sb.join("bad.ron"), [0xFFu8, 0xFE, 0x00, 0x81]).unwrap();
+    let rep = scan_directory(&sb, false).unwrap();
+    let _ = fs::remove_dir_all(&sb);
+    assert!(rep.findings.iter().any(|f| f.rule_id == "SEC-UTF8-001"));
+}

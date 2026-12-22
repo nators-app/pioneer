@@ -31,7 +31,7 @@ This document is written directly for AI coding agents (**Antigravity / Gemini**
 2. **일괄 설치 스크립트 실행**:
    - Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithExternal`
    - macOS / Linux: `chmod +x ./install.sh && ./install.sh --with-external`
-   - 본 저장소의 자체 제작 MIT 스킬 32종(`cartea`, `youtube-*`, `music-*`, `program-*`, `website-rea-reverse-engineer`)과 Rust 실행 파일 3종(`pioneer-sec-audit`, `cartea`, 단독 버전 `cartea-standalone`) 및 미설치 외부 스킬을 한 번에 설치합니다.
+   - 본 저장소의 자체 제작 MIT 스킬 37종(`cartea`, `korean-tech-prose`, `social-book*`, `program-book*`, `youtube-*`, `music-*`, `program-*`, `website-rea-reverse-engineer`)과 Rust 실행 파일 3종(`pioneer-sec-audit`, `cartea`, 단독 버전 `cartea-standalone`) 및 미설치 외부 스킬을 한 번에 설치합니다.
 
 ---
 

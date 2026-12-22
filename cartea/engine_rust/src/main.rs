@@ -4,10 +4,10 @@ use cartea::generic_map::{
 use cartea::json_min::{json_escape, parse_json, JsonVal};
 use cartea::sha256_min::generate_os_random_token;
 use cartea::{
-    build_atlas_index_json, discover_relative_layout_with_source, is_valid_loopback_host,
-    is_valid_loopback_origin, normalize_relative_input, read_anchor_meta, resolve_sandboxed_path,
-    to_relative_posix_path, AnchorMeta, DiscoveredLayout, KnowledgeGraph, CARTEA_ENGINE_DESC,
-    NO_SILENT_VETO_RULE,
+    build_atlas_index_json, discover_relative_layout_with_source, infer_partition_and_synapse,
+    is_valid_loopback_host, is_valid_loopback_origin, normalize_relative_input, read_anchor_meta,
+    resolve_sandboxed_path, to_relative_posix_path, trace_synapse_json, AnchorMeta,
+    DiscoveredLayout, KnowledgeGraph, CARTEA_ENGINE_DESC, NO_SILENT_VETO_RULE,
 };
 use std::env;
 use std::fs;
@@ -193,14 +193,39 @@ fn write_anchor_file(
     } else {
         "standard_relative"
     };
+    let vec_json: Vec<String> = base
+        .contamination_vectors
+        .iter()
+        .map(|s| format!("\"{}\"", json_escape(s)))
+        .collect();
+    let prov_json: Vec<String> = base
+        .provides
+        .iter()
+        .map(|s| format!("\"{}\"", json_escape(s)))
+        .collect();
+    let cons_json: Vec<String> = base
+        .consumes
+        .iter()
+        .map(|s| format!("\"{}\"", json_escape(s)))
+        .collect();
+    let bl_line = match base.book_links_rel.as_deref() {
+        Some(bl) => format!("  \"book_links_rel\": \"{}\",\n", json_escape(bl)),
+        None => String::new(),
+    };
 
     let anchor_json = format!(
-        "{{\n  \"anchor_type\": \"cartea-map-root\",\n  \"engine_description\": \"{}\",\n  \"do_not_replace_with_python_graphify\": true,\n  \"protocol_version\": \"V.0.2.00\",\n  \"map_id\": \"{}\",\n  \"map_role\": \"{}\",\n  \"map_title\": \"{}\",\n  \"isolation_policy\": \"{}\",\n  \"no_silent_veto\": true,\n  \"output_dir_rel\": \".\",\n  \"source_dirs_rel\": [\n    {}\n  ],\n  \"exclude_patterns\": [{}],\n  \"latest_graph_rel\": \"./graph.latest.json\",\n  \"latest_report_rel\": \"./CARTEA_REPORT.latest.md\",\n  \"latest_html_rel\": \"./index.latest.html\",\n  \"builtin_sources_rel\": \"./_builtin_sources\",\n  \"gui_launcher_win_rel\": \"./_Cartea_run.bat\",\n  \"gui_launcher_unix_rel\": \"./_Cartea_run.sh\"\n}}\n",
+        "{{\n  \"anchor_type\": \"cartea-map-root\",\n  \"schema_version\": \"cartea-anchor-v3\",\n  \"engine_description\": \"{}\",\n  \"do_not_replace_with_python_graphify\": true,\n  \"protocol_version\": \"V.0.3.00\",\n  \"map_id\": \"{}\",\n  \"map_role\": \"{}\",\n  \"partition_kind\": \"{}\",\n  \"synapse_mode\": \"{}\",\n  \"map_title\": \"{}\",\n  \"isolation_policy\": \"{}\",\n  \"contamination_vectors\": [{}],\n  \"interface_contracts\": {{\n    \"provides\": [{}],\n    \"consumes\": [{}]\n  }},\n{}  \"no_silent_veto\": true,\n  \"output_dir_rel\": \".\",\n  \"source_dirs_rel\": [\n    {}\n  ],\n  \"exclude_patterns\": [{}],\n  \"latest_graph_rel\": \"./graph.latest.json\",\n  \"latest_report_rel\": \"./CARTEA_REPORT.latest.md\",\n  \"latest_html_rel\": \"./index.latest.html\",\n  \"builtin_sources_rel\": \"./_builtin_sources\",\n  \"gui_launcher_win_rel\": \"./_Cartea_run.bat\",\n  \"gui_launcher_unix_rel\": \"./_Cartea_run.sh\"\n}}\n",
         json_escape(CARTEA_ENGINE_DESC),
         json_escape(&base.map_id),
         json_escape(&base.map_role),
+        json_escape(&base.partition_kind),
+        json_escape(&base.synapse_mode),
         json_escape(&base.map_title),
         isolation_str,
+        vec_json.join(", "),
+        prov_json.join(", "),
+        cons_json.join(", "),
+        bl_line,
         src_json.join(",\n    "),
         exc_json.join(", ")
     );
@@ -278,14 +303,35 @@ fn init_isolated_map(
     map_title: &str,
     sources_csv: Option<&str>,
     excludes_csv: Option<&str>,
+    partition_override: Option<&str>,
+    synapse_override: Option<&str>,
+    vectors_csv: Option<&str>,
+    provides_csv: Option<&str>,
+    consumes_csv: Option<&str>,
+    book_links_rel: Option<&str>,
 ) -> Result<(), String> {
     let rel_dir = normalize_relative_input(dir_raw)?;
     let target_dir = allowed_root.join(&rel_dir);
     fs::create_dir_all(&target_dir).map_err(|e| e.to_string())?;
     let canon_target = resolve_sandboxed_path(allowed_root, &target_dir)?;
 
-    ensure_starter_builtin_sources(&canon_target, map_role)?;
-    write_launchers(&canon_target)?;
+    let (def_part, def_syn) = infer_partition_and_synapse(map_id, map_role);
+    let partition_kind = partition_override
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| s.to_string())
+        .unwrap_or(def_part);
+    let synapse_mode = synapse_override
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| s.to_string())
+        .unwrap_or(def_syn);
+
+    let parse_csv = |opt: Option<&str>| -> Vec<String> {
+        opt.unwrap_or("")
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect()
+    };
 
     let mut src_list = Vec::new();
     if let Some(raw_s) = sources_csv {
@@ -298,12 +344,18 @@ fn init_isolated_map(
             }
         }
     }
-    let exc_list: Vec<String> = excludes_csv
-        .unwrap_or("")
-        .split(',')
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .collect();
+    let exc_list = parse_csv(excludes_csv);
+    let vec_list = parse_csv(vectors_csv);
+    let prov_list = if synapse_mode == "bbb_sealed" || synapse_mode == "gated_observation" {
+        Vec::new()
+    } else {
+        parse_csv(provides_csv)
+    };
+    let cons_list = if synapse_mode == "bbb_sealed" {
+        Vec::new()
+    } else {
+        parse_csv(consumes_csv)
+    };
 
     let meta = AnchorMeta {
         map_id: map_id.to_string(),
@@ -312,8 +364,25 @@ fn init_isolated_map(
         strict_isolation: true,
         source_dirs_rel: src_list,
         exclude_patterns: exc_list,
+        partition_kind,
+        synapse_mode: synapse_mode.clone(),
+        contamination_vectors: vec_list,
+        provides: prov_list,
+        consumes: cons_list,
+        book_links_rel: book_links_rel.filter(|s| !s.trim().is_empty()).map(|s| s.to_string()),
+        anchor_corrupted: false,
     };
     write_anchor_file(&canon_target, Some(&meta), None)?;
+    if synapse_mode == "bbb_sealed" {
+        println!(
+            "[OK] Cartea initialized BBB-sealed quarantine anchor '{}' at '{}'",
+            map_id,
+            to_relative_posix_path(allowed_root, &canon_target)
+        );
+        return Ok(());
+    }
+    ensure_starter_builtin_sources(&canon_target, map_role)?;
+    write_launchers(&canon_target)?;
     compile_outputs(allowed_root, Some(dir_raw), None)?;
     Ok(())
 }
@@ -858,20 +927,23 @@ fn run_mcp_stdio(allowed_root: &Path, default_dir: Option<&str>, default_src: Op
             continue;
         };
         let method = req.get_str("method");
-        if method == "notifications/initialized" {
+        if method.starts_with("notifications/") || req.get("id").is_none() {
             continue;
         }
         let id_str = jsonrpc_id_to_str(req.get("id"));
 
         let resp = if method == "initialize" {
             format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"cartea\",\"version\":\"0.2.1\"}}}}}}",
+                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"cartea\",\"version\":\"0.3.0\"}}}}}}",
                 id_str
             )
+        } else if method == "ping" {
+            format!("{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{}}}}", id_str)
         } else if method == "tools/list" {
             format!(
                 "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"tools\":[\
-                {{\"name\":\"cartea_atlas_list\",\"description\":\"List all N physically isolated Cartea maps inside the allowed root\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}}}}}}}},\
+                {{\"name\":\"cartea_atlas_list\",\"description\":\"List all N physically isolated Cartea maps and neuron-synapse edges inside the allowed root\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}}}}}}}},\
+                {{\"name\":\"cartea_synapse_trace\",\"description\":\"Trace neuron-synapse excitatory/observation impact across isolated maps by contract_id (domain.signal@1) or map_id\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"query\":{{\"type\":\"string\"}},\"relative_dir\":{{\"type\":\"string\"}}}},\"required\":[\"query\"]}}}},\
                 {{\"name\":\"cartea_discover\",\"description\":\"Discover a Cartea map strictly inside the allowed root ('..' forbidden)\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}}}}}}}},\
                 {{\"name\":\"cartea_rebuild\",\"description\":\"Recompile map JSON and SHA-256 fingerprints strictly inside the allowed root\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}}}}}}}},\
                 {{\"name\":\"cartea_build_generic\",\"description\":\"Scan any general folder of Markdown/code/notes and emit cartea.map.json + Dark-Canvas Cartea Studio index.latest.html\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"relative_dir\":{{\"type\":\"string\"}},\"source_rel\":{{\"type\":\"string\"}},\"title\":{{\"type\":\"string\"}}}}}}}},\
@@ -907,6 +979,15 @@ fn run_mcp_stdio(allowed_root: &Path, default_dir: Option<&str>, default_src: Op
                 Err(e) => Err(e),
                 Ok(()) => match tool_name {
                     "cartea_atlas_list" => sync_or_list_atlas(allowed_root, eff_dir, false),
+                    "cartea_synapse_trace" => {
+                        let q = args.map(|a| a.get_str("query")).unwrap_or("");
+                        match eff_dir {
+                            Some(d) => normalize_relative_input(d)
+                                .and_then(|nd| resolve_sandboxed_path(allowed_root, &nd))
+                                .and_then(|t| trace_synapse_json(&t, q)),
+                            None => trace_synapse_json(allowed_root, q),
+                        }
+                    }
                     "cartea_discover" | "graphify_discover" => {
                         resolve_layout(allowed_root, eff_dir, eff_src).map(|l| layout_to_json(&l))
                     }
@@ -1001,7 +1082,7 @@ fn run_mcp_stdio(allowed_root: &Path, default_dir: Option<&str>, default_src: Op
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("{}\nUsage: cartea <gui|discover|compile|build-generic|init-map|atlas-sync|atlas-list|set-source|query-node|blast-radius|check-gate|serve-api|mcp> [--allow-root <root_dir>] [--dir <rel_subdir>] [--source <rel_subdir>]", CARTEA_ENGINE_DESC);
+        eprintln!("{}\nUsage: cartea <gui|discover|compile|build-generic|init-map|atlas-sync|atlas-list|synapse-trace|set-source|query-node|blast-radius|check-gate|serve-api|mcp> [--allow-root <root_dir>] [--dir <rel_subdir>] [--source <rel_subdir>]", CARTEA_ENGINE_DESC);
         process::exit(2);
     }
 
@@ -1014,6 +1095,12 @@ fn main() {
     let mut map_role: Option<String> = None;
     let mut map_title: Option<String> = None;
     let mut excludes_csv: Option<String> = None;
+    let mut partition_arg: Option<String> = None;
+    let mut synapse_arg: Option<String> = None;
+    let mut vectors_csv: Option<String> = None;
+    let mut provides_csv: Option<String> = None;
+    let mut consumes_csv: Option<String> = None;
+    let mut book_links_arg: Option<String> = None;
     let mut port: u16 = 7879;
     let mut auto_open = true;
     let mut positional: Option<String> = None;
@@ -1051,6 +1138,30 @@ fn main() {
             }
             "--exclude" if i + 1 < args.len() => {
                 excludes_csv = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--partition" if i + 1 < args.len() => {
+                partition_arg = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--synapse-mode" if i + 1 < args.len() => {
+                synapse_arg = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--vectors" if i + 1 < args.len() => {
+                vectors_csv = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--provides" if i + 1 < args.len() => {
+                provides_csv = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--consumes" if i + 1 < args.len() => {
+                consumes_csv = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--book-links" if i + 1 < args.len() => {
+                book_links_arg = Some(args[i + 1].clone());
                 i += 2;
             }
             "--port" if i + 1 < args.len() => {
@@ -1167,9 +1278,40 @@ fn main() {
                 title,
                 src_hint.as_deref(),
                 excludes_csv.as_deref(),
+                partition_arg.as_deref(),
+                synapse_arg.as_deref(),
+                vectors_csv.as_deref(),
+                provides_csv.as_deref(),
+                consumes_csv.as_deref(),
+                book_links_arg.as_deref(),
             ) {
                 eprintln!("Init-map error: {}", e);
                 process::exit(1);
+            }
+        }
+        "synapse-trace" => {
+            let Some(q) = positional.as_deref() else {
+                eprintln!("Usage: cartea synapse-trace <contract_id|map_id> [--allow-root <root>] [--dir <atlas_rel>]");
+                process::exit(2);
+            };
+            let target_atlas = match dir_hint.as_deref() {
+                Some(d) => match normalize_relative_input(d)
+                    .and_then(|p| resolve_sandboxed_path(&allowed_root, &p))
+                {
+                    Ok(c) => c,
+                    Err(e) => {
+                        eprintln!("Synapse-trace path error: {}", e);
+                        process::exit(1);
+                    }
+                },
+                None => allowed_root.clone(),
+            };
+            match trace_synapse_json(&target_atlas, q) {
+                Ok(j) => println!("{}", j),
+                Err(e) => {
+                    eprintln!("Synapse-trace error: {}", e);
+                    process::exit(1);
+                }
             }
         }
         "atlas-sync" => match sync_or_list_atlas(&allowed_root, dir_hint.as_deref(), true) {

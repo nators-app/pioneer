@@ -2,7 +2,7 @@ name: Pioneer Pure Rust Security & Test Gate
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'feat/**' ]
   pull_request:
     branches: [ main ]
 
@@ -31,6 +31,10 @@ jobs:
       - name: Test 6-Agent Game Planner SPEC Pure Rust validator
         run: |
           cargo test --manifest-path "templates/gamebook_v0_0_02/03_실습코드_및_프롬프트/rust_lab_template/Cargo.toml"
+
+      - name: Run Korean orthography & computer loanword preservation gate (/korean-tech-prose)
+        run: |
+          python3 skills/korean-tech-prose/scripts/audit_korean_tech_prose.py docs/CARTEA_PROGRAM_MAP_PARTITIONING_GUIDE.md docs/MAIN_SKILL_MAINTAINER_HANDOVER.md docs/PIONEER_IMPROVEMENT_REPORT_FROM_STRATAARK.md skills/korean-tech-prose skills/social-book skills/social-book-cartea skills/program-book skills/program-book-cartea skills/cartea README.ko.md
 
       - name: Scan entire repository and Git commit history for secrets & OS paths
         run: |

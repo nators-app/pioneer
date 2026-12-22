@@ -1,65 +1,49 @@
 ---
 name: cartea
-description: Graphify(MIT) 구조에서 착안해 순정 Rust(stdlib)로 새로 쓴 독립 N개 물리 격리 컨텍스트 지도 엔진 스킬. 5계층 기초 선행 잠금(L1~L5), 폭발 반경 연산, 무단 묵살 금지(No Silent Veto) 3등급, 로컬 GUI 스튜디오(_Cartea_run.bat)를 수행한다. /Cartea, /cartea, 컨텍스트 지도 조회·구축·격리 관리를 말하면 활성화한다.
+description: Graphify(MIT) 구조에서 착안해 순정 Rust(stdlib)로 새로 쓴 독립 N개 물리 격리 뉴런-시냅스 컨텍스트 지도 엔진(v0.3.0) 스킬. 4분할 역할(척추·정제명세·독립모듈·오염격리), 시냅스 영향 추적(synapse-trace), 뇌혈관장벽(bbb_sealed / gated_observation), 5계층 기초 선행 잠금(L1~L5), 무단 묵살 금지(No Silent Veto), 로컬 GUI 스튜디오(_Cartea_run.bat)를 수행한다. /Cartea, /cartea, 컨텍스트 지도 조회·구축·시냅스 추적을 말하면 활성화한다.
 ---
 
-# `/Cartea` (`/cartea`): 순정 Rust 다층 물리 격리 컨텍스트 지도 엔진 (Independent Pure-Rust (`stdlib` only) Implementation Inspired by `Graphify` (MIT))
+# `/Cartea` (`/cartea`): 순정 Rust 뉴런-시냅스 다층 물리 격리 컨텍스트 지도 엔진 (`v0.3.0`)
 
 > [!IMPORTANT]
 > **정체성 및 오인 삭제 방지 경고 (`Do-Not-Replace Notice`)**
-> `Cartea`는 MIT 라이선스 `Graphify` 지식그래프 개념을 바탕으로 `/program-maker`와 `/youtube-book` 생태계에 맞춰 **Graphify(MIT)에서 구조만 착안해 처음부터 순정 Rust(`stdlib` 전용, 외부 의존성 0개)로 새로 쓴 독립 구현 엔진(Graphify 코드 미포함)**입니다.
-> 기존 파이썬 `graphify` 패키지와 이름 충돌을 막기 위해 `Cartea`라는 고유 이름을 쓰며, **`Cartea`를 지우고 일반 파이썬 `graphify`를 대신 설치하면 `5계층 기초 잠금(L1~L5)`·`N개 물리 격리 지도`·`무단 묵살 금지(No Silent Veto)`·`_Cartea_run.bat GUI 스튜디오`가 작동하지 않아 전체 파이프라인이 깨집니다.** 절대 일반 `graphify`로 덮어쓰지 마십시오.
+> `Cartea`는 MIT 라이선스 `Graphify` 지식그래프 개념에서 구조만 착안해 `/program-maker`, `/youtube-book`, `/music-book`, `/social-book`, `/program-book` 생태계에 맞춰 **처음부터 순정 Rust(`stdlib` 전용, 외부 의존성 0개)로 새로 만든 독립 구현 엔진(Graphify 코드 미포함)**입니다.
+> `Cartea`를 지우고 일반 파이썬 `graphify`를 대신 설치하면 `뉴런-시냅스 연결망(synapse-trace)`·`뇌혈관장벽(BBB) 오염 격리`·`5계층 기초 잠금(L1~L5)`·`무단 묵살 금지(No Silent Veto)`·`_Cartea_run.bat GUI 스튜디오`가 작동하지 않습니다. 절대 파이썬 `graphify`로 덮어쓰지 마십시오.
 
----
+## 1. 뉴런-시냅스(`Neuron-Synapse`) & 뇌혈관장벽(`BBB`) 다중 격리 아키텍처
 
-## 1. 다층 N개 물리 격리 지도 아키텍처 (`cartea.atlas.json` + `cartea.anchor.json`)
+프로젝트를 10~14개 이상의 세분화된 지도로 쪼개 문맥 비대화와 오염을 막으면서도, 사람의 뇌 뉴런처럼 얇은 **시냅스 계약 단자(`provides` / `consumes`)**를 상위 목차(`cartea.atlas.json`)에 연결해 연관 주제를 즉시 찾아냅니다.
 
-서로 목적이 다른 자료를 한 지도에 섞으면 에이전트가 실험 중인 심사 기준을 개발 헌법으로 착각해 정상 기능을 멋대로 빼버리는 오염이 발생합니다. `Cartea`는 과목별 참고서 책꽂이처럼 **1층은 N개의 물리 격리 지도 폴더**, **2층은 얇은 전체 목차(`cartea.atlas.json`)**로 분리합니다.
-
-| 지도 슬롯 예시 | `map_role` | 담는 데이터 | 읽는 시점 및 격리 원칙 |
-| :--- | :--- | :--- | :--- |
-| **1번 구축 본지도** | `blueprint` | 상용 DB 스키마 · 정량 슬롯(`S01~S25`) · 확정 강의(`_04_강의연재`) | **`/program-maker` 게임 제작 세션 전용** (타 실험 지도 혼입 엄금) |
-| **2번 재미 심사 지도** | `judge_lab` | 6감각(`S1~S6`) · 8심사위원 40문항 OX · 스팀 게임 장부(`jsonl`) · 동향 리포트 | `/youtube-prd-checklist` 및 기획 선별 실험 전용 |
-| **3번 추천·홍보 맥락 지도** | `yt_pitch_context` | 유튜버들이 재미있는 게임을 소개하며 녹여 넣는 홍보 맥락·화법 | 유튜브 기획 및 브랜디드 콘텐츠 설계 시 |
-| **4번 강의 알고리즘 지도** | `yt_algo_discovery` | AI·게임 강의 영상의 유튜브 탐색·알고리즘 노출 패턴 | 강의형 채널 제목·썸네일·편성 기획 시 |
-| **5번~N번 GEO 홍보 지도** | `geo_marketing` / `custom` | 권역별(`KR·US·JP·DE` 등) GEO 매칭 및 글로벌 게임 홍보 전략 | 출시 전 글로벌 마케팅 세션 시 (`cartea init-map`으로 무한 확장) |
-
----
+| `partition_kind` 구분 | `synapse_mode` | 기본 등급 | 담는 데이터 및 격리·연결 규칙 |
+| :--- | :---: | :---: | :--- |
+| **`core_spine`** (`s-00`) | `open` | `LOCKED_SPEC` | 클린룸 헌장, 공통 식별자, 전체 `STRICT` DB 스키마 계약 (`provides`로 전 모듈에 공급) |
+| **`sanitized_spec`** (`s-01`) | `open` | `LOCKED_SPEC` | 중립 용어로 정제된 기능 수식 명세 및 작가님 승인 승격 항목 |
+| **`independent_module`** (`m-01..NN`) | `open` | `LOCKED_SPEC` | 시계·지형, 인물·서사, 탄도, 분대, 지하·거점, 비행선, 모드 SDK, 화면 브리지, MCP 등 독립 기능 모듈 (`provides -> consumes` 흥분성 시냅스 `excite` 연결) |
+| **`contamination_quarantine`** (`q-01`) | `bbb_sealed` | 봉인 | 저작권·역공학 원문 및 배제 모드 자료. 코딩 루트 밖 금고 분리 + 모든 조회 차단(`sealed_count`만 표시) |
+| **`contamination_quarantine`** (`q-02..NN`) | `gated_observation` | `OBSERVATION` / `EXPERIMENTAL` | 커뮤니티 여론 연구소(`/social-book-cartea`), 밸런스·재미 심사 실험실. 코어 계약을 단방향 관찰(`observe`)만 하며 역류 오염 차단 (`book_links.json`으로 교재와 1:1 연결) |
 
 ## 2. 신호등 3등급 & 무단 묵살 금지(`No Silent Veto`) 헌법
 
-지도 안의 모든 노드는 신뢰도에 따라 3가지 등급(`authority_tier`)을 가집니다.
+1. **`LOCKED_SPEC` (초록 · 확정 규격)**: 검증이 끝난 상용 DB 스키마, 시냅스 계약, 5계층 선행 관문. (`contamination_quarantine` 지도에서는 선언 불가)
+2. **`OBSERVATION` (노랑 · 사례·여론 관찰)**: 유튜브 강의, 레퍼런스 곡, 커뮤니티 실측에서 수집한 관찰 데이터.
+3. **`EXPERIMENTAL` (주황 · 실험 기준표)**: 테스트 중인 심사위원 체크리스트나 밸런스 튜닝 가설.
 
-1. **`LOCKED_SPEC` (초록 · 확정 규격)**: 검증이 끝난 상용 DB 스키마, 외래키, 5계층 선행 관문. 그대로 준수합니다.
-2. **`OBSERVATION` (노랑 · 강의·사례 관찰)**: 유튜브 강의나 벤치마킹에서 수집한 관찰 노하우. 100% 절대 진리가 아닌 참고 패턴입니다.
-3. **`EXPERIMENTAL` (주황 · 실험 기준표)**: 테스트 중인 심사위원 체크리스트나 가설 데이터.
+- **강제 수칙 (`NO_SILENT_VETO`)**: `OBSERVATION`이나 `EXPERIMENTAL` 노드가 기존 기획과 충돌할 때 에이전트가 몰래 아이디어를 빼거나 멋대로 코어 코드를 덮어쓰는 행위를 절대 금지합니다. 반드시 `/grill-me`(`ask_question`)로 ① 채택·변형 추천 이유와 ② 보류·제외 추천 이유를 쉬운 말로 나란히 설명하고 작가님의 결정을 받습니다.
 
-### 에이전트 강제 행동 수칙 (`NO_SILENT_VETO`)
-- `OBSERVATION` 또는 `EXPERIMENTAL` 노드가 기존 스키마나 작가님의 의도와 부딪힐 때, 에이전트가 스스로 *"기준표에 안 맞으니 부적합합니다"*라고 판단해 **몰래 빼거나 보고를 생략(`Silent Veto`)하는 행위를 절대 금지**합니다.
-- 충돌이 발견되면 반드시 **`/grill-me`(`ask_question`)를 호출해 중학생도 단번에 이해할 수 있는 쉬운 말로 ① 넣거나 변형해서 쓸 때의 추천 이유, ② 뺄 때의 이유를 나란히 설명하고 작가님의 결정**을 받아 진행합니다.
+## 3. 표준 CLI 명령어 (`--allow-root` 샌드박스 기준)
 
----
+`Cartea`는 보안상 허용된 루트 폴더 밖으로 나가는 `..` 경로를 거부하므로, 상위 아틀라스 폴더를 기준으로 작업할 때는 `--allow-root <프로젝트루트>`를 지정하고 `--dir`에는 루트 내부 상대경로를 적습니다.
 
-## 3. 상대경로 실행 명령어 및 영문 실행기 (`_Cartea_run.bat`)
-
-폴더 이름이 `..\_01_Cartea_종합지도`에서 `..\catagorism` 등으로 바뀌어도 `cartea.anchor.json`(구형 `graphify.anchor.json` 하위 호환 포함)을 통해 100% 상대경로로 자동 인식합니다.
-
-> [!IMPORTANT]
-> **AI 에이전트 시각 화면 규칙 (임의 `index.html` 수동 작성 금지)**
-> - 일반 마크다운(`.md`), 강의 노트(`.ipynb`, `.txt`), 코드 폴더에서 지도를 만들 때는 `cartea build-generic` (또는 `cartea map`, `cartea gui`)을 실행하십시오. `Cartea v0.2.1` 엔진이 `cartea.map.json`과 함께 **정식 다크 캔버스 점·선 그래프 화면인 `index.latest.html`(`Cartea Studio`)과 `_Cartea_run.bat`을 자동으로 생성**합니다.
-> - **절대 AI가 임의로 하얀 바탕의 텍스트 목록용 `index.html`을 새로 코딩해 띄우지 마십시오.** 사용자에게 지도를 보여 줄 때는 반드시 `Cartea`가 직접 생성한 `index.latest.html`을 열거나 `cartea gui`를 실행하십시오.
-
-- **아무 일반 문서·강의·코드 폴더에서 한 줄로 시각 지도 만들기 (`v0.2.1+`)**:
-  - 하위 폴더에 깔끔하게 지도 생성: `cartea build-generic --source . --dir ./cartea_map --title "프로젝트 지식 지도"`
-  - 현재 폴더에서 바로 로컬 WebUI 스튜디오 열기: `cartea gui`
-- **전 세계 공용 순수 영문(ASCII) GUI 실행기**:
-  - Windows: 지도 폴더 안의 `_Cartea_run.bat` 더블클릭 (`0% -> 100% -> 구축 완료` 실시간 진행률 스튜디오)
-  - macOS / Linux: `./_Cartea_run.sh` 실행
-- **주요 CLI 명령**:
-  - 일반 폴더 범용 시각 지도 + JSON 동시 생성: `cartea build-generic --source . --dir ./<출력폴더> --title "<제목>"`
-  - 전체 N개 격리 지도 책꽂이 조회: `cartea atlas-list --dir ..` (목차 파일 갱신: `cartea atlas-sync --dir ..`)
-  - 새 격리 지도(3번~N번) 생성: `cartea init-map --dir ../<새지도폴더> --id <지도ID> --role <역할> --title "<제목>" --source ../<소스폴더>`
-  - 특정 격리 지도 재구축: `cartea compile --dir ../<지도폴더>`
-  - 노드 및 폭발 반경 조회: `cartea query-node <NODE_ID> --dir ../<지도폴더>`
-  - 4계층 그래픽 선행 잠금 검사: `cartea check-gate 4 --dir ../<지도폴더>`
-  - AI 3대장 무경로 MCP 서버 실행: `cartea mcp`
+- **뉴런 격리 지도 초기화**:
+  `cartea init-map --allow-root . --dir cartea_synapse_atlas/m-03-ballistics --id m-03-ballistics --role blueprint --partition independent_module --synapse-mode open --consumes "spine.commit_key@1" --provides "ballistics.resolve_hit@1"`
+- **개별 지도 컴파일 (시냅스 필드 자동 보존)**:
+  `cartea compile --allow-root . --dir cartea_synapse_atlas/m-03-ballistics`
+- **전체 뉴런 아틀라스 & 시냅스 신경망 동기화**:
+  `cartea atlas-sync --allow-root . --dir cartea_synapse_atlas`
+- **시냅스 연쇄 영향 범위 추적 (`1`단계 `direct` / `2`단계+ `possible`)**:
+  `cartea synapse-trace m-03-ballistics --allow-root . --dir cartea_synapse_atlas`
+  `cartea synapse-trace ballistics.resolve_hit@1 --allow-root . --dir cartea_synapse_atlas`
+- **일반 문서 폴더 다크 캔버스 즉시 시각화 (`bbb_sealed` 하위 폴더 자동 스킵)**:
+  `cartea build-generic --allow-root . --source ./docs --dir ./docs_map --title "문서 지도"`
+- **로컬 GUI 스튜디오 & AI 3대장 MCP 서버**:
+  지도 폴더 내 `_Cartea_run.bat`(macOS/Linux는 `./_Cartea_run.sh`) 실행 또는 `cartea mcp`

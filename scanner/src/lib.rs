@@ -167,8 +167,10 @@ fn has_prefixed_token(line: &str, prefix: &str, min_tail_len: usize) -> bool {
 fn detect_os_user_path(line: &str, active_user: Option<&str>) -> Option<&'static str> {
     let lower = line.to_ascii_lowercase();
     for marker in ["c:\\users\\", "c:/users/", "/users/", "/home/"] {
-        if let Some(idx) = lower.find(marker) {
-            let after = &lower[idx + marker.len()..];
+        let mut search_slice = lower.as_str();
+        while let Some(idx) = search_slice.find(marker) {
+            let after = &search_slice[idx + marker.len()..];
+            search_slice = after;
             // Ignore generic template placeholders and regex definitions such as <user>, [a-z], %userprofile%, public
             if after.starts_with('<')
                 || after.starts_with('{')
@@ -330,17 +332,17 @@ pub fn scan_directory(root: &Path, check_git_history: bool) -> Result<AuditRepor
     let mut scanned_files = 0usize;
 
     // Stage 1: Verify .gitignore presence if root is a git repo or project root
-    if root.join(".git").exists() || root.join("Cargo.toml").exists() {
-        if !root.join(".gitignore").exists() {
-            findings.push(Finding {
-                stage: "1st-personal",
-                rule_id: "SEC-GIT-001",
-                severity: "HIGH",
-                file: ".gitignore".to_string(),
-                line: 0,
-                detail: "Missing .gitignore at project root".to_string(),
-            });
-        }
+    if (root.join(".git").exists() || root.join("Cargo.toml").exists())
+        && !root.join(".gitignore").exists()
+    {
+        findings.push(Finding {
+            stage: "1st-personal",
+            rule_id: "SEC-GIT-001",
+            severity: "HIGH",
+            file: ".gitignore".to_string(),
+            line: 0,
+            detail: "Missing .gitignore at project root".to_string(),
+        });
     }
 
     walk_dir(root, root, active_user.as_deref(), &mut scanned_files, &mut findings)?;
@@ -461,15 +463,37 @@ fn walk_dir(
             .to_ascii_lowercase();
 
         let text_exts = [
-            "rs", "toml", "md", "html", "css", "js", "ts", "json", "yaml", "yml",
-            "ps1", "sh", "sql", "gdshader", "svg", "txt",
+            "rs", "toml", "ron", "godot", "gdextension", "tscn", "gd", "md", "html", "css",
+            "js", "ts", "json", "jsonl", "yaml", "yml", "ps1", "sh", "sql", "gdshader", "svg", "txt",
         ];
         if text_exts.contains(&ext.as_str()) || lower_name == ".gitignore" || lower_name == ".env.example" {
             if let Ok(bytes) = fs::read(&path) {
                 if bytes.len() <= 12 * 1024 * 1024 {
-                    let content = String::from_utf8_lossy(&bytes);
                     *scanned_files += 1;
-                    scan_text_content(&rel, &ext, &content, active_user, findings);
+                    match std::str::from_utf8(&bytes) {
+                        Ok(content) => {
+                            scan_text_content(&rel, &ext, content, active_user, findings);
+                        }
+                        Err(_) => {
+                            findings.push(Finding {
+                                stage: "1st-personal",
+                                rule_id: "SEC-UTF8-001",
+                                severity: "MEDIUM",
+                                file: rel.clone(),
+                                line: 1,
+                                detail: "Non-UTF-8 byte sequence in text/source file (must not be silently skipped)".to_string(),
+                            });
+                        }
+                    }
+                } else {
+                    findings.push(Finding {
+                        stage: "1st-personal",
+                        rule_id: "SEC-SIZE-001",
+                        severity: "MEDIUM",
+                        file: rel.clone(),
+                        line: 1,
+                        detail: "Text file exceeds 12MB scanner threshold; split or exclude large artifact explicitly".to_string(),
+                    });
                 }
             }
         }

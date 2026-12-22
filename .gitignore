@@ -13,3 +13,31 @@ _Old/
 *.db
 __pycache__/
 *.pyc
+
+# [자동 보강된 1·2등급 열쇠 구분 보안 필수 규칙]
+/target/
+site.env
+site.local.env
+_비밀(깃 제외)/
+_MCP 열쇠.txt
+*apikey*
+*api_key*
+*secret*
+*token*
+*credentials*
+.aws/
+.wrangler/
+.dev.vars
+cloudflare*token*
+openai*key*
+anthropic*key*
+gemini*key*
+vworld_key*
+juso_key*
+data_go_kr*
+game_key*
+game_api*
+playfab*
+photon*
+unity*key*
+*.sqlite

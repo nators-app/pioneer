@@ -3,7 +3,8 @@ use cartea::json_min::{html_escape, parse_json};
 use cartea::sha256_min::{generate_os_random_token, sha256_str};
 use cartea::{
     build_atlas_index_json, discover_relative_layout, is_valid_loopback_host,
-    is_valid_loopback_origin, normalize_relative_input, resolve_sandboxed_path, KnowledgeGraph,
+    is_valid_loopback_origin, normalize_relative_input, resolve_sandboxed_path,
+    trace_synapse_json, KnowledgeGraph,
 };
 use std::env;
 use std::fs;
@@ -311,6 +312,117 @@ fn n_map_physical_isolation_sha256_fingerprints_and_generic_archive_map() {
     );
     let bval = parse_json(&bundle_json).unwrap();
     assert_eq!(bval.get("stats").unwrap().get_i64("sheets"), 2, "Output subfolder must not self-ingest");
+
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn neuron_synapse_14_map_and_bbb_quarantine_enforcement() {
+    let exe = env!("CARGO_BIN_EXE_cartea");
+    let tmp = env::temp_dir().join("cartea_v3_synapse_bbb_test");
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(&tmp).unwrap();
+
+    // 1. Initialize spine s-00 -> module m-03 -> module m-08 + observation q-02 + sealed q-01 via CLI
+    let run_cli = |args: &[&str]| -> std::process::Output {
+        Command::new(exe)
+            .args(args)
+            .current_dir(&tmp)
+            .output()
+            .expect("run cartea cli")
+    };
+
+    let out_s0 = run_cli(&[
+        "init-map",
+        "--dir", "s-00-spine",
+        "--id", "s-00-spine",
+        "--role", "blueprint",
+        "--partition", "core_spine",
+        "--synapse-mode", "open",
+        "--provides", "spine.commit_key@1,spine.entity_id@1",
+    ]);
+    assert!(out_s0.status.success(), "s-00 init failed: {}", String::from_utf8_lossy(&out_s0.stderr));
+
+    let out_m3 = run_cli(&[
+        "init-map",
+        "--dir", "m-03-ballistics",
+        "--id", "m-03-ballistics",
+        "--role", "blueprint",
+        "--partition", "independent_module",
+        "--synapse-mode", "open",
+        "--consumes", "spine.commit_key@1",
+        "--provides", "ballistics.resolve_hit@1",
+    ]);
+    assert!(out_m3.status.success());
+
+    let out_m8 = run_cli(&[
+        "init-map",
+        "--dir", "m-08-godot-ui",
+        "--id", "m-08-godot-ui",
+        "--role", "blueprint",
+        "--partition", "independent_module",
+        "--synapse-mode", "open",
+        "--consumes", "ballistics.resolve_hit@1",
+    ]);
+    assert!(out_m8.status.success());
+
+    let out_q2 = run_cli(&[
+        "init-map",
+        "--dir", "q-02-social-lab",
+        "--id", "q-02-social-lab",
+        "--role", "social_trend_lab",
+        "--partition", "contamination_quarantine",
+        "--synapse-mode", "gated_observation",
+        "--consumes", "ballistics.resolve_hit@1",
+        "--book-links", "./book_links.json",
+    ]);
+    assert!(out_q2.status.success());
+
+    let out_q1 = run_cli(&[
+        "init-map",
+        "--dir", "q-01-sealed-rea",
+        "--id", "q-01-sealed-rea",
+        "--role", "bbb_sealed",
+        "--partition", "contamination_quarantine",
+        "--synapse-mode", "bbb_sealed",
+    ]);
+    assert!(out_q1.status.success());
+    fs::write(tmp.join("q-01-sealed-rea").join("forbidden_raw.md"), "# Raw Decompile").unwrap();
+
+    // 2. Re-compile m-03 and verify synapse contracts survive compile (P0 #2 regression test)
+    let recomp = run_cli(&["compile", "--dir", "m-03-ballistics"]);
+    assert!(recomp.status.success());
+    let m3_anchor = fs::read_to_string(tmp.join("m-03-ballistics").join("cartea.anchor.json")).unwrap();
+    assert!(m3_anchor.contains("ballistics.resolve_hit@1"));
+    assert!(m3_anchor.contains("spine.commit_key@1"));
+
+    // 3. BBB blocks direct discover/query/generic-scan of q-01-sealed-rea
+    assert!(discover_relative_layout(&tmp, Some("q-01-sealed-rea"), None).is_err());
+    assert!(compile_generic_map_in_root(&tmp.join("q-01-sealed-rea"), None).is_err());
+
+    // Generic scan on parent tmp must NOT vacuum up q-01-sealed-rea/forbidden_raw.md
+    fs::write(tmp.join("root_readme.md"), "# Root Overview\n- `StrataArk` overview\n").unwrap();
+    let (_, root_gen) = compile_generic_map_in_root(&tmp, None).unwrap();
+    assert!(!root_gen.contains("forbidden_raw.md"), "BBB sealed child dir must never be vacuumed by generic scan");
+
+    // 4. Atlas v3 hides q-01 from maps[], reports sealed_count == 1, and builds synapse_graph
+    let atlas_txt = build_atlas_index_json(&tmp).unwrap();
+    let atlas_val = parse_json(&atlas_txt).unwrap();
+    assert_eq!(atlas_val.get_str("atlas_protocol"), "cartea-multi-atlas-v3");
+    assert_eq!(atlas_val.get_i64("sealed_count"), 1);
+    assert_eq!(atlas_val.get_i64("map_count"), 4);
+    assert!(!atlas_txt.contains("q-01-sealed-rea"));
+
+    // 5. Synapse trace from s-00-spine reaches m-03 (depth 1, direct) and m-08 + q-02 (depth 2, possible)
+    let trace_txt = trace_synapse_json(&tmp, "s-00-spine").unwrap();
+    assert!(trace_txt.contains("\"map_id\":\"m-03-ballistics\"") && trace_txt.contains("\"certainty\":\"direct\""));
+    assert!(trace_txt.contains("\"map_id\":\"m-08-godot-ui\"") && trace_txt.contains("\"certainty\":\"possible\""));
+    assert!(trace_txt.contains("\"map_id\":\"q-02-social-lab\"") && trace_txt.contains("\"synapse_type\":\"observe\""));
+
+    // 6. Corrupted anchor fails closed
+    fs::write(tmp.join("m-08-godot-ui").join("cartea.anchor.json"), "{broken_json").unwrap();
+    assert!(discover_relative_layout(&tmp, Some("m-08-godot-ui"), None).is_err());
+    assert!(build_atlas_index_json(&tmp).is_err());
 
     let _ = fs::remove_dir_all(&tmp);
 }

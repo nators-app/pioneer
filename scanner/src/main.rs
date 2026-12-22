@@ -74,15 +74,18 @@ fn run_mcp_stdio(allowed_root: PathBuf) -> i32 {
         if trimmed.is_empty() {
             continue;
         }
-        let id_raw = extract_json_id(trimmed);
         let method = extract_json_string_field(trimmed, "method").unwrap_or_default();
+        if method.starts_with("notifications/") || !trimmed.contains("\"id\"") {
+            continue;
+        }
+        let id_raw = extract_json_id(trimmed);
 
         let response = match method.as_str() {
             "initialize" => format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"pioneer-sec-audit\",\"version\":\"0.1.0\"}}}}}}",
+                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"pioneer-sec-audit\",\"version\":\"0.2.0\"}}}}}}",
                 id_raw
             ),
-            "notifications/initialized" => continue,
+            "ping" => format!("{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{}}}}", id_raw),
             "tools/list" => format!(
                 "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"tools\":[{{\"name\":\"pioneer_audit_directory\",\"description\":\"Read-only Pure Rust adversarial security scan across Stage 1-8 gates within the sandboxed workspace\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"subpath\":{{\"type\":\"string\",\"description\":\"Relative path inside workspace root (default: .)\"}}}}}}}}]}}}}",
                 id_raw

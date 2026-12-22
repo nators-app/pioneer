@@ -84,6 +84,44 @@ fn is_cartea_generated_filename(fname: &str) -> bool {
     )
 }
 
+fn is_child_bbb_or_isolated_map(dir: &Path) -> bool {
+    let primary = dir.join("cartea.anchor.json");
+    let legacy = dir.join("graphify.anchor.json");
+    let anchor_p = if primary.is_file() {
+        primary
+    } else if legacy.is_file() {
+        legacy
+    } else {
+        return false;
+    };
+    let Ok(txt) = fs::read_to_string(anchor_p) else {
+        return true; // Fail-closed on unreadable anchor
+    };
+    let Ok(val) = parse_json(&txt) else {
+        return true; // Fail-closed on corrupted anchor
+    };
+    let smode = val.get_str("synapse_mode");
+    let pkind = val.get_str("partition_kind");
+    let iso = val.get_str("isolation_policy");
+    smode == "bbb_sealed"
+        || pkind == "contamination_quarantine"
+        || iso == "strict_physical_isolation"
+}
+
+fn is_root_bbb_sealed(dir: &Path) -> bool {
+    let primary = dir.join("cartea.anchor.json");
+    if !primary.is_file() {
+        return false;
+    }
+    let Ok(txt) = fs::read_to_string(primary) else {
+        return true;
+    };
+    let Ok(val) = parse_json(&txt) else {
+        return true;
+    };
+    val.get_str("synapse_mode") == "bbb_sealed"
+}
+
 fn collect_files_strictly_in_root(
     canon_root: &Path,
     cur: &Path,
@@ -110,7 +148,7 @@ fn collect_files_strictly_in_root(
         }
         let Some(fname) = canon_p.file_name().and_then(|n| n.to_str()) else { continue };
         if canon_p.is_dir() {
-            if !is_skipped_dir(fname) {
+            if !is_skipped_dir(fname) && !is_child_bbb_or_isolated_map(&canon_p) {
                 collect_files_strictly_in_root(
                     canon_root,
                     &canon_p,
@@ -357,6 +395,12 @@ fn build_generic_map_core(
     out_file: &Path,
     skip_out_dir_canon: Option<&Path>,
 ) -> Result<String, String> {
+    if is_root_bbb_sealed(canon_scan_root) {
+        return Err(
+            "BBB_SEALED_BLOCKED: generic map build refused on bbb_sealed or corrupted-anchor directory"
+                .to_string(),
+        );
+    }
     let prev_hashes = read_previous_sheet_hashes(out_file);
     let existing_out_canon = fs::canonicalize(out_file).ok();
 
