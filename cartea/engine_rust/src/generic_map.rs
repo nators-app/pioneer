@@ -327,7 +327,36 @@ fn extract_terms_from_text(text: &str) -> Vec<String> {
         }
     }
 
-    found.into_iter().take(24).collect()
+    // 6. Plain Korean core nouns from Markdown headings (`# ...`, `## ...`, `### ...`)
+    const HEADING_SKIP: &[&str] = &[
+        "결정", "사항", "배경", "현장", "경위", "점검", "요약", "후속", "조치", "검산", "정기", "순찰", "기록", "운영규칙", "기준", "확정", "개요", "목록",
+    ];
+    const KO_TAILS: &[&str] = &["으로", "에서", "까지", "부터", "은", "는", "이", "가", "을", "를", "의", "에", "로", "와", "과"];
+    for line in text.lines().take(80) {
+        let tr = line.trim_start();
+        let hashes = tr.chars().take_while(|&c| c == '#').count();
+        if !(1..=3).contains(&hashes) {
+            continue;
+        }
+        let hbody = tr[hashes..].trim();
+        for raw_w in hbody.split(|c: char| !('\u{AC00}'..='\u{D7A3}').contains(&c)) {
+            let mut w = raw_w;
+            for tail in KO_TAILS {
+                if let Some(stem) = w.strip_suffix(tail) {
+                    if stem.chars().count() >= 2 {
+                        w = stem;
+                        break;
+                    }
+                }
+            }
+            let wc = w.chars().count();
+            if (2..=14).contains(&wc) && !HEADING_SKIP.contains(&w) && seen.insert(w.to_string()) {
+                found.push(w.to_string());
+            }
+        }
+    }
+
+    found.into_iter().take(28).collect()
 }
 
 fn split_sections(text: &str, ext: &str, fallback_title: &str) -> Vec<(String, usize, usize, String)> {
@@ -564,9 +593,22 @@ fn build_generic_map_core(
         }
     }
 
+    let co_hub_cap = 4usize.max(sheets.len() / 4);
+    let mut non_hub_tids: BTreeSet<String> = BTreeSet::new();
+    for (_norm, (tid, _display, _alias_set, sheet_set)) in &term_registry {
+        if sheet_set.len() <= co_hub_cap {
+            non_hub_tids.insert(tid.clone());
+        }
+    }
+
     let mut unique_edges = BTreeSet::new();
     let mut dedup_edges = Vec::new();
     for e in edges {
+        if e.relation == "CO_OCCURS"
+            && (!non_hub_tids.contains(&e.source) || !non_hub_tids.contains(&e.target))
+        {
+            continue;
+        }
         if unique_edges.insert((e.source.clone(), e.target.clone(), e.relation.clone())) {
             dedup_edges.push(e);
         }

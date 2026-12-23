@@ -1,0 +1,26 @@
+[package]
+name = "cartea-find"
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+description = "Security-hardened keyword-bundle search over a Cartea map (cartea.map.json): returns file, section, line range, and neighbours with 4-layer redaction & prompt-injection defense. Pure Rust stdlib, no network, read-only."
+include = [
+    "Cargo.toml",
+    "LICENSE",
+    "README.md",
+    "README.ko.md",
+    "README.ja.md",
+    "README.de.md",
+    "src/**/*.rs",
+    "tests/**/*.rs",
+]
+
+[dependencies]
+# 바깥 라이브러리 없음 / zero external dependencies
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+debug = false
