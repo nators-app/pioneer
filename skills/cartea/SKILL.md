@@ -43,7 +43,8 @@ description: Graphify(MIT) 구조에서 착안해 순정 Rust(stdlib)로 새로 
 - **시냅스 연쇄 영향 범위 추적 (`1`단계 `direct` / `2`단계+ `possible`)**:
   `cartea synapse-trace m-03-ballistics --allow-root . --dir cartea_synapse_atlas`
   `cartea synapse-trace ballistics.resolve_hit@1 --allow-root . --dir cartea_synapse_atlas`
-- **일반 문서 폴더 다크 캔버스 즉시 시각화 (`bbb_sealed` 하위 폴더 자동 스킵)**:
+- **일반 문서 폴더 다크 캔버스 즉시 시각화 (`bbb_sealed` 하위 폴더 자동 스킵 · 임의 `index.html` 수동 작성 금지)**:
   `cartea build-generic --allow-root . --source ./docs --dir ./docs_map --title "문서 지도"`
+  (실행 시 `cartea.map.json`과 함께 다크 캔버스 점·선 그래프 화면인 **`index.latest.html`**이 자동 생성됩니다. AI 에이전트는 절대 하얀 바탕의 텍스트 목록용 `index.html`을 임의로 새로 코딩하지 말고, 반드시 `Cartea`가 생성한 `index.latest.html` 또는 `cartea gui`를 여십시오.)
 - **로컬 GUI 스튜디오 & AI 3대장 MCP 서버**:
   지도 폴더 내 `_Cartea_run.bat`(macOS/Linux는 `./_Cartea_run.sh`) 실행 또는 `cartea mcp`

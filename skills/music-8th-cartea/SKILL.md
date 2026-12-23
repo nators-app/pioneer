@@ -15,7 +15,7 @@ description: /music-book의 8단계 Cartea 음악 본지도(map-03-music-bluepri
 ## 1. `Cartea` 음악 본지도(`map-03-music-blueprint`) 경험 기록 및 재컴파일
 
 1. **물리 격리 본지도 탐색 및 슬롯 갱신**:
-   - 상대경로(`../_01_Cartea_종합지도` 등)의 `cartea.anchor.json`(`map_id: "map-03-music-blueprint"`, `map_role: "blueprint"`)과 `./_builtin_sources/slots.builtin.json`을 확인한다.
+   - `--allow-root <음악프로젝트_상위루트>` 기준 `./<음악지도폴더>/cartea.anchor.json`(`map_id: "map-03-music-blueprint"`, `map_role: "blueprint"`)과 `./_builtin_sources/slots.builtin.json`, `book_links.json`을 확인한다.
    - 이번 회차에서 검증된 정량 데이터를 아래 5계층 슬롯에 반영한다(게임 제작 지도나 유튜브 심사 실험 지도와 절대 섞지 않음):
      - `Layer 1 (M01 · 박자와 마디 골격)`: BPM, 박자표, 1마디 초, 구간별 마디 배열.
      - `Layer 2 (M02·M03 · 한국어 음수율 & 화성 DB)`: 벌스/코러스 음수율 격자, 구어 준말 사전, 끊는 자리 보존 사례, 열린 코드 루프.
@@ -26,7 +26,7 @@ description: /music-book의 8단계 Cartea 음악 본지도(map-03-music-bluepri
    - 반복 검증되어 확정된 음수율·보안·포크 규칙은 `LOCKED_SPEC`, 개별 곡의 음색·편곡 관찰치는 `OBSERVATION`으로 기록한다.
    - 다음 곡을 만들 때 기존 `OBSERVATION` 노드가 작가님의 새 시도와 다르면 에이전트가 몰래 묵살하지 않고 `/grill-me`로 쉬운 찬반 이유를 제시해 선택받는다.
 3. **지도 재구축 실행**:
-   - `cartea compile --dir <음악_본지도_상대경로>`를 실행해 `graph.latest.json`, `CARTEA_REPORT.latest.md`, `index.latest.html`(SHA-256 해시 포함)을 최신화하고, `V.0.1.00`(장 편성) / `V.1.0.00`(단행본) 승격 조건 충족 시 작가님께 제안한다.
+   - `cartea compile --allow-root <음악프로젝트_상위루트> --dir ./<음악_본지도_폴더>`를 실행해 `graph.latest.json`, `CARTEA_REPORT.latest.md`, `index.latest.html`(SHA-256 해시 포함)을 최신화하고, `V.0.1.00`(장 편성) / `V.1.0.00`(단행본) 승격 조건 충족 시 작가님께 제안한다.
 
 ---
 

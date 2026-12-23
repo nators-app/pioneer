@@ -49,5 +49,5 @@ description: /music-book의 7단계 통합 단일 HTML 전자책 사전(1부 10�
 
 ## 4. 단계 종료 게이트 & 재진입 규칙
 
-- **검증 필수**: 모든 인라인 `<script>` 및 `.js`에 대해 `node --check` 종료 코드 `0`, 내부 `#앵커` 누락 `0건`, Edge Headless 스크린샷 육안 확인, OS 사용자 계정 경로 `0건`.
+- **양방향 링크(`book_links.json`) 및 `/korean-tech-prose` 최종 검수 필수**: HTML 각 `<section>`에 `data-cartea-node="map-03-music-blueprint:<SLOT_ID>"`와 `data-cartea-sha="<sha256>"`를 연결해 `book_links.json`을 동기화하고, `/humanizer` 직후 `/korean-tech-prose`(`audit_korean_tech_prose.py`)를 실행해 맞춤법 및 컴퓨터 외래어 원형 보존을 검증한다. 모든 인라인 `<script>` 및 `.js`에 대해 `node --check` 종료 코드 `0`, 내부 `#앵커` 누락 `0건`, Edge/Chrome Headless 스크린샷 육안 확인, OS 사용자 계정 경로 `0건`.
 - **재진입 경로**: 교재 설명 문구, 10분 강의 구성, 실습실 기능, 용어 사전 항목을 보완할 때 이 스킬로 되돌아와 `7 → 8`을 실행한다.

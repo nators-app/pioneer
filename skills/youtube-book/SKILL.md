@@ -18,7 +18,7 @@ description: 유튜브 기술·개발·강의 영상을 rea-video로 역설계�
 | **상위 포맷 헌법** | `../youtube-ui-pro/SKILL.md` (`/youtube-ui-pro`) | 1) 시각 탈AI(`unslop`) 7대 금지(보라 네온·순검정·이모지 장식·3중 카드·가짜 플레이스홀더·숫자 들썩임·과잉 볼드 `700~900` 금지)<br>2) 웜 페이퍼 에디토리얼(`#F7F4EE` 종이 · `#FDFBF7` 표면 · `#1F1B16` 먹 · `#1E7A56` 포레스트 그린 단일 강조 · `#C83E37` 경고) 기본 적용<br>3) 문장 탈AI(`humanizer`) 5대 교정(부정 대조문·허세 도입부·반복 클로저·억지 3단 병렬·긴 줄표 남발 제거) |
 | **상위 문서 헌법** | `../youtube-prd/SKILL.md` (`/youtube-prd`) | `PRD · GDD · ASSET · DB` 4대 문서 역할 경계선 분리 및 정량 요구사항 ID(`PR-01`, `GD-01`, `AS-01`, `DB-01`), 검증·롤백 기준 명시 |
 | **순정 Rust · 보안 헌법** | `../program-maker/SKILL.md` (`/program-maker`) | 강의 실습 도구·검증기·지식그래프 엔진 등 모든 실행 코드는 순정 Rust(`stdlib` 우선, 무의존성) 모델을 우선 구축하며, 파일 내 OS 사용자 계정 경로·API 키 노출 `0건`(`pioneer-sec-audit scan`) 강제 |
-| **지식그래프 엔진 연동** | 전역 `PATH`의 `cartea` (`v0.1.0`, `/Cartea` · `/youtube-book-Cartea`) + `cartea.anchor.json` / `AGENT_ENTRY.json` | 특정 폴더명을 하드코딩하지 않고 상대경로(`.` ~ `..`)의 `cartea.anchor.json`(구형 `graphify.anchor.json` 폴백 포함) 표식으로 격리 지도(`role: blueprint`), 외부 자료 폴더(`--source`), 내장 원본(`./_builtin_sources/`) 및 영문 실행기(`_Cartea_run.bat`)를 자동 탐색·재컴파일 수행 (무단 묵살 금지 `No Silent Veto` 적용) |
+| **지식그래프 엔진 연동** | 전역 `PATH`의 `cartea` (`v0.3.0`, `/Cartea` · `/youtube-book-Cartea`) + `cartea.anchor.json` / `book_links.json` | 특정 폴더명을 하드코딩하지 않고 `--allow-root <연재루트>` 기준 `cartea.anchor.json` 표식으로 격리 지도(`role: blueprint`), 외부 자료 폴더(`--source`), 내장 원본(`./_builtin_sources/`) 및 `book_links.json`(`data-cartea-node` · `data-cartea-sha` 양방향 링크)을 동기화 수행 (무단 묵살 금지 `No Silent Veto` 적용) |
 | **템플릿 · 역설계 헌법** | `<연재루트>/_03_템플릿/` (`/website-rea-reverse-engineer` · `/reverse-engineer-anything`) | 외부 바이너리·패키지·런타임 분석 시 `/reverse-engineer-anything`(`REA` MIT) 증거 기반 역공학을 적용하고, 웹·HTML 교재 구조는 `/website-rea-reverse-engineer`로 역설계하여 `_03_템플릿/_폴더규칙/` 폴더 트리 및 4문서 `1~14번` 고정 대분류를 유지 |
 
 ---
@@ -28,7 +28,7 @@ description: 유튜브 기술·개발·강의 영상을 rea-video로 역설계�
 모든 `/youtube-book` 산출물과 `_템플릿`은 대문자 **`V.메이저.마이너.픽스두자리`** 규격을 동일하게 따른다. **버전 단계 승격의 최종 판단과 승인은 항상 작가님의 몫**이며, 담당 에이전트는 정량 데이터셋 기준이 충족되었을 때 승격을 제안한다.
 
 1. **`V.0.0.01` ~ `V.0.0.99` (개별 강의 노하우 수집 및 템플릿 구조화 단계)**:
-   - 최초 기준 판본은 `V.0.0.01`에서 시작하며 현재 6대 기획 에이전트 SPEC(`0번 PD · 리드 · 시스템 · 컨텐츠 · 레벨링 · 밸런스`)이 통합된 활성 템플릿은 `V.0.0.02`다.
+   - 최초 기준 버전은 `V.0.0.01`에서 시작하며 현재 6대 기획 에이전트 SPEC(`0번 PD · 리드 · 시스템 · 컨텐츠 · 레벨링 · 밸런스`)이 통합된 활성 템플릿은 `V.0.0.02`다.
    - 후속 유튜브 게시글·강의를 작성하면서 새로운 범용 실험기 슬롯이나 문서 구조가 정립되면, **`_03_템플릿/` 루트를 가장 최신 구조화 버전으로 갱신하고 직전 활성 템플릿 전체는 삭제 없이 `_03_템플릿/_Old/V.0.0.nn/` 폴더로 이동 보관**한 뒤 `_03_템플릿/_Old/00_구버전_보관장부.md`에 기록한다.
    - 모든 신규 강의 폴더는 `<연재루트>/_04_강의연재/` 아래 생성하며, 이미 발행된 과거 강의 폴더를 수정할 때는 해당 강의 폴더 내 `_Old/`로 구버전을 옮긴 뒤 올린다.
 2. **`V.0.1.00` ~ `V.0.9.00` (장/Chapter 편성 승격 단계 -> `_02_데이터셋_체크리스트_편찬/_장편성/`)**:
@@ -58,13 +58,15 @@ description: 유튜브 기술·개발·강의 영상을 rea-video로 역설계�
 2. **오프라인 무의존성 & 전자책 인쇄 호환**:
    - 외부 CDN 스크립트·웹폰트 호출 없이 무손실 PNG/SVG Base64 Data URI를 내장해 오프라인 단독 실행을 보장하고, 원본 파일은 `_Assets/original/`과 `_Assets/nanobanana/`에 병행 보관한다.
    - `@media print` 조판 규칙을 내장해 인쇄·PDF 변환 시 스위치와 좌측 목차 레일을 숨기고 서적 본문만 출력한다.
+3. **교재(`HTML/MD`) ↔ `Cartea` 정량 데이터 양방향 링크 (`book_links.json`)**:
+   - HTML 각 `<section>`에는 연결된 지도 노드 식별자(`data-cartea-node="<map_id>:<node_id>"`)와 노드 해시(`data-cartea-sha="<sha256>"`)를 기재하고, 마크다운 각 장에는 `<!-- cartea-node: ... | sha256: ... -->` 주석을 넣으며, `book_links.json`으로 교재 맥락과 `Cartea` 정량 수치의 1:1 무결성을 유지한다.
 
 ---
 
 ## 5. 표준 작업 절차 (7단계 실행 및 종합지도 연동 파이프라인)
 
-1. **`_03_템플릿` 최신 판본 및 `cartea` 상대경로 지도 로드 + `/rea-video` 전수 육안 검수**:
-   - `<연재루트>/_03_템플릿/template_meta.json`을 읽고, 전역 명령어 `cartea discover --dir ..`(또는 지정된 상대경로 `--dir ..\catagorism`)로 `blueprint` 본지도 위치를 먼저 자동 인식한다.
+1. **`_03_템플릿` 최신 버전 및 `cartea` 상대경로 지도 로드 + `/rea-video` 전수 육안 검수**:
+   - `<연재루트>/_03_템플릿/template_meta.json`을 읽고, 전역 명령어 `cartea discover --allow-root <연재루트> --dir ./<지도폴더>`로 `blueprint` 본지도 위치를 먼저 자동 인식한다.
    - 인식된 폴더의 `AGENT_ENTRY.json` -> `./graph.latest.json`(또는 `cartea query-node <ID>`, `check-gate <계층>`)을 조회해 미충족 슬롯(`PENDING`)과 상용 테이블 폭발 반경을 확인한다.
    - 영문 스크래치 폴더에서 `yt-dlp` 및 `rea-video decompose`를 실행한 뒤 전 샷 시트와 핵심 프레임을 직접 육안 판독(`read_file`)해 오분류를 교정(`apply-review`)한다.
 2. **원본 무손실 프레임 추출 & 나노바나나 개념 에셋 재구축**:
@@ -75,7 +77,7 @@ description: 유튜브 기술·개발·강의 영상을 rea-video로 역설계�
    - 고정 코어 9섹션(`APPLY_DIRECT`)과 교체형 실험기(`LAB_A~F`), 15항목 체크리스트, 10문항 확인 문제를 통합 빌드한다.
 5. **마스터 데이터셋 슬롯 갱신 & 순정 Rust `cartea` 상대경로 재컴파일**:
    - 활성 마스터 슬롯 JSON(외부 데이터셋 또는 단독 모드일 경우 폴더 내 `./_builtin_sources/slots.builtin.json`)의 해당 슬롯에 신규 강의 코드를 연결하고 필수 항목 충족 시 `OK`로 전환한다.
-   - `cartea compile --dir <탐지된_지도폴더_상대경로>`를 실행해 `./graph.latest.json`, `./CARTEA_REPORT.latest.md`, `./index.latest.html`, `./_Cartea_run.bat` 및 내장 백업 `./_builtin_sources/`를 일괄 동기화하고 `V.0.1.00` / `V.1.0.00` 승격 제안 임계치를 점검한다.
+   - `cartea compile --allow-root <연재루트> --dir ./<탐지된_지도폴더>`를 실행해 `./graph.latest.json`, `./CARTEA_REPORT.latest.md`, `./index.latest.html`, `./_Cartea_run.bat`, `book_links.json` 및 내장 백업 `./_builtin_sources/`를 일괄 동기화하고 `V.0.1.00` / `V.1.0.00` 승격 제안 임계치를 점검한다.
    - 필요한 경우 `_03_템플릿`에 신규 범용 패턴을 환류(구버전은 `_03_템플릿/_Old/V.0.0.nn/` 이동)한다.
-6. **4중 마감 감사 (`pioneer-sec-audit` + `humanizer` + `unslop` + 브라우저 실증)**:
-   - 모든 파일 내 OS 사용자 계정 경로·API 키 `0건`, 부정 대조문·긴 줄표·이모지·`700~900` 볼드 `0건`, 브라우저 콘솔 오류 `0건`을 실증한 뒤 보고한다.
+6. **5중 마감 감사 (`humanizer` -> `/korean-tech-prose` -> `unslop` -> `pioneer-sec-audit` -> 브라우저 실증)**:
+   - `/humanizer`로 AI 상투구를 걷어낸 직후 `/korean-tech-prose`(`audit_korean_tech_prose.py`)를 실행해 한국어 맞춤법과 컴퓨터 파생 외래어(`버전`, `이미지`, `렌더링`, `셰이더`, `스키마`, `노드` 등) 원형 보존을 검증하고, 모든 파일 내 OS 사용자 계정 경로·API 키 `0건`, 이모지·`700~900` 볼드 `0건`, 브라우저 콘솔 오류 `0건`을 실증한 뒤 보고한다.

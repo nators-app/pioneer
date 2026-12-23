@@ -157,7 +157,7 @@ pioneer/
 
 The main neuron-synapse knowledge-map engine supporting the local browser interface (WebUI), terminal commands (CLI), and AI tool connections (MCP).
 
-- **Neuron-Synapse Impact Tracing & Blood-Brain Barrier (`BBB`) Isolation (`v0.3.0`)**: Even when a large project is split into 10–14 small isolated domain maps, `provides` / `consumes` synaptic ports in `cartea.anchor.json` (`cartea-anchor-v3`) let `cartea synapse-trace <map_id|contract_id>` find `1`-hop `direct` and `2+`-hop `possible` affected modules instantly while sealing copyright/clean-room vaults (`bbb_sealed`) and one-way observation/experiment labs (`gated_observation`).
+- **Neuron-Synapse Impact Tracing & Blood-Brain Barrier (`BBB`) Isolation (`v0.3.0`)**: Even when a large project is split into 10 to 14 small isolated domain maps, `provides` / `consumes` synaptic ports in `cartea.anchor.json` (`cartea-anchor-v3`) let `cartea synapse-trace <map_id|contract_id>` find `1`-hop `direct` and `2+`-hop `possible` affected modules instantly while sealing copyright/clean-room vaults (`bbb_sealed`) and one-way observation/experiment labs (`gated_observation`).
 
 - **Instant visual graph on any general folder (`v0.2.1`)**: Even in ordinary Markdown (`.md`), notebook (`.ipynb`), note, or code folders without game DB schemas, running `cartea build-generic --source . --dir ./cartea_map --title "My Map"` (or `cartea gui`) automatically generates both `cartea.map.json` and the official Dark-Canvas node-link viewer **`index.latest.html` (`Cartea Studio`)** plus `_Cartea_run.bat` (AI agents should open `index.latest.html` directly rather than hand-writing a custom `index.html`).
 

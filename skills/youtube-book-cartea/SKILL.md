@@ -14,7 +14,7 @@ description: 그동안 지도에 반영되지 않은 /youtube-book 강의·동�
 
 ## 1. 착수 게이트: 도메인 물리 격리 확인 (`/grill-me` 쉬운 말 확인)
 
-배치 수집을 시작하기 전에 상위 폴더의 `cartea.atlas.json`을 먼저 조회(`cartea atlas-list --dir ..`)하고, 아래 원칙으로 **어느 지도 서랍(카트리지)에 넣을지** 확인한다.
+배치 수집을 시작하기 전에 상위 폴더의 `cartea.atlas.json`을 먼저 조회(`cartea atlas-list --allow-root <상위루트> --dir .`)하고, 아래 원칙으로 **어느 지도 서랍(카트리지)에 넣을지** 확인한다.
 
 1. **서로 다른 성격의 자료는 절대 한 지도에 섞지 않는다 (`strict_physical_isolation`)**:
    - 실제 게임 코딩·DB 설계용 강의(`_04_강의연재`) -> `map-01-game-blueprint` (`role: blueprint`)
@@ -37,8 +37,8 @@ description: 그동안 지도에 반영되지 않은 /youtube-book 강의·동�
    - 인간 열람용 긴 산문이나 HTML 본교재를 통째로 복사하지 않고, 연결 슬롯(`S01~S25`), 테이블 키, 레코드 건수, 핵심 정량 조건만 정제해 컨텍스트 오염을 막는다.
    - 강의·유튜브 관찰 자료는 `OBSERVATION`, 실험 중인 심사표·장부는 `EXPERIMENTAL` 등급을 부여한다.
 3. **순정 Rust `Cartea` 일괄 컴파일 & 책꽂이 목차 동기화**:
-   - `cartea compile --dir <대상_지도_상대경로>`를 실행해 `graph.latest.json`, `CARTEA_REPORT.latest.md`, `index.latest.html`, `_Cartea_run.bat`을 갱신한다.
-   - 이어서 상위 폴더에서 `cartea atlas-sync --dir <상위_상대경로>`를 실행해 `cartea.atlas.json` 전체 지도 목차의 노드·간선 통계를 최신화한다.
+   - `cartea compile --allow-root <상위루트> --dir ./<대상_지도_폴더>`를 실행해 `graph.latest.json`, `CARTEA_REPORT.latest.md`, `index.latest.html`, `_Cartea_run.bat`을 갱신한다.
+   - 이어서 `cartea atlas-sync --allow-root <상위루트> --dir .`를 실행해 `cartea.atlas.json` 전체 지도 목차와 시냅스 연결 통계를 최신화한다.
 4. **무단 묵살 금지(`No Silent Veto`) 충돌 리포트 & 버전 승격 점검**:
    - 새로 편입된 `OBSERVATION` / `EXPERIMENTAL` 자료가 기존 규칙과 충돌하는 지점이 있으면 **절대 에이전트가 임의로 빼지 않고**, 중학생도 이해할 쉬운 말로 `(1) 채택·변형 추천 이유`와 `(2) 제외 추천 이유`를 나란히 적어 작가님께 `/grill-me`로 보고한다.
    - `blueprint` 본지도의 경우 `V.0.1.00`(`_장편성`) 또는 `V.1.0.00`(`_단행본`) 승격 조건 충족 여부를 함께 브리핑한다.

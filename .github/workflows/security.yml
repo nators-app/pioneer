@@ -34,7 +34,7 @@ jobs:
 
       - name: Run Korean orthography & computer loanword preservation gate (/korean-tech-prose)
         run: |
-          python3 skills/korean-tech-prose/scripts/audit_korean_tech_prose.py docs/CARTEA_PROGRAM_MAP_PARTITIONING_GUIDE.md docs/MAIN_SKILL_MAINTAINER_HANDOVER.md docs/PIONEER_IMPROVEMENT_REPORT_FROM_STRATAARK.md skills/korean-tech-prose skills/social-book skills/social-book-cartea skills/program-book skills/program-book-cartea skills/cartea README.ko.md
+          python3 skills/korean-tech-prose/scripts/audit_korean_tech_prose.py docs/CARTEA_PROGRAM_MAP_PARTITIONING_GUIDE.md docs/MAIN_SKILL_MAINTAINER_HANDOVER.md docs/PIONEER_IMPROVEMENT_REPORT_FROM_STRATAARK.md skills README.ko.md PRD.md retrospective.md AI_SETUP_GUIDE.md
 
       - name: Scan entire repository and Git commit history for secrets & OS paths
         run: |

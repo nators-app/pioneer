@@ -1,6 +1,6 @@
-# PRD: Pioneer (Rust 9단계 보안 개발 · Cartea 지식 지도 · 32종 AI 크루 스킬 모음)
+# PRD: Pioneer (Rust 9단계 보안 개발 · Cartea v0.3.0 뉴런-시냅스 지도 · 37종 AI 크루 스킬 모음)
 
-- **문서 버전**: `V.0.5.00`
+- **문서 버전**: `V.0.6.00`
 - **저장소 주소**: https://github.com/nators-app/pioneer
 - **라이브 시연 배포 주소**: https://nators-app.github.io/pioneer/
 - **라이선스**: MIT License (`Copyright (c) 2026 nators-app`)
@@ -8,7 +8,7 @@
 ## 1. 배경 및 문제 정의
 
 ### 제품 정의
-`Pioneer`(파이오니어)는 AI와 대화하며 소프트웨어를 만드는 바이브코딩(Vibe Coding) 환경에서 프로젝트 규모가 커질 때 발생하는 구조 붕괴와 보안 사고를 막기 위해 만든 오픈소스 엔지니어링 플랫폼입니다. 항해에 비유하면 `Pioneer`는 배이고, 중심 본체인 `Cartea`(카르테아)는 수많은 기획 문서와 데이터 테이블의 연결 관계를 정리해 주는 해도(지식 지도 엔진)이며, 32종의 자체 제작 스킬은 그 지도를 읽고 게임·프로그램 개발(`/program-maker`), 유튜브 인터랙티브 교재 제작(`/youtube-book`), 레퍼런스 실측 기반 AI 음악·전자책 제작(`/music-book`)을 수행하는 크루(선원)입니다.
+`Pioneer`(파이오니어)는 AI와 대화하며 소프트웨어를 만드는 바이브코딩(Vibe Coding) 환경에서 프로젝트 규모가 커질 때 발생하는 구조 붕괴와 보안 사고를 막기 위해 만든 오픈소스 엔지니어링 플랫폼입니다. 항해에 비유하면 `Pioneer`는 배이고, 중심 본체인 `Cartea`(카르테아 `v0.3.0`)는 수많은 기획 문서와 데이터 테이블의 연결 관계를 뇌 뉴런과 시냅스처럼 정리해 주는 해도(지식 지도 엔진)이며, 37종의 자체 제작 스킬은 그 지도를 읽고 게임·프로그램 개발(`/program-maker`, `/program-book`), 커뮤니티 여론 연구 교재(`/social-book`), 유튜브 인터랙티브 교재 제작(`/youtube-book`), 레퍼런스 실측 기반 AI 음악·전자책 제작(`/music-book`), 한국어 외래어·맞춤법 최종 검수(`/korean-tech-prose`)를 수행하는 크루(선원)입니다.
 
 ### 가설
 1. 코딩 비전공자가 바이브코딩으로 게임이나 웹 서비스를 만들 때 실패하는 가장 큰 이유는 기초 데이터 테이블(1·2계층)을 설계하기 전에 눈에 보이는 그래픽 화면(4계층)부터 지시하기 때문이다. 선행 단계 완료 여부를 지도에서 먼저 확인해 순서를 잡아 주면 중도 폐기율이 크게 줄어든다.
@@ -24,7 +24,7 @@
 ## 2. 목표 및 성공 지표
 
 ### 제품 목표
-- Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT 3대 AI 코딩 도구에서 명령어 한 줄로 동일하게 동작하는 32종 작업 스킬과 Rust 지식 지도·보안 도구 체인을 구축한다.
+- Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT 3대 AI 코딩 도구에서 명령어 한 줄로 동일하게 동작하는 37종 작업 스킬과 Rust 지식 지도·보안 도구 체인을 구축한다.
 - 사용자가 별도 설치 없이 웹 브라우저에서 지식 지도 탐색, 기초 선행 OX 개발 체크리스트, 듀얼 스위치 인터랙티브 교재를 즉시 체험할 수 있는 라이브 웹 데모를 배포한다.
 
 ### 핵심 성과 지표 (KPI)
@@ -51,13 +51,14 @@
 ## 4. 범위 설정
 
 ### 포함 범위
-- **핵심 지식 지도 엔진 (`cartea/`)**: 로컬 WebUI 스튜디오·CLI·MCP를 지원하는 `cartea`(`v0.2.0`) 및 네트워크·화면 코드를 완전히 제거한 터미널 전용 단독 버전 `cartea-standalone`(`v0.2.0`).
-- **보안 스캐너 및 기획 검증기 (`scanner/`, `templates/`)**: Git 전체 커밋 이력 비밀키·계정 경로 검사기(`pioneer-sec-audit`) 및 6대 게임 기획 SPEC 수치 검증기(`episode-lab-rust`).
-- **자체 제작 크루 스킬 32종 (`skills/`)**:
-  - 중심 지도 관리: `/Cartea` (1종)
+- **핵심 지식 지도 엔진 (`cartea/`)**: 뉴런-시냅스(`synapse-trace`) 및 뇌혈관장벽(`BBB`) 오염 격리·로컬 WebUI 스튜디오·CLI·MCP를 지원하는 `cartea`(`v0.3.0`) 및 네트워크·화면 코드를 완전히 제거한 터미널 전용 단독 버전 `cartea-standalone`(`v0.2.0`).
+- **보안 스캐너 및 기획 검증기 (`scanner/`, `templates/`)**: Git 전체 커밋 이력 비밀키·계정 경로 검사기(`pioneer-sec-audit v0.2.0`) 및 6대 게임 기획 SPEC 수치 검증기(`episode-lab-rust`).
+- **자체 제작 크루 스킬 37종 (`skills/`)**:
+  - 중심 지도 및 한국어 문장 마감 검수: `/Cartea`, `/korean-tech-prose` (2종)
   - 축 A (영상 교재화·채널 분석·게임 재미 심사): `/youtube-book`, `/youtube-book-Cartea`, `/youtube-ui-pro`, `/youtube-prd` 및 하위 6종, `/website-rea-reverse-engineer` (11종)
   - 축 B (레퍼런스 실측 AI 음악·전자책·음악 지도): `/music-book`, `/music-book-Cartea`, `/music-1st-analysis` ~ `/music-8th-cartea` (10종)
-  - 축 C (Rust 9단계 보안 개발): `/program-maker`, `/program-1st-personal` ~ `/program-9th-update` (10종)
+  - 축 C (Rust 9단계 보안 개발 & 아키텍처 교재·모듈 지도): `/program-maker`, `/program-book`, `/program-book-Cartea`, `/program-1st-personal` ~ `/program-9th-update` (12종)
+  - 축 D (커뮤니티 여론 탐구 연구 교재 & 관찰 시냅스 지도): `/social-book`, `/social-book-Cartea` (2종)
 - **웹 시연 허브 (`docs/`)**: GitHub Pages를 통해 브라우저에서 즉시 조작 가능한 3종 인터랙티브 라이브 데모(`Cartea Studio`, `5계층 OX 보드`, `듀얼 스위치 교재`).
 
 ### 제외 범위와 결정 필요 항목
@@ -76,7 +77,7 @@
 | **PR-05** | 그동안 쌓아 둔 강의 분석 폴더나 작곡 실험 노트를 한 번에 지도로 정리하고 싶다. | `/youtube-book-Cartea`와 `/music-book-Cartea`가 해시 장부를 대조해 이미 반영된 파일은 건너뛰고 새 정량 데이터만 해당 지도에 일괄 컴파일한다. | P1 |
 | **PR-06** | 외부 프로그램에서 화면이나 웹 서버 없이 지도 JSON만 빠르게 생성해 가져다 쓰고 싶다. | `cartea-standalone` 실행 파일이 네트워크 코드(`std::net`) 없이 지정된 루트 폴더 하나만 읽어 `cartea.map.json`을 출력하고 즉시 종료한다. | P1 |
 | **PR-07** | 바이브코딩 중 실수로 API 키나 내 컴퓨터 계정 이름이 깃허브에 올라가는 사고를 막고 싶다. | `pioneer-sec-audit scan . --git-history`가 현재 파일과 과거 Git 커밋 전체를 검사해 위반 항목이 1건이라도 있으면 배포를 차단한다. | P0 |
-| **PR-08** | 새 컴퓨터로 옮겼을 때 제미나이·클로드·Codex 환경을 한 번에 똑같이 세팅하고 싶다. | `install.ps1 -WithExternal` / `install.sh --with-external` 실행 한 번으로 32종 자체 스킬, Rust 실행 파일 3종, 미설치 외부 스킬 4종을 중복 없이 설치한다. | P1 |
+| **PR-08** | 새 컴퓨터로 옮겼을 때 제미나이·클로드·Codex 환경을 한 번에 똑같이 세팅하고 싶다. | `install.ps1 -WithExternal` / `install.sh --with-external` 실행 한 번으로 37종 자체 스킬, Rust 실행 파일 3종, 미설치 외부 스킬 4종을 중복 없이 설치한다. | P1 |
 
 ## 6. 화면 흐름 및 UI/UX 가이드
 
@@ -135,3 +136,4 @@
 | `V.0.3.00` | 2026-12-19 | 독립 Rust 지식 지도 엔진 `Cartea` 명명, 다중 폴더 물리 격리, `/youtube-book-Cartea` 및 탈편향 40문항 심사 스킬 추가 | nators-app |
 | `V.0.4.10` | 2026-12-19 | `Cartea v0.2.0` 로컬 보안 패치(Host/Origin 검증, 루트 폴더 잠금, 난수 토큰, `SHA-256` 해시), `cartea-standalone` 분리, 한·영·일·독 4개 국어 문서화 | nators-app |
 | `V.0.5.00` | 2026-12-21 | `/music-book` 및 `/music-book-Cartea` 포함 32종 크루 스킬 통합, 한국어 외래어·가독성 전면 개편(`/humanizer`), GitHub Pages 라이브 시연 배포 및 `PRD.md`·`retrospective.md` 작성 | nators-app |
+| `V.0.6.00` | 2026-12-23 | `Cartea v0.3.0` 뉴런-시냅스(`synapse-trace`)·뇌혈관장벽(`BBB`) 격리 엔진 업그레이드, `/social-book*`·`/program-book*`·`/korean-tech-prose` 추가(총 37종 크루 스킬), `book_links.json` 양방향 교재 결속 통합 | nators-app |
