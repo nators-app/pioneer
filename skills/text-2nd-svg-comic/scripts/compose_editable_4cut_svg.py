@@ -4,8 +4,8 @@ compose_editable_4cut_svg.py
 Builds 1920x1080 (16:9) text-editable SVG 4-panel Nano Banana comics (plus 1920x1080 PNG render mirror).
 
 Each output .svg embeds the 1920x1080 text-free 2x2 artwork as a self-contained data URI
-and places clean, human-editable <g id="panel-N-editable-text"><text>...</text></g> overlays
-for all 4 panels so every Korean/English label can be edited directly in any text or vector editor.
+and places high-legibility (1.35x scaled) human-editable <g id="panel-N-editable-text"><text>...</text></g>
+speech-bubble overlays for all 4 panels so every label can be edited directly in any text or vector editor.
 """
 
 import argparse
@@ -18,10 +18,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 DEFAULT_PANEL_BOXES = [
-    (64, 42, 856, 114),
-    (994, 42, 856, 114),
-    (64, 562, 856, 114),
-    (994, 562, 856, 114),
+    (52, 34, 880, 146),
+    (988, 34, 880, 146),
+    (52, 554, 880, 146),
+    (988, 554, 880, 146),
 ]
 
 ACCENT_COLORS = ["#1E7A56", "#0D7A8A", "#B85D3B", "#1E7A56"]
@@ -59,7 +59,7 @@ def resolve_panel_box(idx: int, pdata: dict) -> tuple[int, int, int, int]:
     by = int(pdata.get("y", dy))
     bw = int(pdata.get("w", dw))
     line2 = str(pdata.get("line2", "")).strip()
-    default_h = 144 if line2 else dh
+    default_h = 186 if line2 else dh
     bh = int(pdata.get("h", default_h))
     return bx, by, bw, bh
 
@@ -73,13 +73,13 @@ def build_svg_string(jpeg_bytes: bytes, chapter_badge: str, panels: list[dict]) 
         + '">',
         "  <defs>",
         '    <style type="text/css"><![CDATA[',
-        "      .card-bg { fill: #FDFBF7; fill-opacity: 0.94; stroke: #1F1B16; stroke-width: 2.2; }",
-        "      .panel-badge-text { font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 19px; font-weight: 600; fill: #FFFFFF; }",
-        "      .panel-title { font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 23px; font-weight: 600; fill: #1F1B16; }",
-        "      .panel-line { font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 20px; font-weight: 500; fill: #332E29; }",
+        "      .bubble-bg { fill: #FDFBF7; fill-opacity: 0.96; stroke: #1F1B16; stroke-width: 3; stroke-linejoin: round; }",
+        "      .panel-badge-text { font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 25px; font-weight: 600; fill: #FFFFFF; }",
+        "      .panel-title { font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 30px; font-weight: 600; fill: #1F1B16; }",
+        "      .panel-line { font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 26.5px; font-weight: 500; fill: #2C2723; }",
         "    ]]></style>",
-        '    <filter id="softShadow" x="-4%" y="-6%" width="108%" height="116%">',
-        '      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1F1B16" flood-opacity="0.14"/>',
+        '    <filter id="softShadow" x="-4%" y="-6%" width="108%" height="120%">',
+        '      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#1F1B16" flood-opacity="0.18"/>',
         "    </filter>",
         "  </defs>",
         f'  <image id="nanobanana-4panel-art" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{b64}"/>',
@@ -89,6 +89,8 @@ def build_svg_string(jpeg_bytes: bytes, chapter_badge: str, panels: list[dict]) 
         pdata = panels[idx] if idx < len(panels) else {}
         bx, by, bw, bh = resolve_panel_box(idx, pdata)
         cardless = bool(pdata.get("cardless", False))
+        tail_x = int(pdata.get("tail_x", bx + min(150, bw // 3)))
+        show_tail = bool(pdata.get("tail", not cardless))
         badge = html.escape(str(pdata.get("badge", f"{idx + 1}컷")))
         title = html.escape(str(pdata.get("title", "")))
         line1 = html.escape(str(pdata.get("line1", "")))
@@ -97,19 +99,32 @@ def build_svg_string(jpeg_bytes: bytes, chapter_badge: str, panels: list[dict]) 
 
         parts.append(f'  <g id="panel-{idx + 1}-editable-text" data-panel="{idx + 1}">')
         if not cardless:
-            parts.append(
-                f'    <rect class="card-bg" x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="14" filter="url(#softShadow)"/>'
-            )
+            if show_tail:
+                tx = max(bx + 36, min(bx + bw - 36, tail_x))
+                r = 18
+                x0, y0, x1, y1 = bx, by, bx + bw, by + bh
+                d_path = (
+                    f"M {x0 + r},{y0} H {x1 - r} Q {x1},{y0} {x1},{y0 + r} "
+                    f"V {y1 - r} Q {x1},{y1} {x1 - r},{y1} "
+                    f"H {tx + 13} L {tx},{y1 + 15} L {tx - 13},{y1} "
+                    f"H {x0 + r} Q {x0},{y1} {x0},{y1 - r} "
+                    f"V {y0 + r} Q {x0},{y0} {x0 + r},{y0} Z"
+                )
+                parts.append(f'    <path class="bubble-bg" d="{d_path}" filter="url(#softShadow)"/>')
+            else:
+                parts.append(
+                    f'    <rect class="bubble-bg" x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="18" filter="url(#softShadow)"/>'
+                )
         parts.extend(
             [
-                f'    <rect x="{bx + 14}" y="{by + 14}" width="72" height="34" rx="9" fill="{accent}"/>',
-                f'    <text class="panel-badge-text" x="{bx + 50}" y="{by + 38}" text-anchor="middle">{badge}</text>',
-                f'    <text class="panel-title" x="{bx + 100}" y="{by + 39}">{title}</text>',
-                f'    <text class="panel-line" x="{bx + 18}" y="{by + 84}">{line1}</text>',
+                f'    <rect x="{bx + 18}" y="{by + 16}" width="92" height="44" rx="11" fill="{accent}"/>',
+                f'    <text class="panel-badge-text" x="{bx + 64}" y="{by + 47}" text-anchor="middle">{badge}</text>',
+                f'    <text class="panel-title" x="{bx + 124}" y="{by + 49}">{title}</text>',
+                f'    <text class="panel-line" x="{bx + 22}" y="{by + 108}">{line1}</text>',
             ]
         )
         if line2.strip():
-            parts.append(f'    <text class="panel-line" x="{bx + 18}" y="{by + 118}">{line2}</text>')
+            parts.append(f'    <text class="panel-line" x="{bx + 22}" y="{by + 152}">{line2}</text>')
         parts.append("  </g>")
 
     parts.append("</svg>\n")
@@ -134,44 +149,55 @@ def render_png_mirror(base_im: Image.Image, panels: list[dict], png_out: pathlib
     overlay = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    f_badge = load_korean_font(19, bold=True)
-    f_title = load_korean_font(22, bold=True)
-    f_line = load_korean_font(19, bold=False)
+    f_badge = load_korean_font(25, bold=True)
+    f_title = load_korean_font(29, bold=True)
+    f_line = load_korean_font(26, bold=False)
 
     for idx in range(4):
         pdata = panels[idx] if idx < len(panels) else {}
         bx, by, bw, bh = resolve_panel_box(idx, pdata)
         cardless = bool(pdata.get("cardless", False))
+        tail_x = int(pdata.get("tail_x", bx + min(150, bw // 3)))
+        show_tail = bool(pdata.get("tail", not cardless))
         badge = str(pdata.get("badge", f"{idx + 1}컷"))
         title = str(pdata.get("title", ""))
         line1 = str(pdata.get("line1", ""))
         line2 = str(pdata.get("line2", ""))
 
         if not cardless:
+            tx = max(bx + 36, min(bx + bw - 36, tail_x))
             draw.rounded_rectangle(
-                (bx, by + 3, bx + bw, by + bh + 3),
-                radius=14,
-                fill=(31, 27, 22, 34),
+                (bx, by + 4, bx + bw, by + bh + 4),
+                radius=18,
+                fill=(31, 27, 22, 42),
             )
             draw.rounded_rectangle(
                 (bx, by, bx + bw, by + bh),
-                radius=14,
-                fill=(253, 251, 247, 242),
-                outline=(31, 27, 22, 232),
-                width=2,
+                radius=18,
+                fill=(253, 251, 247, 246),
+                outline=(31, 27, 22, 238),
+                width=3,
             )
+            if show_tail:
+                y1 = by + bh
+                draw.polygon(
+                    [(tx - 13, y1 - 2), (tx + 13, y1 - 2), (tx, y1 + 15)],
+                    fill=(253, 251, 247, 246),
+                )
+                draw.line([(tx - 13, y1), (tx, y1 + 15), (tx + 13, y1)], fill=(31, 27, 22, 238), width=3)
+
         draw.rounded_rectangle(
-            (bx + 14, by + 14, bx + 86, by + 48),
-            radius=9,
+            (bx + 18, by + 16, bx + 110, by + 60),
+            radius=11,
             fill=ACCENT_RGBS[idx % len(ACCENT_RGBS)],
         )
         bbox = draw.textbbox((0, 0), badge, font=f_badge)
         tw = bbox[2] - bbox[0]
-        draw.text((bx + 50 - tw / 2, by + 18), badge, font=f_badge, fill=(255, 255, 255, 255))
-        draw.text((bx + 100, by + 16), title, font=f_title, fill=(31, 27, 22, 255))
-        draw.text((bx + 18, by + 61), line1, font=f_line, fill=(51, 46, 41, 255))
+        draw.text((bx + 64 - tw / 2, by + 21), badge, font=f_badge, fill=(255, 255, 255, 255))
+        draw.text((bx + 124, by + 19), title, font=f_title, fill=(31, 27, 22, 255))
+        draw.text((bx + 22, by + 76), line1, font=f_line, fill=(44, 39, 35, 255))
         if line2.strip():
-            draw.text((bx + 18, by + 95), line2, font=f_line, fill=(51, 46, 41, 255))
+            draw.text((bx + 22, by + 120), line2, font=f_line, fill=(44, 39, 35, 255))
 
     merged = Image.alpha_composite(canvas, overlay).convert("RGB")
     merged.save(png_out, format="PNG", optimize=True)
