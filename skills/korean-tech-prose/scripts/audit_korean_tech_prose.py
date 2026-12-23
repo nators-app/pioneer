@@ -38,6 +38,8 @@ FORCED_TRANSLATION_RULES = [
     (re.compile(r"무네트워크\s*단독\s*실행판"), "FORCED_LOANWORD_STANDALONE", "Use '오프라인 단독 실행 파일(바이너리)' instead of '무네트워크 단독 실행판'"),
     (re.compile(r"판본"), "FORCED_LOANWORD_VERSION", "Use '버전' instead of '판본' for software/document versions"),
     (re.compile(r"뼈대틀"), "FORCED_LOANWORD_FRAMEWORK", "Use '프레임워크' instead of '뼈대틀'"),
+    (re.compile(r"맥락창"), "FORCED_LOANWORD_CONTEXT_WINDOW", "Use '컨텍스트 윈도우' instead of forced translation '맥락창'"),
+    (re.compile(r"조각표"), "FORCED_LOANWORD_TOKEN", "Use '토큰' instead of forced translation '조각표'"),
 ]
 
 ORTHOGRAPHY_TYPO_RULES = [

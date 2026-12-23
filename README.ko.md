@@ -1,4 +1,4 @@
-# Pioneer: Rust 9단계 보안 개발 · Cartea v0.3.0 뉴런-시냅스 지도 · 37종 AI 크루 스킬 모음
+# Pioneer: Rust 9단계 보안 개발 · Cartea v0.3.0 뉴런-시냅스 지도 · 48종 AI 크루 스킬 모음
 
 언어 선택: [English](README.md) | **한국어** | [日本語](README.ja.md) | [Deutsch](README.de.md)
 
@@ -7,7 +7,7 @@
 [![Context Map: Cartea v0.3.0](https://img.shields.io/badge/Context_Map-Cartea_v0.3.0_(Neuron_Synapse_Pure_Rust)-0D9488.svg)](cartea/engine_rust/Cargo.toml)
 [![Live Demo: GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-B76E14.svg)](https://nators-app.github.io/pioneer/)
 
-Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 37종과 Rust 개발 도구 모음입니다. 항해에 비유하면 `Pioneer`는 배이고, 핵심 본체인 `Cartea`(카르테아)는 배의 중심에서 길을 잡아 주는 뉴런-시냅스 해도(지식 지도 엔진)이며, 37종의 스킬은 그 지도를 보고 게임·프로그램 보안 개발, 커뮤니티 여론 연구 교재 제작, 유튜브 영상 교재 제작, 레퍼런스 기반 AI 음악·전자책 제작과 한국어 외래어·맞춤법 최종 검수를 나눠 맡는 크루(선원)입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
+Pioneer(파이오니어)는 Antigravity(제미나이), Claude Code(클로드), OpenAI Codex/GPT에서 함께 쓸 수 있는 AI 작업 스킬 48종과 Rust 개발 도구 모음입니다. 항해에 비유하면 `Pioneer`는 배이고, 핵심 본체인 `Cartea`(카르테아)는 배의 중심에서 길을 잡아 주는 뉴런-시냅스 해도(지식 지도 엔진)이며, 48종의 스킬은 그 지도를 보고 게임·프로그램 보안 개발, 텍스트·단행본 장·절 교재화 및 편집형 SVG 4컷 만화 제작, 커뮤니티 여론 연구 교재 제작, 유튜브 영상 교재 제작, 레퍼런스 기반 AI 음악·전자책 제작, 노션(`/page`) 출판과 한국어 외래어·맞춤법 최종 검수를 나눠 맡는 크루(선원)입니다. 모든 스킬과 코드는 직접 제작해 MIT 라이선스로 공개했으며, 포함된 Rust 프로그램들은 외부 라이브러리를 하나도 쓰지 않고 기본 기능(`stdlib`)만으로 만들었습니다.
 
 ## 시연 자료 및 라이브 배포 링크 (설치 없이 브라우저에서 바로 체험)
 
@@ -60,20 +60,21 @@ AI와 함께 게임, 프로그램, 전자책, 음악 프로젝트를 진행하�
 > 오픈소스 중에는 코드와 문서의 연결 관계를 묶어 주는 파이썬 도구인 [Graphify](https://github.com/Graphify-Labs/graphify)(MIT 라이선스)가 있습니다. `Cartea`는 그 아이디어에서 영감을 얻어 우리가 쓰는 게임 기획·영상 교재·음악 전자책 제작 방식에 맞게 Rust 기본 기능(`stdlib`)만으로 처음부터 새로 만든 별개의 프로그램이며, Graphify 코드는 한 줄도 들어 있지 않습니다.
 > 만약 AI나 사용자가 이름을 헷갈려 `Cartea`를 지우고 파이썬용 `graphify`를 대신 설치하면 `/program-maker`, `/youtube-book`, `/music-book`의 지도 연동이 작동하지 않으니 그대로 유지해 주세요.
 
-## 2. 전체 크루 스킬 구조 (자체 제작 37종 + 외부 오픈소스 4종)
+## 2. 전체 크루 스킬 구조 (자체 제작 48종 + 외부 오픈소스 4종)
 
 ```text
 [기본 진행 규칙 & 마감 문장 검수]
  ├─ /grill-me          (작업 시작 전 빈틈 점검 · 선택지마다 추천 이유를 쉽게 설명하고 질문)
  ├─ /goal              (빌드 · 보안 검사 · 브라우저 화면 확인까지 중간에 멈추지 않고 실행)
- └─ /korean-tech-prose (교재·문서 출고 직전 한국어 맞춤법 교정 + 버전·이미지 등 컴퓨터 외래어 억지 번역 방지) [자체 제작 · MIT]
+ └─ /korean-tech-prose (교재·문서 출고 직전 한국어 맞춤법 교정 + 버전·이미지·토큰 등 컴퓨터 외래어 억지 번역 방지) [자체 제작 · MIT]
       │
       ├──► [중심 본체: 뉴런-시냅스 다중 폴더 분리 지식 지도 엔진]
       │      └─ /Cartea                       (v0.3.0: 뉴런-시냅스 영향 추적 · 뇌혈관장벽 BBB 오염 격리 엔진)        [자체 제작 · MIT]
       │
-      ├──► [축 A: 유튜브 영상 교재 제작 · 채널 분석 · 게임 재미 검증 (11종)]
+      ├──► [축 A: 유튜브 영상 교재 제작 · 채널 분석 · 게임 재미 검증 (12종)]
       │      ├─ /youtube-book                 (영상 1편 -> 화면 전환 스위치가 달린 HTML 교재 + 기획 문서 4종 생성)   [자체 제작 · MIT]
       │      ├─ /youtube-book-Cartea          (미반영 강의·동향·장부 자료를 모아 해당 주제 지도에 한꺼번에 반영)     [자체 제작 · MIT]
+      │      ├─ /youtube-book-notion          (Cartea 지도 미구축 · 완성된 강의 교재를 노션에 4컷+4줄요약+/page 수록)[자체 제작 · MIT]
       │      ├─ 화면 디자인 · 문장 다듬기 (AI 티 나는 표현 제거)
       │      │   ├─ /youtube-ui-pro           (유튜브 카드뉴스 · 화면 레이아웃 정리)                                 [자체 제작 · MIT]
       │      │   ├─ /unslop                   (외부 오픈소스: github.com/heydamir/unslop)                            [CC-BY-4.0]
@@ -88,23 +89,32 @@ AI와 함께 게임, 프로그램, 전자책, 음악 프로젝트를 진행하�
       │          ├─ /rea-video                 (외부 오픈소스: github.com/JuneYaooo/rea-video)                       [Apache-2.0]
       │          └─ /website-rea-reverse-engineer (웹페이지 레이아웃 · 코드 구조 역분석)                             [자체 제작 · MIT]
       │
-      ├──► [축 B: 레퍼런스 실측 AI 음악 작곡 · 통합 전자책 사전 · 음악 지도 (10종)]
+      ├──► [축 B: 레퍼런스 실측 AI 음악 작곡 · 통합 전자책 사전 · 음악 지도 (11종)]
       │      ├─ /music-book                   (레퍼런스 곡 실측 -> Suno 완성곡 v1.0.00 + 3부작 HTML 전자책 총괄)     [자체 제작 · MIT]
       │      ├─ /music-book-Cartea            (미반영 작곡 테이크·9종 스템 로그·음수율 노트를 음악 지도에 일괄 반영) [자체 제작 · MIT]
+      │      ├─ /music-book-notion            (Cartea 지도 미구축 · 음악 교재를 노션에 4컷+4줄요약+/page 절로 저장)  [자체 제작 · MIT]
       │      └─ 1단계~8단계 순차 실행 및 부분 수정 시 해당 단계로 바로 되돌아가기
       │          ├─ 1~4단계: /music-1st-analysis · /music-2nd-structure · /music-3rd-material · /music-4th-lyrics    [자체 제작 · MIT]
       │          └─ 5~8단계: /music-5th-roughmix · /music-6th-rebalance · /music-7th-ebook · /music-8th-cartea       [자체 제작 · MIT]
       │
-      ├──► [축 C: Rust 9단계 보안 중심 프로그램 개발 & 프로그램 개발 교재·시냅스 지도 (12종)]
+      ├──► [축 C: Rust 9단계 보안 중심 프로그램 개발 & 프로그램 개발 교재·시냅스 지도 (13종)]
       │      ├─ /program-maker                (모든 단계에서 해킹 방어 점검을 통과해야 다음 단계로 넘어가는 총괄)    [자체 제작 · MIT]
       │      ├─ /program-book                 (확정된 척추 s-* · 모듈 m-* 기반 데이터 연동 3부작 아키텍처 교재 집필) [자체 제작 · MIT]
       │      ├─ /program-book-Cartea          (개발 문서를 오염 격리 q-* 와 뉴런-시냅스 모듈 m-* 지도로 일괄 구축)   [자체 제작 · MIT]
+      │      ├─ /program-book-notion          (Cartea 지도 미구축 · 아키텍처 교재를 노션에 4컷+4줄요약+/page로 저장) [자체 제작 · MIT]
       │      ├─ 1단계~9단계: /program-1st-personal ~ /program-9th-update                                             [자체 제작 · MIT]
       │      └─ 내장 보안 검사 도구: pioneer-sec-audit                                                               [자체 제작 · MIT]
       │
-      └──► [축 D: 유저 커뮤니티 여론 탐구 · 타 게임 결합 연구 교재 & 관찰 시냅스 지도 (2종)]
-             ├─ /social-book                  (커뮤니티 반응 실측 -> 비식별 데이터셋 + 3부작 HTML/MD 연구 교재 집필) [자체 제작 · MIT]
-             └─ /social-book-Cartea           (미반영 커뮤니티·벤치마킹 자료를 q-02 관찰 시냅스 지도에 일괄 편입)    [자체 제작 · MIT]
+      ├──► [축 D: 유저 커뮤니티 여론 탐구 · 타 게임 결합 연구 교재 & 관찰 시냅스 지도 (3종)]
+      │      ├─ /social-book                  (커뮤니티 반응 실측 -> 비식별 데이터셋 + 3부작 HTML/MD 연구 교재 집필) [자체 제작 · MIT]
+      │      ├─ /social-book-Cartea           (미반영 커뮤니티·벤치마킹 자료를 q-02 관찰 시냅스 지도에 일괄 편입)    [자체 제작 · MIT]
+      │      └─ /social-book-notion           (Cartea 지도 미구축 · 여론 연구 교재를 노션에 4컷+4줄요약+/page 저장)  [자체 제작 · MIT]
+      │
+      └──► [축 E: 텍스트·강의·단행본(권·시리즈·장·절) 교재화 & 편집형 SVG 4컷 · 노션 출판 (7종)]
+             ├─ /text-book                    (텍스트·단행본 장·절 교재 편찬 총괄 · -cartea와 -notion 갈래 지휘)     [자체 제작 · MIT]
+             ├─ /text-book-cartea             (다중 장·절 교재 제작 + q-04 관찰 시냅스 Cartea 지도 구축 + 외래어 검수)[자체 제작 · MIT]
+             ├─ /text-book-notion             (Cartea 지도 미구축 · 첨부된 노션 페이지에 장별 SVG 4컷+4줄요약+/page) [자체 제작 · MIT]
+             └─ 단계별 세부 스킬: /text-1st-structure · /text-2nd-svg-comic · /text-3rd-chapter-set · /text-4th-cartea-map [자체 제작 · MIT]
 ```
 
 ## 3. 저장소 폴더 구조 및 개편된 `Cartea v0.3.0` 뉴런-시냅스 지도 구조
@@ -120,14 +130,15 @@ pioneer/
  │   ├─ engine_rust/               # WebUI 스튜디오 · CLI(synapse-trace 포함) · MCP 통합 엔진 (cartea v0.3.0)
  │   └─ standalone_cli/            # 네트워크·화면 없는 터미널 전용 단독 버전 (cartea-standalone v0.2.0)
  ├─ scanner/                       # Git 전체 커밋 기록 비밀키·계정 경로 검사기 (pioneer-sec-audit)
- ├─ skills/                        # 37종 자체 제작 MIT 스킬 폴더
+ ├─ skills/                        # 48종 자체 제작 MIT 스킬 폴더
  │   ├─ cartea/                    # 뉴런-시냅스 지식 지도 조회·구축·오염 격리 관리 스킬 (1종)
- │   ├─ korean-tech-prose/         # 한국어 맞춤법 + 컴퓨터 파생 외래어 원형 보존 최종 검수 스킬 (1종)
- │   ├─ social-book · social-book-cartea/   # 커뮤니티 여론 실측 교재 & q-02 관찰 시냅스 일괄 지도화 (2종)
- │   ├─ program-book · program-book-cartea/ # 아키텍처 교재 & 뉴런-시냅스 모듈/격리 일괄 지도화 (2종)
- │   ├─ youtube-book* · youtube-*  # 영상 교재화 · 일괄 지도 수집(/youtube-book-Cartea) · 채널/재미 검증 (10종)
+ │   ├─ korean-tech-prose/         # 한국어 맞춤법 + 컴퓨터·AI 파생 외래어 원형 보존 최종 검수 스킬 (1종)
+ │   ├─ text-book* · text-1st~4th/ # 텍스트·단행본 장·절 교재 · 편집형 SVG 4컷 · Cartea 지도 · 노션 수록 (7종)
+ │   ├─ social-book · -cartea · -notion/   # 커뮤니티 여론 실측 교재 · q-02 지도화 · 노션 수록 (3종)
+ │   ├─ program-book · -cartea · -notion/  # 아키텍처 교재 · 뉴런-시냅스 지도화 · 노션 수록 (3종)
+ │   ├─ youtube-book* · youtube-*  # 영상 교재화 · 일괄 지도화 · 노션 수록(/youtube-book-notion) · 채널/재미 검증 (11종)
  │   ├─ website-rea-reverse-engineer/ # 웹페이지 구조 역분석 스킬 (1종)
- │   ├─ music-book* · music-1st~8th/  # 레퍼런스 실측 작곡 · 전자책 사전 · 일괄 음악 지도화(/music-book-Cartea) (10종)
+ │   ├─ music-book* · music-1st~8th/  # 레퍼런스 실측 작곡 · 전자책 사전 · 지도화 · 노션 수록(/music-book-notion) (11종)
  │   └─ program-maker · program-1st~9th/ # Rust 9단계 보안 개발 스킬셋 (10종)
  ├─ templates/                     # 4대 기획 문서(PRD·GDD·ASSET·DB) 양식 · 6대 기획 검증 Rust 코드 · MCP 설정
  ├─ docs/                          # 라이브 시연 허브 · 뉴런-시냅스 지도 구분 설계서 · 메인 스킬 담당자 인수인계서
